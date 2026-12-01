@@ -29,8 +29,8 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
     <h1>Journal d'Epika</h1>
     <p class="lede">Epika, <em>au cœur de l'événement</em>, est une plateforme de découverte d'événements locaux : associations, mairies, entreprises. Ce journal raconte son développement, issue par issue : ce qui a été construit, comment, et surtout pourquoi.</p>
     <dl class="facts">
-      <div class="fact"><dt>issues racontées</dt><dd>26</dd></div>
-      <div class="fact"><dt>pull requests</dt><dd>49</dd></div>
+      <div class="fact"><dt>issues racontées</dt><dd>27</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>52</dd></div>
       <div class="fact"><dt>captures d'écran</dt><dd>276</dd></div>
     </dl>
     <a class="cta" href="#issues">Voir les issues terminées <span aria-hidden="true">↓</span></a>
@@ -61,6 +61,17 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
     <section id="issues" aria-labelledby="issues-titre">
       <hgroup><p class="eyebrow">Le journal</p><h2 id="issues-titre">Les issues terminées</h2></hgroup>
       <p class="hint"><strong>Cliquez sur une issue</strong> pour lire son bilan : le parcours, les captures d'écran, les décisions et les tests.</p>
+      <div class="lot">
+        <h3>Maintenance et sécurité</h3>
+        <ul class="entries">
+          <li class="entry"><a href="issues/200-mise-a-jour-de-securite.html">
+            <span class="num">#200</span>
+            <span class="entry-title">Mise à jour de sécurité</span>
+            <span class="entry-sub">Next.js et les outils de développement mis à jour pour corriger des failles, avec des versions d'au moins deux semaines, mesurés avant et après ; et la cause d'un test instable trouvée chez Next.js · 01/12/2026 · avec #229</span>
+            <span class="entry-go">Lire le bilan <span aria-hidden="true">→</span></span>
+          </a></li>
+        </ul>
+      </div>
       <div class="lot">
         <h3>Lot 4 · Espace organisateur</h3>
         <ul class="entries">

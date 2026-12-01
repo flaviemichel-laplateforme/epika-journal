@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Mise à jour de sécurité (#200) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #200 d'Epika : Next.js et les outils de développement mis à jour pour corriger des failles de sécurité, avec des versions d'au moins deux semaines, sans rien casser ; et l'enquête qui a trouvé la cause d'un test instable.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+/* The diagram of the canonical defect: HTML, not an image, so that it reflows on a phone and follows the theme. */
+.flow { display: flex; flex-direction: column; gap: 1.25rem; margin: 1rem 0; }
+.lane { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1rem; }
+.lane-title { margin: 0 0 .75rem; font-weight: 700; color: var(--navy); }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+.steps li { flex: 1 1 10rem; display: flex; align-items: center; gap: .5rem; }
+/* Decorative arrows: the empty alternative text (after the slash) keeps screen readers from saying « arrow ». */
+.steps li:not(:last-child)::after { content: "→" / ""; color: var(--muted); font-weight: 700; }
+.step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: .6rem .7rem; background: var(--bg); font-size: .92rem; line-height: 1.35; }
+.step strong { display: block; color: var(--navy); }
+.step.bad { background: var(--danger-tint); border-color: var(--danger); }
+.step.bad strong { color: var(--danger); }
+.step.good { background: var(--done-bg); border-color: var(--done); }
+.step.good strong { color: var(--done); }
+.step code { font-size: .85em; }
+@media (max-width: 640px) {
+  .steps { flex-direction: column; }
+  /* In a column, flex-basis becomes a height: let each block take only its text's height. */
+  .steps li { flex: 0 0 auto; flex-direction: column; align-items: stretch; }
+  .steps li:not(:last-child)::after { content: "↓" / ""; text-align: center; }
+}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Maintenance et sécurité · issue #200, avec #229 · terminée le 01/12/2026</p>
+    <h1>Mise à jour de sécurité</h1>
+    <p class="lede">Next.js, le moteur du site, et les outils de développement ont été mis à jour pour corriger des failles de sécurité, sans rien changer à ce que voient les visiteurs. Chaque étape a été mesurée avant et après, et seules des versions publiées depuis au moins deux semaines ont été acceptées. En chemin, l'enquête sur un test qui échouait au hasard a trouvé sa vraie cause : un défaut de Next.js lui-même.</p>
+    <dl class="facts">
+      <div class="fact"><dt>failles de Next.js corrigées</dt><dd>7</dd></div>
+      <div class="fact"><dt>failles restantes (npm audit)</dt><dd>0</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>3</dd></div>
+      <div class="fact"><dt>passages complets des tests de bout en bout</dt><dd>15</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#failles">Les failles et Epika</a></li>
+        <li><a href="#prudence">La règle des deux semaines</a></li>
+        <li><a href="#mesures">Mesurer avant, mesurer après</a></li>
+        <li><a href="#canonical">L'enquête sur le test instable</a></li>
+        <li><a href="#schema">Le défaut, en schéma</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#versions">Les versions</a></li>
+            <li><a href="#verrou">Le fichier de verrouillage, ligne par ligne</a></li>
+            <li><a href="#proxy">Le délai du relais /api</a></li>
+            <li><a href="#preuves">Les preuves sur le test</a></li>
+            <li><a href="#outils">Les outils de mesure</a></li>
+            <li><a href="#prs">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Pour les visiteurs, rien de visible : c'est voulu. Une mise à jour de sécurité réussie, c'est un site qui fonctionne exactement comme avant, sur des fondations corrigées.</p></div>
+      <ul class="prose">
+        <li><strong>Next.js passe de 16.4.4 à 16.4.6</strong> : sept failles de sécurité corrigées.</li>
+        <li><strong>Les outils de développement sont mis à jour</strong> (ceux qui testent et vérifient le code) : neuf failles corrigées, dont deux graves.</li>
+        <li><strong>Aucune ligne du site n'a changé</strong> : seules les listes de versions.</li>
+        <li><strong>Un test qui échouait parfois</strong> ne bloque plus : sa cause est trouvée, et elle n'est pas dans Epika.</li>
+      </ul>
+      <div class="note key"><p>Le travail avait été mis de côté le 17/11 : la mise à jour semblait faire échouer un test. Elle était innocente, et l'enquête l'a prouvé.</p></div>
+    </section>
+
+    <section id="failles" aria-labelledby="failles-titre">
+      <h2 id="failles-titre">Les failles et Epika</h2>
+      <div class="prose"><p>Avant de mettre à jour, chaque faille a été comparée au code d'Epika, pour savoir si le site était réellement exposé.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les sept failles de Next.js 16.4.4 face au code d'Epika, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Faille</th><th scope="col">Epika est-il exposé ?</th></tr></thead>
+          <tbody>
+            <tr><td>Quatre failles du cache de Next.js</td><td><strong>Non</strong> : Epika n'utilise pas ces fonctions (vérifié dans le code et la configuration).</td></tr>
+            <tr><td>Un cookie protégé lisible sur certaines routes</td><td><strong>Non</strong> : elle ne touche qu'un mode d'exécution (« Edge ») qu'Epika n'utilise pas.</td></tr>
+            <tr><td>Des réponses mélangées entre visiteurs</td><td><strong>Très peu</strong> : elle vise des routes qu'Epika n'a pas, mais Epika relaie son API à travers le site.</td></tr>
+            <tr><td>Une image piégée (SVG) passée à l'optimiseur d'images</td><td><strong>Très peu aujourd'hui</strong> : aucune adresse extérieure n'est autorisée. Cela changera avec le stockage des photos en production : une raison de plus de mettre à jour avant.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p>Aucune n'était exploitable directement chez Epika, mais rester sur une version qui accumule les failles n'a aucun avantage, et la construction du site s'interrompait désormais une fois sur deux pour les signaler.</p></div>
+    </section>
+
+    <section id="prudence" aria-labelledby="prudence-titre">
+      <hgroup><p class="eyebrow">Décision de Flavie</p><h2 id="prudence-titre">La règle des deux semaines</h2></hgroup>
+      <div class="prose"><p>Un paquet piégé (le compte d'un auteur piraté, une version malveillante publiée) est en général repéré et retiré en quelques jours. Accepter seulement des versions publiées depuis <strong>au moins deux semaines</strong> évite d'installer ce genre de piège sur la machine de développement.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>Première tentative</strong><span>La correction automatique avait choisi les toutes dernières versions : l'une était sortie <strong>le jour même</strong>, une autre ajoutait un nouveau module en code compilé pour Windows.</span></div></li>
+        <li><div><strong>Arrêt et analyse</strong><span>Chaque ligne changée a été vérifiée : qui l'exige, sa date de publication, son auteur.</span></div></li>
+        <li><div><strong>Seconde tentative</strong><span>La même correction, en demandant à npm de choisir les versions comme s'il était deux semaines plus tôt. Résultat : 0 faille, toutes les versions publiées depuis au moins 14 jours, et plus aucun module compilé nouveau.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="mesures" aria-labelledby="mesures-titre">
+      <h2 id="mesures-titre">Mesurer avant, mesurer après</h2>
+      <div class="prose"><p>Avant la moindre modification, tout a été mesuré sur la version en place, pour pouvoir comparer à armes égales. Les tests de bout en bout tournent dans un vrai navigateur, sur la version de production du site, <strong>sans relance</strong> : un test qui échoue une fois compte comme un échec.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les vérifications avant et après la mise à jour, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Vérification</th><th scope="col">Avant</th><th scope="col">Après Next.js</th><th scope="col">Après les outils</th></tr></thead>
+          <tbody>
+            <tr><td>Construction du site (3 fois)</td><td>2 réussies, 1 interrompue</td><td>3 réussies</td><td>3 réussies</td></tr>
+            <tr><td>Tests unitaires (716)</td><td>715</td><td>716</td><td>716</td></tr>
+            <tr><td>Tests de bout en bout (213, 3 passages)</td><td>213, 213, 213</td><td>212, 213, 212</td><td>213, 212, 213</td></tr>
+            <tr><td>Failles signalées</td><td>10</td><td>9</td><td><strong>0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>Les quelques échecs après la mise à jour concernaient tous <strong>le même test</strong>, celui des « canonicals ». D'où l'enquête qui suit, menée avant de conclure. Enfin, Flavie a vérifié à la main, sur la version de production branchée sur la vraie API : connexion, recherche, fiche avec photo, favoris, formulaire d'événement et envoi d'une photo.</p></div>
+    </section>
+
+    <section id="canonical" aria-labelledby="canonical-titre">
+      <hgroup><p class="eyebrow">#229</p><h2 id="canonical-titre">L'enquête sur le test instable</h2></hgroup>
+      <div class="prose"><p>Chaque page dit aux moteurs de recherche quelle est son adresse « officielle » par une balise <code>canonical</code>. Un test vérifie qu'après avoir cliqué sur la page 2 des événements d'une structure, il ne reste <strong>qu'une</strong> balise, celle de la page 2. Il échouait parfois : deux balises au lieu d'une.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>Reproduire</strong><span>En ralentissant volontairement le navigateur, le défaut apparaît à chaque fois : l'ancienne balise ne part jamais. Ce n'était pas le test qui était trop pressé.</span></div></li>
+        <li><div><strong>Comprendre</strong><span>Il n'apparaît que si l'on clique <strong>avant</strong> que la page soit « prise en main » par le navigateur (l'hydratation) : le test cliquait dès que les événements étaient visibles, c'est-à-dire trop tôt.</span></div></li>
+        <li><div><strong>Vérifier chez Next.js</strong><span>Le défaut était déjà signalé à l'équipe de Next.js, sous cette forme exacte, et sans correction disponible.</span></div></li>
+        <li><div><strong>Innocenter la mise à jour</strong><span>Comparé sur les deux versions, en alternance : 22 cas sur 28 avant, 23 sur 28 après. Aucune différence.</span></div></li>
+        <li><div><strong>Corriger le test</strong><span>Il attend désormais que la page soit prise en main avant de cliquer. Mesuré : 20 défauts sur 20 en cliquant tout de suite, 0 sur 20 en attendant.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="schema" aria-labelledby="schema-titre">
+      <h2 id="schema-titre">Le défaut, en schéma</h2>
+      <div class="flow">
+        <div class="lane">
+          <h3 class="lane-title">Un clic trop tôt (avant la correction du test)</h3>
+          <ol class="steps">
+            <li><div class="step"><strong>1. Le serveur envoie la page&nbsp;1</strong>déjà écrite, avec sa canonical «&nbsp;page&nbsp;1&nbsp;»</div></li>
+            <li><div class="step"><strong>2. Clic sur «&nbsp;2&nbsp;»</strong>pendant que le navigateur prend encore la page en main</div></li>
+            <li><div class="step"><strong>3. La page&nbsp;2 s'affiche</strong>sa canonical «&nbsp;page&nbsp;2&nbsp;» est ajoutée</div></li>
+            <li><div class="step bad"><strong>Résultat : deux canonicals</strong>«&nbsp;page&nbsp;1&nbsp;» n'est jamais retirée</div></li>
+          </ol>
+        </div>
+        <div class="lane">
+          <h3 class="lane-title">Le test corrigé</h3>
+          <ol class="steps">
+            <li><div class="step"><strong>1. Le serveur envoie la page&nbsp;1</strong>avec sa canonical «&nbsp;page&nbsp;1&nbsp;»</div></li>
+            <li><div class="step"><strong>2. Le test attend</strong>que l'en-tête montre «&nbsp;Se connecter&nbsp;» : la page est prise en main</div></li>
+            <li><div class="step"><strong>3. Clic sur «&nbsp;2&nbsp;»</strong>la page&nbsp;1 est remplacée proprement</div></li>
+            <li><div class="step good"><strong>Résultat : une seule canonical</strong>celle de la page&nbsp;2</div></li>
+          </ol>
+        </div>
+      </div>
+      <div class="note"><p>Pour les moteurs de recherche, rien ne change : ils chargent chaque adresse à neuf, sans cliquer, et reçoivent toujours une seule canonical. Le doublon n'existe que dans le navigateur d'un visiteur qui a cliqué très vite.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Du 30/11 au 01/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Un test des vues (#86) échouait deux fois sur trois en mesurant la référence</td><td>Il lisait un compteur qui gardait les vues du passage précédent</td><td>Chaque passage ouvre son propre événement (PR #237)</td></tr>
+            <tr><td>La première correction automatique choisissait des versions toutes neuves</td><td>npm prend la dernière version disponible</td><td>Refaite avec la règle des deux semaines</td></tr>
+            <tr><td>Deux mesures de l'enquête ne mesuraient rien</td><td>Le script de mesure regardait la balise trop tôt</td><td>Démasqué par la règle de Flavie : le cas « témoin » devait montrer le défaut au moins 5 fois sur 10 ; mesures refaites</td></tr>
+            <tr><td>Un réglage qui désactive une vérification de sécurité semblait venir de l'éditeur</td><td>Il n'existe que dans l'environnement de l'assistant, pas chez Flavie</td><td>Neutralisé avant chaque installation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Le défaut de Next.js demeure</strong> : un visiteur qui clique très vite garde deux canonicals dans sa page. Sans effet visible ni sur le référencement, mais à corriger par Next.js.</li>
+        <li><strong>Le test ne voit plus ce défaut</strong>, puisqu'il attend avant de cliquer. Il garde une note pour retirer cette attente le jour où Next.js corrigera, et #229 reste ouverte d'ici là.</li>
+        <li><strong>Trois passages complets ne prouvent pas tout</strong> : la preuve vient des mesures ciblées, les passages complets servent de contrôle.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les versions, le fichier de verrouillage ligne par ligne, le délai du relais /api, les preuves sur le test et les outils de mesure : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="versions" aria-labelledby="versions-titre">
+          <h2 id="versions-titre">Les versions</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les versions mises à jour, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Paquet</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Rôle</th></tr></thead>
+              <tbody>
+                <tr><td><code>next</code>, <code>eslint-config-next</code></td><td>16.4.4</td><td>16.4.6</td><td>Le site ; publiée le 09/11/2026, versions exactes</td></tr>
+                <tr><td><code>vite</code></td><td>8.3.1</td><td>8.3.8</td><td>Outil de Vitest (faille haute)</td></tr>
+                <tr><td><code>undici</code></td><td>8.11.2</td><td>8.12.4</td><td>Client HTTP de jsdom (faille haute)</td></tr>
+                <tr><td><code>typescript-eslint</code></td><td>8.71.0</td><td>8.73.0</td><td>Vérification du code ; minimatch 10 → 11.0.8 dans sa copie privée (la correction)</td></tr>
+                <tr><td><code>nanoid</code></td><td>3.3.19</td><td>3.3.20</td><td>Seul paquet partagé avec la construction du site</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>La 16.4.6 n'ajoute à la 16.4.5 que trois corrections : la compression des réponses des « route handlers » (chez Epika, <code>robots.txt</code> et <code>sitemap.xml</code>, désormais envoyés en gzip avec le même contenu), le ramasse-miettes de Turbopack (inactif ici) et une version figée de Tailwind pour l'outil <code>create-next-app</code>.</p></div>
+        </section>
+
+        <section id="verrou" aria-labelledby="verrou-titre">
+          <h2 id="verrou-titre">Le fichier de verrouillage, ligne par ligne</h2>
+          <div class="prose"><p><code>package-lock.json</code> fige la version de chaque dépendance, même indirecte. Chaque entrée changée a été comparée à la copie de référence : sa version avant et après, le paquet qui l'exige, sa date de publication. La correction des outils a été lancée avec <code>npm audit fix --before=2026-11-16T18:00:00Z</code> (sans <code>--force</code>) : npm choisit alors les versions comme à cette date. <code>package.json</code> n'a pas changé ; <code>npm audit signatures</code> a vérifié les signatures du registre.</p></div>
+        </section>
+
+        <section id="proxy" aria-labelledby="proxy-titre">
+          <h2 id="proxy-titre">Le délai du relais /api</h2>
+          <div class="prose"><p>Le site relaie <code>/api</code> vers Symfony, avec un délai porté à 60 s (<code>experimental.proxyTimeout</code>) : enregistrer un événement peut attendre la Géoplateforme. Une clé « expérimentale » peut disparaître sans prévenir ; elle a donc été prouvée après la mise à jour, avec un faux serveur lent : une réponse de <strong>40 s passe</strong>, une réponse de <strong>70 s est coupée à 60 s</strong>.</p></div>
+        </section>
+
+        <section id="preuves" aria-labelledby="preuves-titre">
+          <h2 id="preuves-titre">Les preuves sur le test</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les mesures sur le test des canonicals, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Mesure</th><th scope="col">Résultat</th></tr></thead>
+              <tbody>
+                <tr><td>Processeur ralenti ×4 et ×8, clic immédiat contre clic après l'attente, 10 essais chacun, en alternance</td><td>20 défauts sur 20 contre 0 sur 20</td></tr>
+                <tr><td>Relevé sur 30 s après l'affichage de la page 2 (clic immédiat)</td><td>la nouvelle canonical arrive vers 0,5 s, les deux restent 30 s</td></tr>
+                <tr><td>Next 16.4.4 contre 16.4.6, ralentis ×1,25 à ×3</td><td>22 sur 28 contre 23 sur 28</td></tr>
+                <tr><td>Le vrai test, avant et après, ralenti ×4</td><td>0 sur 5 contre 5 sur 5</td></tr>
+                <tr><td>Le test corrigé seul, 30 fois</td><td>30 sur 30</td></tr>
+                <tr><td>La suite complète, 3 fois (contrôle)</td><td>213, 213, 213</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Le signal attendu est <code>sessionKnown()</code> (<code>e2e/fixtures.ts</code>) : le coin « Se connecter » de l'en-tête n'apparaît qu'une fois React en marche. Seul ce test lisait le <code>&lt;head&gt;</code> après un clic qui pouvait précéder l'hydratation. La cause est le défaut Next.js « Early App Router navigation leaves the initial page's canonical link in the document », ouvert au 01/12/2026.</p></div>
+        </section>
+
+        <section id="outils" aria-labelledby="outils-titre">
+          <h2 id="outils-titre">Les outils de mesure</h2>
+          <ul class="prose">
+            <li><strong>Ralentir le processeur</strong> : <code>Emulation.setCPUThrottlingRate</code> par une session CDP de Chromium, la même fonction que les outils de développement de Chrome.</li>
+            <li><strong>Une copie de la version d'avant</strong> : un <em>worktree</em> Git dans un dossier séparé, avec ses propres dépendances, pour comparer les deux versions côte à côte sans toucher au projet.</li>
+            <li><strong>Un témoin</strong> : chaque mesure comporte un cas qui doit montrer le défaut ; sinon, elle ne compte pas.</li>
+            <li>Tous ces scripts sont restés hors du dépôt.</li>
+          </ul>
+        </section>
+
+        <section id="prs" aria-labelledby="prs-titre">
+          <h2 id="prs-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#237</span><span>Les tests des vues (#86) : un événement à part pour chaque passage.</span></li>
+            <li><span class="num">#238</span><span>Next.js 16.4.6 et les outils de développement, avec des versions d'au moins deux semaines. Ferme #200.</span></li>
+            <li><span class="num">#239</span><span>Le test des canonicals clique une fois la page prise en main (#229, qui reste ouverte).</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Mesurer avant de modifier</strong> : sans référence, on aurait accusé la mise à jour d'un défaut qui existait déjà.</li>
+        <li><strong>Un témoin évite de se tromper soi-même</strong> : deux mesures fausses ont été démasquées parce qu'elles ne montraient pas le défaut là où il devait apparaître.</li>
+        <li><strong>« La plus récente » n'est pas « la plus sûre »</strong> : pour la sécurité, une version qui a fait ses preuves vaut mieux qu'une version du jour.</li>
+        <li><strong>Un test instable a toujours une cause</strong> : ici, ni le site ni le test, mais le moteur lui-même.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>#229 reste ouverte : à chaque mise à jour de Next.js, regarder si le défaut est corrigé et retirer l'attente du test. La mise en ligne (#99) reprendra d'autres protections : stockage des photos, en-têtes de sécurité, politique de contenu (#233). Puis vient le lot 5, l'espace administrateur.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="86-les-vues-d-un-evenement.html" rel="prev"><span>← Issue précédente</span><strong>#86 Les vues d'un événement</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+</body>
+</html>
