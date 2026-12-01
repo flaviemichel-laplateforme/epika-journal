@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Valider les structures (#87) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #87 d'Epika : les administrateurs valident ou refusent les structures déclarées, avec le motif, l'historique de chaque décision et un e-mail à la personne.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · issues #87 et #16 · EF-17, US-A1, RG-32 · terminée le 01/12/2026</p>
+    <h1>Valider les structures</h1>
+    <p class="lede">Une structure qui se déclare attend maintenant la décision d'un administrateur, qui voit tout ce qu'il faut pour décider : qui a déclaré, ce que l'annuaire des entreprises a répondu, l'historique. Il valide ou refuse, avec un motif, et la personne est prévenue par e-mail.</p>
+    <dl class="facts">
+      <div class="fact"><dt>pull requests</dt><dd>2</dd></div>
+      <div class="fact"><dt>tests du backend à la fin (PHPUnit)</dt><dd>5 162</dd></div>
+      <div class="fact"><dt>tests du frontend (Vitest)</dt><dd>756</dd></div>
+      <div class="fact"><dt>e-mails à un administrateur avec le nom de la personne</dt><dd>0</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#securite">Quatre protections ajoutées</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#decisions">Les choix faits</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#vie-privee">La vie privée</a></li>
+        <li><a href="#accessibilite">Pour tout le monde</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#api">Côté API</a></li>
+            <li><a href="#verrou">Deux décisions au même moment</a></li>
+            <li><a href="#acces">Qui peut entrer</a></li>
+            <li><a href="#ecran">Côté écran</a></li>
+            <li><a href="#fichiers">Les fichiers clés</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#prs">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Depuis <a href="79-declarer-sa-structure.html">la déclaration d'une structure</a>, une organisation attendait sans que personne puisse la décider ailleurs que dans la base de données. Avec #87, les administrateurs ont leur espace.</p></div>
+      <ul class="prose">
+        <li><strong>Une file « à traiter »</strong> : les structures qui attendent, la plus ancienne d'abord, chacune avec la raison de son attente et un lien pour vérifier son numéro.</li>
+        <li><strong>Une page par structure</strong> : la déclaration, la personne qui l'a faite, la réponse de l'annuaire des entreprises, les autres structures qui portent le même numéro, et tout l'historique.</li>
+        <li><strong>Valider ou refuser</strong>, avec un motif obligatoire pour un refus. La personne reçoit un e-mail ; après un refus, elle peut corriger sa déclaration et la renvoyer.</li>
+      </ul>
+      <div class="note key"><p>On décide toujours depuis la page de la structure, jamais depuis la liste : la personne qui a déclaré, ce que l'annuaire a répondu et l'historique sont alors sous les yeux.</p></div>
+    </section>
+
+    <section id="securite" aria-labelledby="securite-titre">
+      <h2 id="securite-titre">Quatre protections ajoutées</h2>
+      <div class="grid2">
+        <div class="box"><h3>Un frein d'urgence</h3><p>Un interrupteur coupe la validation automatique : le numéro est toujours vérifié, mais plus aucune structure n'est validée sans un administrateur. Il est coupé tant que la liste de relecture n'existe pas, et rallumé à l'ouverture au public.</p></div>
+        <div class="box"><h3>Les mairies à la main</h3><p>Le nom et le numéro d'une mairie sont publics : n'importe qui pourrait déclarer « Commune de X ». Une collectivité est donc toujours validée par un administrateur, jusqu'à ce que l'adresse e-mail officielle serve de preuve.</p></div>
+        <div class="box"><h3>Un e-mail sobre</h3><p>L'administrateur reçoit le nom de la structure, son type et un lien. Jamais le nom ni l'e-mail de la personne : un e-mail se transfère, et reste dans des boîtes qu'on ne contrôle pas.</p></div>
+        <div class="box"><h3>Aucun e-mail pour une validation automatique</h3><p>Seule la personne est prévenue. Une liste « à revoir » viendra montrer ces cas aux administrateurs (issue #242) ; en attendant, la validation automatique reste coupée.</p></div>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes (Ada Lovelace, Jane Doe), les structures et les numéros sont fictifs ; La Farlède et Toulon sont de vraies communes. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #87">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/87/01-la-file-a-traiter-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Structures à valider » : « 23 structures à valider. » Quatre cartes : « Ville de La Farlède », Collectivité ou mairie, numéro 21830000000012, déclarée le 5 novembre 2026, « Pourquoi elle attend : collectivité : toujours validée à la main… » avec le lien « Voir dans l'Annuaire des entreprises » ; « Comité des fêtes du village », Association, numéro W831000000, avec « Chercher au Journal officiel » et le bouton « Copier le numéro » ; « Atelier de la Gare » avec deux raisons ; « Les Amis du Vieux Toulon » sans numéro. Chaque carte a un bouton « Voir le détail et décider ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/87/01-la-file-a-traiter-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Structures à valider » : « 23 structures à valider. » Quatre cartes : « Ville de La Farlède », Collectivité ou mairie, numéro 21830000000012, déclarée le 5 novembre 2026, « Pourquoi elle attend : collectivité : toujours validée à la main… » avec le lien « Voir dans l'Annuaire des entreprises » ; « Comité des fêtes du village », Association, numéro W831000000, avec « Chercher au Journal officiel » et le bouton « Copier le numéro » ; « Atelier de la Gare » avec deux raisons ; « Les Amis du Vieux Toulon » sans numéro. Chaque carte a un bouton « Voir le détail et décider ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> La file « à traiter » : les structures qui attendent, la plus ancienne en premier. Chaque carte dit ce qui a été déclaré, pourquoi la structure attend, et où vérifier son numéro. Une mairie attend toujours un administrateur, quoi que dise l'annuaire.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/87/02-le-detail-d-une-declaration-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Atelier de la Gare », En attente de validation, avec les boutons « Valider » et « Refuser ». Les encadrés : « Déclaration » (Entreprise, numéro, Toulon, date), « Déclarée par » (Jane Doe, son e-mail, e-mail vérifié : oui), « Vérification » (le nom déclaré ne correspond à aucun nom de l'annuaire, trouvé dans l'annuaire, catégorie juridique 5710). Sur ordinateur.">
+              <img class="shot-mobile" src="../images/87/02-le-detail-d-une-declaration-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Atelier de la Gare », En attente de validation, avec les boutons « Valider » et « Refuser ». Les encadrés : « Déclaration » (Entreprise, numéro, Toulon, date), « Déclarée par » (Jane Doe, son e-mail, e-mail vérifié : oui), « Vérification » (le nom déclaré ne correspond à aucun nom de l'annuaire, trouvé dans l'annuaire, catégorie juridique 5710). Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Le détail, avec de quoi décider : qui a déclaré (son e-mail se lit ici, jamais dans un e-mail envoyé), ce que l'annuaire a répondu, et les autres structures qui portent le même numéro. On décide ici, jamais depuis la liste.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/87/03-l-historique-et-le-meme-numero-desktop.jpg" width="1280" height="800" loading="lazy" alt="La suite de la page : l'encadré « Autres structures avec ce numéro » avec « Atelier du Port : validée, Toulon », puis « Historique des décisions » : « Refusée le 21 novembre 2026 à 14:02, par Ada Lovelace. Motif : Le nom ne correspond pas à celui de l'annuaire : indiquez la raison sociale exacte. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/87/03-l-historique-et-le-meme-numero-mobile.jpg" width="360" height="740" loading="lazy" alt="La suite de la page : l'encadré « Autres structures avec ce numéro » avec « Atelier du Port : validée, Toulon », puis « Historique des décisions » : « Refusée le 21 novembre 2026 à 14:02, par Ada Lovelace. Motif : Le nom ne correspond pas à celui de l'annuaire : indiquez la raison sociale exacte. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Plus bas : les autres structures qui déclarent ce numéro (un lien vers chacune) et l'historique de toutes les décisions, la plus récente en premier : qui, quand, et le motif. Une décision n'est jamais modifiée, la suivante s'ajoute.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/87/04-refuser-avec-un-motif-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Refuser cette structure ? » : le rappel de ce qui va se passer, le champ « Motif du refus » avec son aide et le compteur « 0 / 1000 caractères », le message « Indiquez le motif du refus : il sera envoyé à la structure. », et les boutons « Garder en attente » et « Refuser la structure ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/87/04-refuser-avec-un-motif-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Refuser cette structure ? » : le rappel de ce qui va se passer, le champ « Motif du refus » avec son aide et le compteur « 0 / 1000 caractères », le message « Indiquez le motif du refus : il sera envoyé à la structure. », et les boutons « Garder en attente » et « Refuser la structure ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> « Refuser » demande un motif : il est envoyé par e-mail à la personne, qui peut corriger sa déclaration et la renvoyer. Sans motif, la fenêtre l'explique et ne refuse rien. Le curseur arrive directement dans le champ.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/87/05-valider-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Valider cette structure ? » : « « Atelier de la Gare » pourra publier ses événements. La personne qui l'a déclarée est prévenue par e-mail. », avec les boutons « Valider la structure » et « Garder en attente ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/87/05-valider-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Valider cette structure ? » : « « Atelier de la Gare » pourra publier ses événements. La personne qui l'a déclarée est prévenue par e-mail. », avec les boutons « Valider la structure » et « Garder en attente ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> « Valider » dit ce qui va se passer. Le focus du clavier arrive d'abord sur « Garder en attente », pour qu'un appui réflexe sur Entrée ne valide rien.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-titre">
+      <hgroup><p class="eyebrow">Le 01/12/2026</p><h2 id="decisions-titre">Les choix faits</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les choix faits et les solutions écartées, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Choix retenu</th><th scope="col">Solution écartée</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Décider seulement sur la page de la structure</strong></td><td>Valider et refuser depuis chaque carte de la liste</td><td>Une décision prise depuis la liste se prend à l'aveugle : sans la personne, la réponse de l'annuaire et l'historique.</td></tr>
+            <tr><td><strong>Un e-mail sans nom de personne</strong></td><td>Tout mettre dans l'e-mail pour décider sans ouvrir la page</td><td>Un e-mail se copie et se transfère : il ne doit contenir que le strict nécessaire.</td></tr>
+            <tr><td><strong>Plus d'e-mail à l'administrateur pour une validation automatique</strong></td><td>Garder l'e-mail décidé le 19/11</td><td>La liste « à revoir » les montrera ; un e-mail par validation noyait l'essentiel.</td></tr>
+            <tr><td><strong>Les mairies à la main</strong></td><td>Les valider automatiquement quand le numéro correspond</td><td>Un nom et un numéro de mairie sont publics : le risque d'une fausse mairie coûte plus cher qu'un clic d'administrateur.</td></tr>
+            <tr><td><strong>« Administration » dans l'en-tête à partir de 1 024 px</strong></td><td>Les cinq liens à toutes les largeurs</td><td>À 768 px, une administratrice qui gère aussi une structure voyait son en-tête se casser sur deux lignes. En dessous, on passe par « Mon espace ». Une barre latérale (#187) remplacera cette règle.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Le 01/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Le droit prévu pour lire une structure l'autorise aussi à sa gérante, et à tout le monde une fois validée</td><td>C'est le droit de la page publique d'une structure</td><td>Lire n'importe quelle structure est une question de rôle : le rôle administrateur est vérifié deux fois, sans ce droit</td></tr>
+            <tr><td>Le lien vers le festival parent d'une animation montre le festival même s'il est en brouillon ou suspendu</td><td>La page d'un événement n'applique pas la règle de visibilité à son festival</td><td>Un bug, pas dans #87 : l'issue #241 le corrige et réunit la règle de visibilité en un seul endroit</td></tr>
+            <tr><td>Une décision et la validation automatique pouvaient se croiser</td><td>Deux écritures sur la même structure, à quelques millisecondes d'écart</td><td>Le statut est relu sous un verrou de base de données, dans la transaction</td></tr>
+            <tr><td>Aucun accusé de réception pour une personne qui signale un événement</td><td>Ni #76 ni #89 ne le prévoient</td><td>Ajouté en commentaire sur #89, avec la question juridique à faire valider</td></tr>
+            <tr><td>Le texte du règlement européen sur les services numériques n'a pas pu être lu par nos outils</td><td>Le site officiel (EUR-Lex) répond une page vide aux robots</td><td>Rien n'est affirmé de mémoire : les points concernés sont marqués « à vérifier dans le texte officiel »</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p>Le plan a été relu par Flavie avant le code, en deux tours. Elle a demandé de vérifier dans la documentation officielle, de lister ce qui n'a pas pu l'être, de supprimer l'e-mail à l'administrateur pour une validation automatique, et de ne rien publier sur GitHub sans son accord.</p></div>
+    </section>
+
+    <section id="vie-privee" aria-labelledby="vie-privee-titre">
+      <h2 id="vie-privee-titre">La vie privée</h2>
+      <ul class="prose">
+        <li><strong>Un e-mail minimal</strong> : jamais la personne, jamais les raisons, jamais les autres structures au même numéro.</li>
+        <li><strong>Le détail, réservé aux administrateurs</strong> : la personne qui a déclaré y apparaît (nom, e-mail, e-mail vérifié), pas son téléphone ni sa commune : inutiles pour décider.</li>
+        <li><strong>Rien n'est gardé dans le navigateur</strong> : les réponses de l'administration ne sont jamais mises en cache.</li>
+        <li><strong>L'historique est conservé</strong> : une décision n'est jamais modifiée, la suivante s'ajoute. Un compte supprimé est anonymisé, jamais effacé : une décision reste attribuée à « Compte supprimé ».</li>
+      </ul>
+    </section>
+
+    <section id="accessibilite" aria-labelledby="accessibilite-titre">
+      <h2 id="accessibilite-titre">Pour tout le monde</h2>
+      <div class="grid2">
+        <div class="box"><h3>Le focus au bon endroit</h3><p>Dans « Valider », le clavier arrive d'abord sur « Garder en attente » : un appui réflexe sur Entrée ne valide rien. Dans « Refuser », il arrive dans le champ du motif. Échap rend le focus au bouton qui a ouvert la fenêtre.</p></div>
+        <div class="box"><h3>Jamais envoyé deux fois</h3><p>Pendant l'envoi, les boutons sont désactivés et Échap ne ferme pas la fenêtre.</p></div>
+        <div class="box"><h3>Dit à voix haute</h3><p>Le nombre de structures, la décision prise et la copie d'un numéro sont annoncés par une zone de statut présente dès le départ.</p></div>
+        <div class="box"><h3>Des liens qui disent où ils vont</h3><p>Chaque lien externe s'ouvre dans un nouvel onglet, le dit, et nomme la structure : « Voir dans l'Annuaire des entreprises : Atelier de la Gare (nouvelle fenêtre) ».</p></div>
+      </div>
+      <div class="note"><p>Contrôlé avec axe à 360 et 1 280 px sur la file, sur le détail et sur la fenêtre « Refuser » ouverte avec son erreur : aucune violation. L'essai avec un lecteur d'écran reste à faire à la main, à la recette du lot 6.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Pas encore de « à revoir »</strong> : tant que cette liste n'existe pas (#242), la validation automatique reste coupée en production. Et il n'y a pas encore de moyen de suspendre une structure validée.</li>
+        <li><strong>Une correction pendant la lecture</strong> : si la personne corrige sa déclaration pendant qu'un administrateur la lit, la décision s'applique à la version corrigée, que l'administrateur n'a pas vue.</li>
+        <li><strong>Les requêtes d'un autre site</strong> : les routes de décision exigent du JSON, mais d'autres routes sans corps ne reposent que sur le cookie de session. Une garde générale est prévue avant l'ouverture au public (#99).</li>
+        <li><strong>Pas d'adresse par association</strong> : le site du Journal officiel n'en a pas, on copie donc le numéro pour le coller dans sa recherche.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les routes, le verrou de la base de données, les deux verrous du rôle, l'écran, les fichiers et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Côté API</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes d'administration, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ce qu'elle fait</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /api/admin/organizations?queue=pending</code></td><td>La file, la plus ancienne déclaration d'abord, puis par identifiant : deux déclarations du même instant ne changent jamais de page</td></tr>
+                <tr><td><code>GET /api/admin/organizations/{id}</code></td><td>Le détail : déclaration, déclarante, vérification, autres structures au même numéro, historique</td></tr>
+                <tr><td><code>POST …/{id}/approval</code></td><td>Valider ; le corps est <code>{}</code></td></tr>
+                <tr><td><code>POST …/{id}/rejection</code></td><td>Refuser ; le corps est <code>{"reason": "…"}</code>, de 1 à 1 000 caractères</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><p>Le paramètre <code>queue</code> existe dès maintenant : la liste « à revoir » (#242) arrivera sans changer l'adresse de la première. L'historique est lu avec l'administrateur de chaque décision dans la même requête, pour qu'il n'y ait jamais une requête de plus par ligne.</p></div>
+        </section>
+
+        <section id="verrou" aria-labelledby="verrou-titre">
+          <h2 id="verrou-titre">Deux décisions au même moment</h2>
+          <div class="prose"><p><code>OrganizationDecider</code> répond dans cet ordre, validé avec Flavie :</p></div>
+          <ol class="pipeline">
+            <li><div><strong>404</strong><span>Aucune structure n'a cet identifiant.</span></div></li>
+            <li><div><strong>409</strong><span>Elle n'attend plus de décision. Avant le voter : <code>DECIDE</code> exige « en attente » et répondrait 403 à un conflit d'état, qui n'est pas un refus d'accès.</span></div></li>
+            <li><div><strong>403</strong><span>Le voter <code>ORGANIZATION_DECIDE</code>.</span></div></li>
+            <li><div><strong>Une transaction</strong><span>Le statut est relu avec <code>SELECT … FOR UPDATE</code> : le verrou tient jusqu'à la fin de la transaction. Si quelqu'un a décidé entre-temps, rien n'est écrit.</span></div></li>
+            <li><div><strong>Le 409, après la transaction</strong><span>Une exception levée dedans fermerait l'EntityManager (documentation de Doctrine 3.8). La transaction renvoie donc une valeur, et l'exception part ensuite.</span></div></li>
+            <li><div><strong>L'e-mail, après le commit</strong><span>Un e-mail n'annonce jamais ce qui n'a pas été enregistré.</span></div></li>
+          </ol>
+          <div class="note"><p>Le journal SQL réel d'une validation, lu par un test : <code>START TRANSACTION</code>, <code>SELECT … FOR UPDATE</code>, <code>INSERT INTO organization_validations</code>, <code>UPDATE organizations</code>, <code>COMMIT</code>.</p></div>
+        </section>
+
+        <section id="acces" aria-labelledby="acces-titre">
+          <h2 id="acces-titre">Qui peut entrer</h2>
+          <div class="grid2">
+            <div class="box"><h3>Deux verrous sur le rôle</h3><p><code>access_control</code> sur <code>^/api/admin</code>, et le <code>security</code> de chaque opération. Un test (<code>AdminOperationsSecurityTest</code>) parcourt toutes les opérations sous <code>/admin</code> : si une nouvelle route oublie son verrou, il échoue.</p></div>
+            <div class="box"><h3>Seulement du JSON</h3><p>Les routes de décision ont un corps, donc API Platform répond 415 à un formulaire envoyé depuis un autre site (<code>x-www-form-urlencoded</code>, <code>multipart/form-data</code>) et à <code>text/plain</code>. Testé : rien n'est écrit.</p></div>
+            <div class="box"><h3>Jamais de cache</h3><p><code>Cache-Control: private, no-store</code> sur chaque réponse, erreurs comprises.</p></div>
+            <div class="box"><h3>Le motif tel quel</h3><p>Du texte, jamais du HTML : Twig dans l'e-mail et React à l'écran l'échappent. Testé avec <code>&lt;b&gt;</code> dans les deux.</p></div>
+          </div>
+        </section>
+
+        <section id="ecran" aria-labelledby="ecran-titre">
+          <h2 id="ecran-titre">Côté écran</h2>
+          <div class="grid2">
+            <div class="box"><h3>Une garde, deux serrures</h3><p><code>RequireAdmin</code> enveloppe <code>RequireAuth</code> : un visiteur va à la connexion, un compte ordinaire lit « Accès réservé » sans être redirigé. L'API reste la vraie protection (403).</p></div>
+            <div class="box"><h3>Les mêmes fenêtres que « Mes événements »</h3><p><code>DecideOrganization</code> reprend <code>ConfirmEventAction</code> : un <code>&lt;dialog&gt;</code> natif, le focus posé par un script juste après l'ouverture.</p></div>
+            <div class="box"><h3>Un 409 relit la structure</h3><p>La fenêtre affiche le message de l'API, et le détail est relu derrière elle : la décision prise par l'autre administrateur s'affiche à la fermeture.</p></div>
+            <div class="box"><h3>Une décision rangée dans le cache</h3><p>L'API renvoie le détail à jour ; il remplace celui du cache, et la file est relue. Aucune requête de plus pour afficher le nouvel historique.</p></div>
+          </div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers clés</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les fichiers clés et leur rôle, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Fichier</th><th scope="col">Son rôle</th></tr></thead>
+              <tbody>
+                <tr><td><code>Service/Organization/OrganizationDecider.php</code></td><td>L'ordre des réponses, le verrou, l'e-mail après le commit</td></tr>
+                <tr><td><code>Repository/OrganizationRepository.php</code></td><td>La file paginée, le comptage, la relecture du statut sous verrou</td></tr>
+                <tr><td><code>Repository/OrganizationValidationRepository.php</code></td><td>L'historique, l'administrateur lu dans la même requête</td></tr>
+                <tr><td><code>Dto/Admin*View.php</code></td><td>Exactement les champs envoyés : rien d'autre ne sort</td></tr>
+                <tr><td><code>Service/Organization/AutomaticValidator.php</code></td><td>Le frein d'urgence : le numéro vérifié, la validation retenue</td></tr>
+                <tr><td><code>services/admin-organizations.ts</code></td><td>Les appels, les liens d'annuaire, les textes</td></tr>
+                <tr><td><code>components/admin/*</code></td><td>La file, le lien d'annuaire, le détail, les deux fenêtres</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <div class="grid2">
+            <div class="box"><h3>PHPUnit : 5 162 tests</h3><ul>
+              <li>401, 403 et 200 sur chaque route, et le cache jamais gardé</li>
+              <li>L'ordre de la file à dates égales, sans chevauchement entre deux pages</li>
+              <li>La course : « en attente » en mémoire, « validée » en base, rien n'est écrit, l'EntityManager reste ouvert</li>
+              <li>Le journal SQL : le verrou avant l'écriture</li>
+              <li>Chaque garde échoue quand on retire ce qu'elle protège</li>
+            </ul></div>
+            <div class="box"><h3>Vitest et Playwright : 756 et 37 tests</h3><ul>
+              <li>La file, le détail et les deux fenêtres : le focus, le motif obligatoire, le HTML affiché en texte, le 409</li>
+              <li>La garde : un administrateur, un compte ordinaire, un visiteur</li>
+              <li>L'en-tête sur une ligne à 768, 1 024 et 1 280 px</li>
+              <li>axe à 360 et 1 280 px, avec une fenêtre ouverte</li>
+            </ul></div>
+          </div>
+        </section>
+
+        <section id="prs" aria-labelledby="prs-titre">
+          <h2 id="prs-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#240</span><span>L'API : le frein d'urgence, les mairies à la main, l'e-mail sobre, la file, l'historique, valider et refuser avec le verrou, les tests de sécurité et la documentation. Référence #87.</span></li>
+            <li><span class="num">#244</span><span>L'écran : la garde, la file, le détail et les deux fenêtres, l'accès depuis le menu et « Mon espace », les tests de bout en bout. Ferme #87 et #16.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Un test peut cacher un défaut de la protection</strong> : tous les tests de l'API passaient avec un mauvais rôle, parce que l'adresse suffisait déjà à refuser. Un test qui parcourt les opérations a montré le défaut.</li>
+        <li><strong>Une exception dans une transaction a un coût</strong> : elle ferme l'EntityManager. On renvoie une valeur, on lève l'erreur après.</li>
+        <li><strong>L'e-mail est un canal de fuite</strong> : le nom de la personne n'y a pas sa place, même pour un administrateur.</li>
+        <li><strong>Une preuve qui n'a rien cassé n'est pas une preuve</strong> : une série de mutations n'avait rien modifié (« 0 remplacement ») et les tests restaient verts. On ne l'a pas comptée, on l'a refaite.</li>
+        <li><strong>Dire ce qu'on n'a pas pu vérifier</strong> : le règlement européen n'a pas pu être lu, et les textes le disent.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <ul class="prose">
+        <li><strong>#241</strong> : un seul point de décision pour la visibilité d'un événement, et le bug du festival parent. Il vient en premier : c'est un défaut de sécurité.</li>
+        <li><strong>#242</strong> : la liste « à revoir », confirmer, suspendre et réactiver une structure. À livrer avant l'ouverture au public.</li>
+        <li><strong>#243</strong> : le contrôle des publications, après le lancement, selon les mesures.</li>
+        <li><strong>#187</strong> : une barre latérale pour les menus de « Mon espace », qui portera aussi « Administration ».</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="86-les-vues-d-un-evenement.html" rel="prev"><span>← Issue précédente</span><strong>#86 Les vues d'un événement</strong></a>
+      <a class="next" href="200-mise-a-jour-de-securite.html" rel="next"><span>Issue suivante →</span><strong>#200 Mise à jour de sécurité</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
