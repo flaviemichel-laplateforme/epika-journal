@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Suspendre une structure (#241 et #242) · Journal d'Epika</title>
+<meta name="description" content="Bilan des issues #241 et #242 d'Epika : la visibilité publique décidée en un seul endroit, puis la relecture des structures validées automatiquement, et la possibilité de les confirmer, de les suspendre et de les réactiver.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · issues #241 et #242 · EF-17, EF-26, RG-02, RG-06 · 02 et 03/12/2026</p>
+    <h1>Suspendre une structure</h1>
+    <p class="lede">Une structure validée automatiquement est maintenant relue par les administrateurs, qui peuvent la confirmer, la suspendre avec un motif, puis la réactiver. Une structure suspendue disparaît du site public avec tous ses événements, sans qu'aucun d'eux ne change de statut. Avant cela, la règle « qu'est-ce que le public peut voir ? » a été écrite une seule fois.</p>
+    <dl class="facts">
+      <div class="fact"><dt>pull requests</dt><dd>3</dd></div>
+      <div class="fact"><dt>tests du backend à la fin (PHPUnit)</dt><dd>5 244</dd></div>
+      <div class="fact"><dt>tests du frontend (Vitest)</dt><dd>794</dd></div>
+      <div class="fact"><dt>tests de bout en bout (Playwright)</dt><dd>240</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#visibilite">D'abord, une seule règle de visibilité</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#decisions">Les choix faits</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#vie-privee">La vie privée</a></li>
+        <li><a href="#accessibilite">Pour tout le monde</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#api">Côté API</a></li>
+            <li><a href="#verrou">Cinq décisions, un seul chemin</a></li>
+            <li><a href="#ecran">Côté écran</a></li>
+            <li><a href="#fichiers">Les fichiers clés</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#prs">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Depuis <a href="87-valider-les-structures.html">la validation des structures</a>, une structure peut être validée sans administrateur quand son numéro SIRET correspond à l'annuaire des entreprises. Cette validation automatique restait coupée en production : personne ne voyait ces structures passer, et rien ne permettait d'en retirer une qui poserait problème. Avec #242, les administrateurs ont de quoi les surveiller.</p></div>
+      <ul class="prose">
+        <li><strong>Trois files</strong> dans l'administration : « À traiter » (les déclarations qui attendent), « À revoir » (les structures validées automatiquement, pendant leurs 30 jours d'essai) et « Suspendues ».</li>
+        <li><strong>Confirmer</strong> une structure à l'essai : la période d'essai s'arrête, la structure sort de « À revoir ». Rien ne change pour elle, aucun e-mail ne part.</li>
+        <li><strong>Suspendre</strong> une structure validée, avec un motif obligatoire. Tous ses événements deviennent invisibles pour le public, et elle ne peut plus rien publier ni modifier. La personne qui la gère reçoit le motif par e-mail, avec l'adresse où contester.</li>
+        <li><strong>Réactiver</strong> une structure suspendue, sans motif : ses événements publiés redeviennent visibles, tels qu'ils étaient.</li>
+      </ul>
+      <div class="note key"><p>Suspendre une structure ne touche pas au statut de ses événements. Un événement publié reste « publié » en base ; c'est le public qui ne le voit plus. C'est ce qui permet de tout rendre à l'identique à la réactivation.</p></div>
+    </section>
+
+    <section id="visibilite" aria-labelledby="visibilite-titre">
+      <hgroup><p class="eyebrow">Issue #241 · le 02/12/2026</p><h2 id="visibilite-titre">D'abord, une seule règle de visibilité</h2></hgroup>
+      <div class="prose"><p>Suspendre une structure n'a de sens que si « ce que le public peut voir » est décidé à un seul endroit. Or cette règle était écrite en plusieurs morceaux : dans l'entité, dans les requêtes de la recherche, dans celles des favoris. Un oubli dans l'un d'eux aurait laissé un événement visible alors que sa structure est suspendue.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Une classe, deux listes</h3><p><code>PublicVisibility</code> contient les deux listes : les statuts d'événement visibles (publié, annulé) et les statuts de structure visibles (validée, importée). C'est une liste d'autorisations : un nouveau statut reste invisible tant qu'on ne l'y ajoute pas exprès.</p></div>
+        <div class="box"><h3>Trois écritures, une source</h3><p>La même règle sert en PHP (un événement), en DQL (les listes lues par Doctrine) et en SQL (la recherche, l'accueil, les favoris). Les trois dérivent des deux listes.</p></div>
+        <div class="box"><h3>Un bug trouvé avant d'avancer</h3><p>Une animation affichait le titre et l'adresse de son festival même quand ce festival était en brouillon ou suspendu. L'animation garde sa page ; seul le lien disparaît.</p></div>
+        <div class="box"><h3>Quatre preuves</h3><p>Un test échoue si les listes sont réécrites à la main ailleurs. Un autre croise tous les statuts d'événement et de structure. Un troisième balaie chaque lecture publique avec des marqueurs cachés. Et chaque route a son test.</p></div>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes (Ada Lovelace, Jane Doe), les structures et les numéros sont fictifs ; La Farlède et Toulon sont de vraies communes. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #242">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/01-la-file-a-revoir-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Structures » avec trois onglets, « À revoir » sélectionné. « 2 structures à revoir. » Deux cartes : « Boulangerie du Mourillon », Entreprise, validée automatiquement le 25 novembre 2026, à l'essai jusqu'au 25 décembre 2026 ; « Théâtre du Port », validée automatiquement le 18 novembre 2026, à l'essai jusqu'au 18 décembre 2026. Chaque carte a un bouton « Voir le détail et décider ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/01-la-file-a-revoir-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Structures » avec trois onglets, « À revoir » sélectionné. « 2 structures à revoir. » Deux cartes : « Boulangerie du Mourillon », Entreprise, validée automatiquement le 25 novembre 2026, à l'essai jusqu'au 25 décembre 2026 ; « Théâtre du Port », validée automatiquement le 18 novembre 2026, à l'essai jusqu'au 18 décembre 2026. Chaque carte a un bouton « Voir le détail et décider ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Trois onglets : « À traiter », « À revoir » et « Suspendues ». « À revoir » montre les structures validées automatiquement, pendant leurs 30 jours d'essai, la plus récente en premier : quand elles ont été validées, et jusqu'à quand elles sont à l'essai.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/02-le-detail-a-l-essai-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Théâtre du Port », statut Validée, avec le lien « Retour aux structures à revoir » et les boutons « Confirmer » et « Suspendre ». L'encadré « Déclaration » : Entreprise, numéro, Toulon, déclarée le 17 novembre 2026, Confiance : À l'essai jusqu'au 18 décembre 2026. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/02-le-detail-a-l-essai-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Théâtre du Port », statut Validée, avec le lien « Retour aux structures à revoir » et les boutons « Confirmer » et « Suspendre ». L'encadré « Déclaration » : Entreprise, numéro, Toulon, déclarée le 17 novembre 2026, Confiance : À l'essai jusqu'au 18 décembre 2026. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Le détail d'une structure à l'essai : sa confiance (« À l'essai jusqu'au 18 décembre 2026 ») et les deux décisions possibles, « Confirmer » ou « Suspendre ». Le lien du haut ramène à la file d'où l'on vient.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/03-confirmer-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Confirmer cette structure ? » : « La période d'essai de « Théâtre du Port » s'arrête : elle devient une structure confirmée et sort de « À revoir ». Aucun e-mail n'est envoyé. », avec les boutons « Confirmer la structure » et « Ne rien changer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/03-confirmer-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Confirmer cette structure ? » : « La période d'essai de « Théâtre du Port » s'arrête : elle devient une structure confirmée et sort de « À revoir ». Aucun e-mail n'est envoyé. », avec les boutons « Confirmer la structure » et « Ne rien changer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> « Confirmer » arrête la période d'essai plus tôt : la structure sort de « À revoir ». Rien ne change pour elle, aucun e-mail ne part. Le focus du clavier arrive sur « Ne rien changer ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/04-suspendre-avec-un-motif-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Suspendre cette structure ? » : le rappel de ce qui va se passer, le champ « Motif de la suspension » avec son aide et le compteur de caractères, le message « Indiquez le motif de la suspension : il sera envoyé à la structure. », et les boutons « Ne rien changer » et « Suspendre la structure ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/04-suspendre-avec-un-motif-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Suspendre cette structure ? » : le rappel de ce qui va se passer, le champ « Motif de la suspension » avec son aide et le compteur de caractères, le message « Indiquez le motif de la suspension : il sera envoyé à la structure. », et les boutons « Ne rien changer » et « Suspendre la structure ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> « Suspendre » dit tout ce qui va se passer : les événements deviennent invisibles, la structure ne peut plus rien publier ni modifier, le motif part par e-mail avec l'adresse pour contester. Sans motif, rien n'est suspendu. Le curseur arrive directement dans le champ.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/05-la-file-suspendues-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Structures », onglet « Suspendues » sélectionné. « 1 structure suspendue. » La carte « Brocante de la Rade », Association, suspendue le 1 décembre 2026, avec le bouton « Voir le détail et décider ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/05-la-file-suspendues-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Structures », onglet « Suspendues » sélectionné. « 1 structure suspendue. » La carte « Brocante de la Rade », Association, suspendue le 1 décembre 2026, avec le bouton « Voir le détail et décider ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> « Suspendues » est le chemin vers les structures suspendues, pour les réactiver : chacune avec le jour de sa suspension.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/06-reactiver-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Réactiver cette structure ? » : « « Brocante de la Rade » redevient validée et confirmée : ses événements publiés sont de nouveau visibles. La personne qui gère la structure est prévenue par e-mail. », avec les boutons « Réactiver la structure » et « Ne rien changer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/06-reactiver-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Réactiver cette structure ? » : « « Brocante de la Rade » redevient validée et confirmée : ses événements publiés sont de nouveau visibles. La personne qui gère la structure est prévenue par e-mail. », avec les boutons « Réactiver la structure » et « Ne rien changer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> « Réactiver » rend la structure validée et confirmée : ses événements publiés redeviennent visibles, et la personne qui la gère est prévenue par e-mail.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/07-ma-structure-suspendue-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Ma structure » : statut Suspendue, le motif « Plusieurs événements annoncés n'ont jamais eu lieu, d'après les signalements reçus. », puis « Et maintenant ? Votre structure est suspendue : ses événements ne sont plus visibles et elle ne peut pas être modifiée. Pour contester cette décision, écrivez à contact@example.org en indiquant le nom de votre structure. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/07-ma-structure-suspendue-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Ma structure » : statut Suspendue, le motif « Plusieurs événements annoncés n'ont jamais eu lieu, d'après les signalements reçus. », puis « Et maintenant ? Votre structure est suspendue : ses événements ne sont plus visibles et elle ne peut pas être modifiée. Pour contester cette décision, écrivez à contact@example.org en indiquant le nom de votre structure. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> Côté organisatrice, « Ma structure » dit la suspension, son motif, et où écrire pour la contester : un lien qui ouvre un e-mail déjà adressé, avec le nom de la structure en objet.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/08-mes-evenements-suspendue-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes événements » : l'encadré « Structure suspendue » : « Vos événements ne sont plus visibles du public tant que votre structure est suspendue. Le motif et la façon de contester la décision sont dans « Ma structure ». », avec le lien « Voir ma structure ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/08-mes-evenements-suspendue-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes événements » : l'encadré « Structure suspendue » : « Vos événements ne sont plus visibles du public tant que votre structure est suspendue. Le motif et la façon de contester la décision sont dans « Ma structure ». », avec le lien « Voir ma structure ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">8</span> « Mes événements » ne dit plus « structure non validée » à une structure qui l'a été : elle est suspendue, ses événements sont invisibles, et « Ma structure » dit pourquoi.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/242/09-apercu-publie-mais-invisible-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Aperçu de votre événement » : « Publié, mais invisible. Votre structure est suspendue : les visiteurs ne voient pas cette page. Le motif et la façon de contester sont dans Ma structure. », le lien « Revenir à la vérification », puis la page de l'événement « Bal du village ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/242/09-apercu-publie-mais-invisible-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Aperçu de votre événement » : « Publié, mais invisible. Votre structure est suspendue : les visiteurs ne voient pas cette page. Le motif et la façon de contester sont dans Ma structure. », le lien « Revenir à la vérification », puis la page de l'événement « Bal du village ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">9</span> L'aperçu d'un événement publié ne dit plus « En ligne » quand le public ne le voit pas : « Publié, mais invisible », et pourquoi. Son statut n'a pas changé : il redeviendra visible dès la réactivation.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-titre">
+      <hgroup><p class="eyebrow">Les 01, 02 et 03/12/2026</p><h2 id="decisions-titre">Les choix faits</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les choix faits et les solutions écartées, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Choix retenu</th><th scope="col">Solution écartée</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td><strong>« À revoir » montre toutes les structures à l'essai</strong>, avec un pourcentage réglable (100 % aujourd'hui)</td><td>Un échantillon tiré au hasard dès le départ</td><td>Au début, il y en a peu : on les voit toutes. L'échantillon se choisit par identifiant (stable), jamais tiré à chaque affichage : une structure ne disparaît pas de la liste d'un chargement à l'autre.</td></tr>
+            <tr><td><strong>Suspendre sans changer le statut des événements</strong></td><td>Passer chaque événement en « suspendu »</td><td>Une réactivation doit tout rendre à l'identique. Changer les événements un par un perdrait leur état d'origine, et se ferait en masse.</td></tr>
+            <tr><td><strong>Un motif obligatoire pour suspendre, aucun pour réactiver</strong></td><td>Un motif à chaque décision</td><td>Une restriction doit être expliquée à la personne concernée. Réactiver est une bonne nouvelle : rien à justifier.</td></tr>
+            <tr><td><strong>Une file « Suspendues »</strong></td><td>Retrouver une structure suspendue par son adresse ou par un autre numéro</td><td>Sans elle, aucun chemin ne mène au détail d'une structure suspendue pour la réactiver.</td></tr>
+            <tr><td><strong>Une seule adresse de contact, dans une variable d'environnement</strong></td><td>Écrire l'adresse dans l'e-mail et dans la page séparément</td><td>Le nom de domaine n'est pas encore choisi : une source unique, posée à la mise en production.</td></tr>
+            <tr><td><strong>Le lien retour du détail suit la file d'arrivée</strong></td><td>Suivre l'état actuel de la structure</td><td>Après « Suspendre » depuis « À revoir », l'administratrice veut retrouver sa liste, pas celle où la structure vient d'arriver.</td></tr>
+            <tr><td><strong>Les décisions possibles viennent d'une fonction pure</strong></td><td>Une condition par bouton dans le composant</td><td>Une fonction sans interface se teste sur chaque état. Le serveur reste le juge : un bouton affiché à tort recevrait un 409.</td></tr>
+            <tr><td><strong>« Publié, mais invisible » dans l'aperçu</strong>, quand l'API ne donne pas d'adresse publique</td><td>Réécrire la règle de visibilité côté navigateur</td><td>L'écran lit la réponse de l'API : la règle reste écrite une seule fois.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p>Le plan a été relu par Flavie avant le code. Elle a demandé de vérifier dans la documentation officielle, de lister ce qui n'a pas pu l'être, de ne jamais envoyer l'e-mail d'une personne à un tiers, de n'avoir aucune suppression en cascade en base, et de ne rien publier sur GitHub sans son accord.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Du 02 au 03/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Un favori dont l'événement devient invisible ne pouvait plus être retiré</td><td>La suppression répondait 404 pour ce que le public ne voit pas, et la ligne restait en base</td><td>Un favori gardé reste toujours retirable, quoi qu'il soit devenu</td></tr>
+            <tr><td>Une visite d'administrateur sur un événement masqué comptait comme une vue</td><td>La règle des vues ne regardait pas ce que le public voit</td><td>Seule une page que le public voit compte une vue</td></tr>
+            <tr><td>La date de fin d'essai était comparée avec une heure ou deux de décalage</td><td>PostgreSQL lisait la date sans son fuseau, donc en UTC. Une mutation faite exprès a montré que le test ne le voyait pas</td><td>La date est envoyée avec son fuseau (<code>DATETIMETZ_IMMUTABLE</code>)</td></tr>
+            <tr><td>L'administration ne savait pas si une structure était à l'essai ou confirmée</td><td>Le détail ne donnait pas le niveau de confiance</td><td>Le détail le donne, calculé par la même règle que « Ma structure » : jamais deux écritures de la règle</td></tr>
+            <tr><td>« Mes événements » disait « Structure non validée » à une structure suspendue, et l'aperçu disait « En ligne » pour un événement que personne ne voit</td><td>Ces textes ne connaissaient que « validée » ou « pas validée »</td><td>« Structure suspendue » et « Publié, mais invisible ». L'étape « Vérifier », elle, n'est jamais montrée à une structure suspendue : le plan visait un écran qui n'est pas atteint</td></tr>
+            <tr><td>Un guillemet français se retrouvait seul en début de ligne sur téléphone</td><td>L'espace entre le guillemet et le nom était une espace ordinaire</td><td>Une espace insécable dans les cinq fenêtres, y compris celles de #87</td></tr>
+            <tr><td>Le règlement européen sur les services numériques (article 17) n'a pas pu être lu par nos outils</td><td>Le site officiel répond une page vide aux robots</td><td>Rien n'est affirmé de mémoire : le point est marqué « à vérifier dans le texte officiel » avant l'ouverture au public</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="vie-privee" aria-labelledby="vie-privee-titre">
+      <h2 id="vie-privee-titre">La vie privée</h2>
+      <ul class="prose">
+        <li><strong>L'e-mail de suspension va à la personne qui gère la structure, et à personne d'autre.</strong> Il contient le motif et l'adresse de contact de l'équipe, jamais d'information sur d'autres structures.</li>
+        <li><strong>L'adresse pour contester n'est donnée qu'à une structure suspendue</strong> : la réponse de « Ma structure » ne contient ce champ que dans ce cas.</li>
+        <li><strong>Le motif est du texte</strong> : Twig dans l'e-mail et React à l'écran l'échappent. Testé avec du HTML dans les deux.</li>
+        <li><strong>Les favoris ne sont pas modifiés</strong> : un événement d'une structure suspendue disparaît de « Mes favoris » (seuls les événements visibles sont listés) et y revient à la réactivation. Les personnes qui l'avaient en favori ne sont pas prévenues.</li>
+      </ul>
+    </section>
+
+    <section id="accessibilite" aria-labelledby="accessibilite-titre">
+      <h2 id="accessibilite-titre">Pour tout le monde</h2>
+      <div class="grid2">
+        <div class="box"><h3>Le focus au bon endroit</h3><p>Dans « Confirmer » et « Réactiver », le clavier arrive d'abord sur « Ne rien changer » : un appui réflexe sur Entrée ne décide rien. Dans « Suspendre », il arrive dans le champ du motif.</p></div>
+        <div class="box"><h3>Des onglets qui sont des liens</h3><p>Changer de file change l'adresse : le bouton « précédent » du navigateur marche et le lien se partage. L'onglet courant est annoncé (<code>aria-current</code>).</p></div>
+        <div class="box"><h3>Une erreur dite, pas seulement colorée</h3><p>Un motif oublié est annoncé dans la fenêtre, le focus reste sur le champ, et rien n'est envoyé. Le rouge des boutons « Suspendre » et « Refuser » ne porte jamais le sens à lui seul : le verbe est écrit.</p></div>
+        <div class="box"><h3>Une liste jamais mélangée</h3><p>En changeant de file, les cartes de la précédente ne restent pas à l'écran pendant le chargement : un lecteur d'écran n'annoncerait pas des structures « suspendues » qui ne le sont pas.</p></div>
+      </div>
+      <div class="note"><p>Contrôlé avec axe à 360 et 1 280 px sur « À revoir », sur le détail d'une structure à l'essai, sur la fenêtre « Suspendre » ouverte avec son erreur, et sur « Ma structure » suspendue : aucune violation. L'essai avec un lecteur d'écran reste à faire à la main, à la recette du lot 6.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>La validation automatique reste coupée en production</strong> jusqu'à l'ouverture au public (#99) : il est maintenant possible de la rallumer, mais la décision et l'adresse de contact réelle se prennent à ce moment-là.</li>
+        <li><strong>Pas de liste de toutes les structures validées</strong> : une structure confirmée se retrouve par son détail (depuis une file, ou depuis une autre structure au même numéro), pas par une recherche de nom. Ce serait une autre issue.</li>
+        <li><strong>Une structure suspendue ne voit plus la liste de ses événements</strong> : « Mes événements » lui dit qu'elle est suspendue. Chaque événement reste atteignable par son adresse.</li>
+        <li><strong>Le texte européen n'a pas été lu</strong> : le motif obligatoire et l'e-mail avec l'adresse pour contester répondent sans doute à l'article 17 du règlement sur les services numériques, à vérifier à la main avant l'ouverture.</li>
+        <li><strong>Le lien retour du détail</strong> suit la file d'arrivée : après un rechargement de la page, il suit le nouvel état de la structure.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les routes, l'ordre des réponses, l'écran, les fichiers et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Côté API</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de modération, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">État attendu (sinon 409)</th><th scope="col">Ce qu'elle écrit</th><th scope="col">E-mail</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /api/admin/organizations?queue=review</code> (ou <code>suspended</code>)</td><td>une file, la décision la plus récente d'abord, puis par identifiant</td><td>rien</td><td>aucun</td></tr>
+                <tr><td><code>POST …/{id}/confirmation</code></td><td>validée <strong>et à l'essai</strong></td><td>une validation par un administrateur</td><td>aucun</td></tr>
+                <tr><td><code>POST …/{id}/suspension</code> <code>{"reason": "…"}</code></td><td>validée</td><td>suspendue, avec le motif</td><td>suspension, avec le motif et l'adresse pour contester</td></tr>
+                <tr><td><code>POST …/{id}/reactivation</code></td><td>suspendue</td><td>validée, confirmée</td><td>de nouveau active</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><p>Les files « À revoir » et « Suspendues » se lisent à travers la <strong>dernière décision</strong> de chaque structure, avec la structure dans la même requête : une requête par page. Une décision plus récente fait passer une structure d'une file à l'autre, ou la sort des deux.</p></div>
+        </section>
+
+        <section id="verrou" aria-labelledby="verrou-titre">
+          <h2 id="verrou-titre">Cinq décisions, un seul chemin</h2>
+          <div class="prose"><p>Valider, refuser, confirmer, suspendre et réactiver passent toutes par <code>OrganizationDecider</code>, dans le même ordre que #87. Une énumération (<code>AdminOrganizationDecision</code>) dit pour chacune l'état attendu, le droit du voter et ce qu'elle écrit, sans cas par défaut : une sixième décision devrait tout dire.</p></div>
+          <ol class="pipeline">
+            <li><div><strong>404</strong><span>Aucune structure n'a cet identifiant.</span></div></li>
+            <li><div><strong>409</strong><span>Elle n'est pas dans l'état attendu. Avant le voter, car un conflit d'état n'est pas un refus d'accès.</span></div></li>
+            <li><div><strong>403</strong><span>Le droit du voter : <code>DECIDE</code>, <code>CONFIRM</code> ou <code>MODERATE</code>.</span></div></li>
+            <li><div><strong>Une transaction</strong><span>Le statut est relu sous <code>SELECT … FOR UPDATE</code>. Pour « Confirmer », la période d'essai est relue sous le même verrou : deux confirmations en même temps laissent la structure validée, et seule la dernière décision garde la trace de la première.</span></div></li>
+            <li><div><strong>Le 409, après la transaction</strong><span>Une exception levée dedans fermerait l'EntityManager : la transaction renvoie une valeur, l'erreur part ensuite.</span></div></li>
+            <li><div><strong>L'e-mail, après le commit</strong><span>Un e-mail n'annonce jamais ce qui n'a pas été enregistré.</span></div></li>
+          </ol>
+          <div class="note"><p>Le test croise les 5 décisions avec 5 états de structure : 25 cas, et lit le journal SQL réel d'une décision.</p></div>
+        </section>
+
+        <section id="ecran" aria-labelledby="ecran-titre">
+          <h2 id="ecran-titre">Côté écran</h2>
+          <div class="grid2">
+            <div class="box"><h3>Une clé de cache commune</h3><p>Chaque page de chaque file est rangée sous <code>["admin-organizations", file, page]</code>. Une décision invalide le préfixe, puisqu'elle déplace une structure d'une file à l'autre.</p></div>
+            <div class="box"><h3>Garder la page, sans mélanger les files</h3><p><code>placeholderData</code> garde la page précédente pendant le chargement de la suivante, seulement si c'est la même file. Une mutation de ce test a montré qu'il le fallait.</p></div>
+            <div class="box"><h3>Les boutons viennent d'une fonction</h3><p><code>availableDecisions()</code> donne la liste selon l'état et la confiance ; le composant fait un <code>map</code>. Une table <code>Record</code> oblige à écrire le texte des cinq fenêtres : en oublier une empêche de compiler.</p></div>
+            <div class="box"><h3>Le motif, d'une seule écriture</h3><p>Une fonction fabrique le schéma Zod du motif pour « Refuser » et « Suspendre » : le libellé, l'aide et le message d'erreur changent, pas la règle.</p></div>
+          </div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers clés</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les fichiers clés et leur rôle, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Fichier</th><th scope="col">Son rôle</th></tr></thead>
+              <tbody>
+                <tr><td><code>Security/PublicVisibility.php</code></td><td>Les deux listes de statuts visibles, et leurs trois écritures (PHP, DQL, SQL)</td></tr>
+                <tr><td><code>Enum/AdminOrganizationDecision.php</code></td><td>Pour chaque décision : l'état attendu, le droit, ce qu'elle écrit</td></tr>
+                <tr><td><code>Service/Organization/OrganizationDecider.php</code></td><td>L'ordre des réponses, le verrou, l'e-mail après le commit</td></tr>
+                <tr><td><code>Repository/OrganizationValidationRepository.php</code></td><td>Les files « À revoir » et « Suspendues » par dernière décision</td></tr>
+                <tr><td><code>ValueObject/OrganizationTrust.php</code></td><td>La seule règle de la période d'essai, pour l'API, les files et le détail</td></tr>
+                <tr><td><code>services/admin-organizations.ts</code></td><td>Les files, les cinq appels, <code>availableDecisions()</code>, <code>queueOfOrganization()</code></td></tr>
+                <tr><td><code>hooks/use-admin-organizations.ts</code></td><td>Une file, une page, la clé commune, les cinq décisions</td></tr>
+                <tr><td><code>components/admin/OrganizationQueueList.tsx</code></td><td>Le titre, les trois onglets, les cartes de chaque file</td></tr>
+                <tr><td><code>components/admin/DecideOrganization.tsx</code></td><td>Les cinq fenêtres, leur premier focus, leur message de réussite</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <div class="grid2">
+            <div class="box"><h3>PHPUnit : 5 244 tests</h3><ul>
+              <li>Chaque décision sur chaque état, 401, 403 et 409 compris : 25 cas</li>
+              <li>La course : un statut changé entre-temps, une confirmation en parallèle</li>
+              <li>Les files : la limite exacte de 30 jours, des pages qui ne se chevauchent jamais, l'échantillon stable</li>
+              <li>Les e-mails : le motif échappé, aucun pour une confirmation</li>
+              <li>La visibilité : parité sur toutes les combinaisons, balayage de chaque lecture publique</li>
+            </ul></div>
+            <div class="box"><h3>Vitest et Playwright : 794 et 240 tests</h3><ul>
+              <li>Les files, le détail de chaque état, les cinq fenêtres et leur premier focus</li>
+              <li>« Suspendre » entièrement au clavier, un motif oublié, un 409</li>
+              <li>L'adresse de contact en lien <code>mailto:</code>, avec le nom en objet</li>
+              <li>axe à 360 et 1 280 px, avec une fenêtre ouverte</li>
+              <li>Chaque nouvelle règle échoue quand on la retire (mutations)</li>
+            </ul></div>
+          </div>
+        </section>
+
+        <section id="prs" aria-labelledby="prs-titre">
+          <h2 id="prs-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#245</span><span>La visibilité publique écrite une fois, le bug du festival, les trois variantes alignées, les quatre preuves. Ferme #241.</span></li>
+            <li><span class="num">#246</span><span>L'API de modération : les files, les cinq décisions, les deux e-mails, l'adresse de contact. Référence #242.</span></li>
+            <li><span class="num">#247</span><span>L'écran : les onglets, les boutons selon l'état, les fenêtres, « Ma structure », « Mes événements » et l'aperçu d'une structure suspendue. Ferme #242.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Écrire une règle une fois avant d'en dépendre</strong> : la suspension aurait été un trou de plus dans trois écritures différentes de « ce que le public voit ».</li>
+        <li><strong>Une mutation qui survit montre un vrai défaut</strong> : le décalage d'horaire de la fin d'essai n'était vu par aucun test, jusqu'à ce qu'une modification faite exprès passe sans erreur.</li>
+        <li><strong>Un plan peut viser le mauvais écran</strong> : l'étape « Vérifier » n'est jamais montrée à une structure suspendue. Vérifier avant de corriger a évité de modifier un écran inatteignable, et a trouvé les deux vrais.</li>
+        <li><strong>Une preuve qui n'a rien cassé n'est pas une preuve</strong> : un essai de mutation dont l'argument avait perdu ses guillemets n'a rien démontré. Il a été refait, pas compté.</li>
+        <li><strong>Une espace ordinaire peut séparer ce qui va ensemble</strong> : un guillemet seul en début de ligne n'est pas une erreur de code, c'est une erreur de typographie, que seule une capture révèle.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <ul class="prose">
+        <li><strong>#99</strong> : rallumer la validation automatique, poser la vraie adresse de contact, relire l'article 17 du règlement européen.</li>
+        <li><strong>#89</strong> : le traitement des signalements, qui s'appuiera sur ces décisions et sur la visibilité publique.</li>
+        <li><strong>#243</strong> : le contrôle des publications, après le lancement, selon les mesures.</li>
+        <li><strong>#187</strong> : une barre latérale pour les menus de « Mon espace », qui portera aussi « Administration ».</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="87-valider-les-structures.html" rel="prev"><span>← Issue précédente</span><strong>#87 Valider les structures</strong></a>
+      <a class="next" href="200-mise-a-jour-de-securite.html" rel="next"><span>Issue suivante →</span><strong>#200 Mise à jour de sécurité</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
