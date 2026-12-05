@@ -28,6 +28,9 @@ if (issues.length === 0) {
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** The alternative text of a shot: one text for both formats, or { desktop, mobile } when the two shots differ. */
+const altOf = (scene, format) => (typeof scene.alt === "string" ? scene.alt : scene.alt[format]);
+
 // In French, as the browser of a French visitor: the native parts of the page (the button of a file field) follow
 // the language of the browser, not the locale of the page. The full Chromium (channel « chromium »): the headless shell
 // Playwright uses by default carries the English strings only.
@@ -67,8 +70,8 @@ try {
             .map(({ file, scene }, index) => `        <li class="slide">
           <figure>
             <div class="shots">
-              <img class="shot-desktop" src="../images/${issue}/${file}-desktop.jpg" width="1280" height="800" loading="lazy" alt="${escape(scene.alt)} Sur ordinateur.">
-              <img class="shot-mobile" src="../images/${issue}/${file}-mobile.jpg" width="360" height="740" loading="lazy" alt="${escape(scene.alt)} Sur téléphone.">
+              <img class="shot-desktop" src="../images/${issue}/${file}-desktop.jpg" width="1280" height="800" loading="lazy" alt="${escape(altOf(scene, "desktop"))} Sur ordinateur.">
+              <img class="shot-mobile" src="../images/${issue}/${file}-mobile.jpg" width="360" height="740" loading="lazy" alt="${escape(altOf(scene, "mobile"))} Sur téléphone.">
             </div>
             <figcaption><span class="slide-num">${index + 1}</span> ${escape(scene.caption)}</figcaption>
           </figure>

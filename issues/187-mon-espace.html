@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Mon espace (#187) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #187 d'Epika : une barre de navigation pour toutes les pages du compte, puis la page « Mon espace » en blocs qui se lisent d'un coup d'œil, mise en page selon sa propre largeur pour rester lisible avec le texte agrandi.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issue #187 · 04 et 05/12/2026</p>
+    <h1>Mon espace</h1>
+    <p class="lede">Toutes les pages du compte ont maintenant une barre de navigation à gauche, la même pour une participante, une organisatrice et une administratrice. La page « Mon espace » devient un tableau de bord en blocs : le prochain rendez-vous, la structure, les favoris, les informations du compte, chacun modifié sur sa propre page. Et elle se met en page selon sa propre largeur, pour rester lisible quand le texte est agrandi.</p>
+    <dl class="facts">
+      <div class="fact"><dt>pull requests</dt><dd>2</dd></div>
+      <div class="fact"><dt>tests du frontend (Vitest)</dt><dd>900</dd></div>
+      <div class="fact"><dt>tests de bout en bout (Playwright)</dt><dd>269</dd></div>
+      <div class="fact"><dt>mutations tuées sur « Mon espace »</dt><dd>47</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#barre">D'abord, une barre pour tout l'espace</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#decisions">Les choix faits</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#accessibilite">Pour tout le monde</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#menu">Un seul menu</a></li>
+            <li><a href="#conteneur">La largeur de la page, pas celle de la fenêtre</a></li>
+            <li><a href="#donnees">Une seule requête</a></li>
+            <li><a href="#fichiers">Les fichiers clés</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#prs">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Avant #187, chaque page du compte avait son propre chemin : un lien « Administration » dans l'en-tête, des liens « Retour à… » en haut des pages, et une page « Mon espace » qui empilait des formulaires (les informations, le mot de passe, la suppression) les uns sous les autres. Plus le compte gagnait de pages (la structure, son profil public, ses événements, les structures à valider), plus il devenait difficile de s'y retrouver.</p></div>
+      <ul class="prose">
+        <li><strong>Une barre de navigation</strong> à gauche de toutes les pages du compte et de l'administration, à partir de 1 024 px : chacune y voit seulement ce qui la concerne, et la page ouverte est mise en évidence.</li>
+        <li><strong>« Mon espace » en blocs</strong> : un bandeau qui dit l'essentiel en deux pastilles, le prochain rendez-vous avec le temps qu'il reste, la structure, les trois prochains favoris, puis le compte. Chaque bloc résume, et un lien mène à la page où l'on modifie.</li>
+        <li><strong>« Mes informations » et « Mot de passe » sur leurs propres pages</strong>, où le formulaire a toute la largeur.</li>
+        <li><strong>Une mise en page qui suit la largeur de la page</strong>, pas celle de la fenêtre : avec le texte agrandi à 200 %, « Mon espace » repasse d'elle-même sur une colonne.</li>
+      </ul>
+      <div class="note key"><p>La barre et les blocs de « Mon espace » sont construits à partir d'un seul menu. Une page proposée à un endroit et pas à l'autre serait une page que personne ne trouve.</p></div>
+    </section>
+
+    <section id="barre" aria-labelledby="barre-titre">
+      <hgroup><p class="eyebrow">Pull request #248 · le 04/12/2026</p><h2 id="barre-titre">D'abord, une barre pour tout l'espace</h2></hgroup>
+      <div class="prose"><p>La barre suit la maquette de Flavie du 04/12/2026 : un panneau bleu nuit aussi haut que la page, une vague en bas, des groupes nommés « Espace organisateur » et « Administration ». Le groupe « Mon compte » s'y est ajouté le lendemain, avec la seconde pull request. Les largeurs ont été choisies après avoir mesuré la version de production à 1 024, 1 280, 1 440 et 1 920 px.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>À partir de 1 024 px</h3><p>Une colonne de 14 rem pour le menu, puis la page. En dessous, pas de barre : la barre du bas (« Compte ») et les blocs de « Mon espace » mènent aux mêmes pages.</p></div>
+        <div class="box"><h3>Le formulaire d'événement sans barre</h3><p>Le formulaire en sept étapes et son aperçu restent hors de la barre : ils gardent leur largeur, et un clic dans un menu ne peut pas perdre une étape tapée mais pas encore enregistrée.</p></div>
+        <div class="box"><h3>Rien ne bouge au chargement</h3><p>La colonne est déjà dans le HTML envoyé par le serveur, vide tant que la session n'est pas connue. Quand le menu apparaît, la page ne se décale pas : testé avec une session qui répond une demi-seconde en retard.</p></div>
+        <div class="box"><h3>Un en-tête plus court</h3><p>« Administration » quitte l'en-tête : la barre propose « Structures ». Les liens « Retour à Mon espace » se cachent à partir de 1 024 px, puisque la barre fait le même chemin.</p></div>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes (Jane Doe, Camille Martin, Ada Lovelace), la structure et les événements sont fictifs ; La Farlède, Toulon et Hyères sont de vraies communes. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #187">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/01-mon-espace-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon espace » de Jane Doe. À gauche, la barre bleu nuit : Mon espace (sélectionné), Mes favoris, Espace organisateur (Ma structure, Mon profil public, Mes événements), Mon compte (Mes informations, Mot de passe), Se déconnecter. Le bandeau : les initiales JD, « Mon espace », « Bonjour Jane ! », les pastilles « 5 favoris à venir » et « Structure validée ». Le bloc « Votre prochain rendez-vous » : Bal du village, dimanche 6 décembre à 20 h 30, La Farlède, pastille « Demain ». La bande « Ma structure » : Comité des fêtes de La Farlède, Validée, le bouton « Mes événements » et les liens « Ma structure » et « Mon profil public ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/01-mon-espace-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon espace » de Jane Doe, sans barre de gauche. Le bandeau : les initiales JD, « Mon espace », « Bonjour Jane ! », puis les pastilles « 5 favoris à venir » et « Structure validée » l'une sous l'autre. En dessous, le haut du bloc « Votre prochain rendez-vous » : l'image, puis Bal du village. En bas de l'écran, la barre Accueil, Événements, Favoris, Compte (sélectionné). Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> « Mon espace » d'une organisatrice : à gauche, la barre de navigation de tout l'espace (à partir de 1 024 px) ; en haut, le bandeau qui dit l'essentiel en deux pastilles, puis son prochain rendez-vous, avec le temps qu'il reste, et sa structure, avec « Mes événements » en bouton.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/02-mes-favoris-et-mon-compte-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bloc « Mes favoris » avec le lien « Voir tous mes favoris (5) » et trois cartes : Bal du village, Gratuit, La Farlède ; Concert de Noël, Tarif : voir la fiche, Toulon ; Marché de Noël, Gratuit, Hyères. Puis, côte à côte, le bloc « Mes informations » (Nom : Jane Doe, E-mail, Téléphone : 06 12 34 56 78, Ville par défaut : La Farlède, lien « Modifier mes informations ») et le bloc « Mot de passe » (lien « Changer mon mot de passe »), et la bande « Supprimer mon compte » avec son bouton. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/02-mes-favoris-et-mon-compte-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bloc « Mes favoris » : la carte Bal du village (Gratuit, La Farlède) en entier et, à droite, le bord de la carte suivante, coupé, qui invite à faire glisser ; sous les cartes, le lien « Voir tous mes favoris (5) ». Puis le haut du bloc « Mes informations » : Nom, E-mail, Téléphone. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Plus bas : les trois prochains favoris en petites cartes (côte à côte sur ordinateur, à faire glisser du doigt sur téléphone), puis « Mes informations » et « Mot de passe », lus d'un coup d'œil et modifiés chacun sur sa page.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/03-une-participante-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon espace » de Camille Martin. Dans la barre de gauche, le groupe « Espace organisateur » n'a qu'une entrée, « Devenir organisateur ». Le bloc « Votre prochain rendez-vous », puis la bande « Devenir organisateur » : « Vous organisez des événements pour une association, une collectivité ou une entreprise ? Déclarez votre structure pour les publier sur Epika. », avec le bouton « Déclarer ma structure » à droite. Puis le bloc « Mes favoris » et ses trois cartes. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/03-une-participante-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon espace » de Camille Martin : le bas du bloc « Votre prochain rendez-vous », puis le bloc « Devenir organisateur » : « Vous organisez des événements pour une association, une collectivité ou une entreprise ? Déclarez votre structure pour les publier sur Epika. », avec le bouton « Déclarer ma structure » sur toute la largeur. Puis le haut du bloc « Mes favoris ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Une participante sans structure : à la place de « Ma structure », « Devenir organisateur » et le bouton pour déclarer la sienne. Son menu n'a que ce qui la concerne.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/04-administration-et-suppression-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bas de la page « Mon espace » d'Ada Lovelace. La barre de gauche a un groupe de plus, « Administration », avec « Structures ». Les blocs « Mes informations » (Téléphone : Non renseigné) et « Mot de passe », la bande « Administration » (« Les structures déclarées qui attendent votre validation, celles à revoir et les suspendues. », lien « Voir les structures ») et la bande « Supprimer mon compte », sans bouton : « Un compte administrateur ne peut pas être supprimé depuis « Mon espace ». Demandez à un autre administrateur de vous retirer ce rôle, puis supprimez votre compte. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/04-administration-et-suppression-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bas de la page « Mon espace » d'Ada Lovelace : le bloc « Administration » (« Les structures déclarées qui attendent votre validation, celles à revoir et les suspendues. », lien « Voir les structures »), puis le bloc « Supprimer mon compte », sans bouton : « Un compte administrateur ne peut pas être supprimé depuis « Mon espace ». Demandez à un autre administrateur de vous retirer ce rôle, puis supprimez votre compte. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> En bas de la page d'une administratrice : le chemin vers les structures à valider, puis la suppression du compte, toujours en dernier. Un compte administrateur ne peut pas se supprimer lui-même : la page dit pourquoi, sans bouton.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/05-mes-informations-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes informations » : le formulaire avec les champs Prénom (Jane), Nom (Doe), Téléphone (facultatif), Ville par défaut (facultatif), l'adresse e-mail, qui ne se modifie pas ici, et le bouton « Enregistrer ». La barre de gauche montre « Mes informations » sélectionné dans le groupe « Mon compte ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/05-mes-informations-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes informations » : le lien « Retour à Mon espace » au-dessus du titre, puis le formulaire, un champ sous l'autre : Prénom (Jane), Nom (Doe), Téléphone (facultatif), Ville par défaut (facultatif) ; le bouton « Enregistrer » est plus bas. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> « Modifier mes informations » ouvre leur page, où le formulaire a toute la largeur. Après l'enregistrement, on y reste et on lit le message ; « Mon espace » montre aussitôt le nouveau prénom.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/06-mot-de-passe-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Changer mon mot de passe » : « Après le changement, tous vos appareils sont déconnectés », puis les champs « Mot de passe actuel », « Nouveau mot de passe » avec son astuce et sa jauge, « Confirmer le nouveau mot de passe », et le bouton « Changer le mot de passe ». La barre de gauche montre « Mot de passe » sélectionné. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/06-mot-de-passe-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Changer mon mot de passe » : le lien « Retour à Mon espace » au-dessus du titre, « Après le changement, tous vos appareils sont déconnectés », puis les champs « Mot de passe actuel » et « Nouveau mot de passe » avec son astuce et sa jauge ; la confirmation et le bouton sont plus bas. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> « Changer mon mot de passe » a sa page aussi : le mot de passe actuel, le nouveau deux fois. Tous les appareils sont déconnectés ensuite, et la page de connexion le dit.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/07-pendant-le-chargement-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon espace » pendant le chargement : dans le bandeau, une pastille vide à la place des favoris ; un grand cadre turquoise pâle à la place du prochain rendez-vous ; la bande « Ma structure », déjà là ; puis le haut du bloc « Mes favoris » avec trois cartes pâles. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/07-pendant-le-chargement-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon espace » pendant le chargement : dans le bandeau, une pastille vide au-dessus de « Structure validée » ; dessous, un grand cadre turquoise pâle, de la hauteur du futur bloc « Votre prochain rendez-vous ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> Pendant que les favoris arrivent, des cadres pâles de la taille exacte des vrais blocs gardent leur place : rien ne saute quand ils apparaissent. Un lecteur d'écran entend seulement « Chargement de vos favoris… ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/187/08-texte-agrandi-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon espace » sur ordinateur, texte agrandi à 200 % : l'en-tête sur deux lignes, la barre de gauche plus large, et le bandeau : les initiales, « Mon espace » (resté petit), « Bonjour Jane ! » et, en dessous, les pastilles « 5 favoris à venir » et « Structure validée ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/187/08-texte-agrandi-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon espace » sur téléphone, texte agrandi à 200 % : le bandeau, avec « Mon espace » (resté petit), « Bonjour Jane ! » sur deux lignes, puis les pastilles « 5 favoris à venir » et « Structure validée », l'une sous l'autre, leur texte passé à la ligne : rien ne déborde. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">8</span> Avec le texte agrandi à 200 %, comme le règle une personne malvoyante : la page passe d'elle-même sur une colonne, rien ne sort de l'écran et les pastilles passent sous le bonjour au lieu de le recouvrir. La capture montre aussi un défaut : le titre « Mon espace », écrit en pixels fixes, ne grandit pas avec le reste.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-titre">
+      <hgroup><p class="eyebrow">Les 04 et 05/12/2026</p><h2 id="decisions-titre">Les choix faits</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les choix faits et les solutions écartées, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Choix retenu</th><th scope="col">Solution écartée</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Garder le nom « Mon espace »</strong></td><td>« Tableau de bord »</td><td>L'en-tête, la barre et le titre de la page disent le même mot : un lien qui change de nom d'une page à l'autre égare (WCAG 3.2.4).</td></tr>
+            <tr><td><strong>Un groupe « Mon compte »</strong> avec « Mes informations » et « Mot de passe », en dernier</td><td>« Mon profil »</td><td>« Mon profil public » est déjà la page d'une structure : deux « profil » se confondraient.</td></tr>
+            <tr><td><strong>« Supprimer mon compte » jamais dans le menu</strong>, seulement en bas de « Mon espace »</td><td>Une entrée de plus dans la barre</td><td>Une action qu'on ne peut pas annuler est proposée à un seul endroit, jamais parmi les premières choses lues.</td></tr>
+            <tr><td><strong>« Ma structure » et « Mes favoris » en bandes</strong> sur toute la largeur, le compte en deux demi-blocs</td><td>Tout en deux colonnes ; puis des favoris qui défilent dans un demi-bloc</td><td>La maquette de Flavie du 05/12 : un bloc de favoris aussi haut que trois cartes écrasait la colonne voisine. En bande, trois petites cartes tiennent côte à côte.</td></tr>
+            <tr><td><strong>Une petite carte faite pour ce bloc</strong> : photo, tarif, titre, date, ville</td><td>Réutiliser la carte d'événement du site</td><td>Elle est deux fois moins haute. La carte du site, partagée par la recherche, l'accueil et les pages des structures, n'est pas touchée.</td></tr>
+            <tr><td><strong>Des cartes blanches</strong>, le turquoise seulement dans les ronds d'icône et les pastilles</td><td>Des blocs colorés</td><td>Les couleurs de la charte seulement, jamais une couleur de catégorie : un bloc coloré passerait pour une catégorie d'événement.</td></tr>
+            <tr><td><strong>Pas encore de compteurs</strong> (« 2 brouillons · 4 publiés »)</td><td>Les ajouter dans cette issue</td><td>Chacun demande une requête de plus à chaque visite : une issue à part, pour les mesurer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p>Chaque étape a été montrée à Flavie, avec ses captures, avant d'être commitée. Elle a demandé de vérifier dans la documentation officielle, de lister ce qui n'a pas pu l'être, et de ne rien publier sur GitHub sans son accord.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Les 04 et 05/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Avec le texte agrandi à 200 %, les bandes sortaient de l'écran et les pastilles recouvraient le bonjour</td><td>La mise en page lisait la largeur de la fenêtre, qui ne change pas quand le texte grandit, alors que la barre (en rem) avait doublé</td><td>La page lit sa propre largeur (requêtes de conteneur), qui grandit avec le texte. Un test de bout en bout le prouve à 200 %</td></tr>
+            <tr><td>Chez une administratrice, la phrase de « Supprimer mon compte » chevauchait son titre</td><td>Une grille à deux colonnes place d'elle-même l'élément suivant dans la case libre de droite : ici, la phrase, puisqu'il n'y a pas de bouton</td><td>Sans bouton, la bande reste sur une colonne</td></tr>
+            <tr><td>Trois actions empilées étiraient la bande « Ma structure »</td><td>Le bouton et deux liens, l'un sous l'autre</td><td>Le bouton seul, les deux liens côte à côte en dessous</td></tr>
+            <tr><td>Les cadres de chargement des favoris faisaient 6 px, puis 12 px de trop</td><td>Leur hauteur était estimée, pas mesurée</td><td>Mesurée sur la vraie carte : le bloc garde exactement sa hauteur quand les favoris arrivent</td></tr>
+            <tr><td>Deux tests de l'administration échouaient dans la suite complète</td><td>Le lien s'appelle maintenant « Voir les structures » (trois files depuis #242)</td><td>Test mis à jour ; c'est la suite <em>complète</em> qui l'a trouvé, comme prévu avant de toucher à l'en-tête</td></tr>
+            <tr><td>Deux règles et trois réglages de mise en page n'étaient vus par aucun test</td><td>Des mutations faites exprès (retirer une condition, une classe) passaient sans erreur</td><td>Un test de plus pour chacune : les 47 mutations sont tuées</td></tr>
+            <tr><td>Avec le texte agrandi, le titre « Mon espace » reste petit</td><td>Sa taille est écrite en pixels fixes (<code>28px</code>), qui ne suivent pas le réglage de taille du texte ; d'autres titres du site aussi</td><td>Vu grâce aux captures de cette page, après la fusion : à corriger dans une issue à part</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="accessibilite" aria-labelledby="accessibilite-titre">
+      <h2 id="accessibilite-titre">Pour tout le monde</h2>
+      <div class="grid2">
+        <div class="box"><h3>La page ouverte, pas seulement colorée</h3><p>L'entrée de la page ouverte est annoncée (<code>aria-current="page"</code>) et écrite en gras dans une pastille turquoise : jamais la couleur seule (RGAA 3.1). Contraste du bleu nuit sur turquoise : 7,5 pour 1.</p></div>
+        <div class="box"><h3>Un lien d'évitement de plus</h3><p>« Aller au contenu de la page » est le premier lien de la barre : le lien de l'en-tête mène à la zone principale, qui commence par le menu. Il donne le focus à la colonne de la page ; la touche Tab suivante est dans la page.</p></div>
+        <div class="box"><h3>Des titres de groupe qui ne sont pas des titres</h3><p>Le menu vient avant le <code>h1</code> de la page : ses groupes sont des étiquettes, qui nomment chacune leur liste. Un lecteur d'écran trouve toujours le titre de la page en premier.</p></div>
+        <div class="box"><h3>Le texte agrandi</h3><p>À 200 %, la barre s'élargit et « Mon espace » repasse sur une colonne : rien ne sort de l'écran, rien ne se recouvre (RGAA 10.4 et 10.11).</p></div>
+        <div class="box"><h3>Des cadres muets</h3><p>Pendant le chargement, les cadres pâles sont cachés aux lecteurs d'écran, qui entendent seulement « Chargement de vos favoris… ». Ils ne clignotent que si l'animation est permise (<code>motion-safe</code>).</p></div>
+        <div class="box"><h3>Des cartes qui défilent au clavier</h3><p>Sur téléphone, les favoris glissent sur le côté. Chaque carte est un lien : la touche Tab les atteint toutes, et le navigateur fait défiler la rangée jusqu'à elle.</p></div>
+      </div>
+      <div class="note"><p>Contrôlé avec axe à 320, 360 et 1 280 px, une fenêtre ouverte comprise : aucune violation. L'essai avec un lecteur d'écran reste à faire à la main, à la recette du lot 6.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Le premier favori apparaît deux fois</strong> : dans « Votre prochain rendez-vous » et en tête de « Mes favoris », comme dans la maquette.</li>
+        <li><strong>Sans favori à venir</strong>, le cadre du prochain rendez-vous disparaît quand la liste répond : les blocs en dessous remontent une fois. Le cas mesuré est celui avec favoris.</li>
+        <li><strong>La barre et l'en-tête ne sont pas alignés sur les grands écrans</strong> : la barre commence dans un conteneur de 1 280 px, l'en-tête dans un de 1 024 px. Les aligner voudrait dire élargir l'en-tête de toutes les pages : une autre décision.</li>
+        <li><strong>Le titre « Mon espace » en pixels fixes</strong> ne grandit pas avec le texte (dernière capture) : à corriger avec les autres tailles écrites en pixels.</li>
+        <li><strong>Pas encore de compteurs</strong> dans les blocs : une issue à part.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le menu unique, les requêtes de conteneur, la requête partagée, les fichiers et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="menu" aria-labelledby="menu-titre">
+          <h2 id="menu-titre">Un seul menu</h2>
+          <div class="prose"><p><code>accountMenu(user)</code> est une fonction pure : elle reçoit la personne connectée et rend la liste des groupes et de leurs entrées. La barre l'affiche ; « Mon espace » la lit pour savoir quels blocs montrer (« Administration » n'apparaît que si le menu a ce groupe).</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les entrées du menu selon la personne, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Qui</th><th scope="col">Entrées</th></tr></thead>
+              <tbody>
+                <tr><td>Tout le monde</td><td>Mon espace, Mes favoris</td></tr>
+                <tr><td>Sans structure</td><td>Devenir organisateur</td></tr>
+                <tr><td>Avec une structure</td><td><strong>Espace organisateur</strong> : Ma structure ; Mon profil public ; Mes événements une fois la structure validée</td></tr>
+                <tr><td>Une administratrice</td><td><strong>Administration</strong> : Structures</td></tr>
+                <tr><td>Tout le monde, en dernier</td><td><strong>Mon compte</strong> : Mes informations, Mot de passe</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><p>La page ouverte est l'adresse la plus longue qui est la page ou l'un de ses parents, <strong>par segments entiers</strong> : <code>/mon-espace/structure/evenements/42</code> est sous « Mes événements », mais <code>/mon-espace/structure-autre</code> n'est jamais sous « Ma structure ». La même fonction sert à la barre du bas.</p></div>
+        </section>
+
+        <section id="conteneur" aria-labelledby="conteneur-titre">
+          <h2 id="conteneur-titre">La largeur de la page, pas celle de la fenêtre</h2>
+          <div class="prose"><p>Une requête média (<code>md:</code>) demande « quelle est la largeur de la fenêtre ? ». Une requête de conteneur (<code>@2xl:</code>, Tailwind 4) demande « quelle est la largeur de <em>ce bloc</em> ? ». La racine de « Mon espace » est déclarée <code>@container</code> : la grille, les bandes et le bandeau lisent sa largeur.</p></div>
+          <ol class="pipeline">
+            <li><div><strong>Deux colonnes à 42 rem</strong><span><code>@2xl</code> : 672 px avec un texte normal, atteints dès 768 px sans la barre et dès 1 024 px avec elle.</span></div></li>
+            <li><div><strong>Des bandes en grille</strong><span>Le titre et son texte à gauche, l'action à droite, la colonne de droite aussi large que son contenu (<code>SUMMARY_SPLIT</code>, <code>SUMMARY_ASIDE</code>). Une grille plutôt qu'une ligne flexible : rien n'est écrasé ni renvoyé à la ligne.</span></div></li>
+            <li><div><strong>Un bloc qui a sa propre règle</strong><span>« Mes informations » est son propre conteneur : sa liste a deux colonnes quand <em>la carte</em> fait 24 rem, une seule dans les 300 px que lui laisse la barre à 1 024 px.</span></div></li>
+            <li><div><strong>Le texte agrandi</strong><span>Les rem des requêtes de conteneur grandissent avec le texte, alors que la largeur de la fenêtre, elle, ne change pas : la page repasse d'elle-même sur une colonne.</span></div></li>
+          </ol>
+        </section>
+
+        <section id="donnees" aria-labelledby="donnees-titre">
+          <h2 id="donnees-titre">Une seule requête</h2>
+          <div class="grid2">
+            <div class="box"><h3>Une clé partagée</h3><p><code>useUpcomingFavorites(3)</code> nourrit la pastille du bandeau, le prochain rendez-vous et « Mes favoris » : la même clé TanStack Query, donc une seule requête. La structure vient de la session, déjà lue.</p></div>
+            <div class="box"><h3>Le temps qu'il reste</h3><p><code>countdown()</code> dit « En cours », « Aujourd'hui », « Demain » ou « Dans n jours », compté en jours du calendrier de Paris : un changement d'heure ne donne jamais un jour de trop. Testé sur le passage à l'heure d'été.</p></div>
+            <div class="box"><h3>Les pastilles, d'une fonction</h3><p><code>bannerPills()</code> rend « N favoris à venir » (rien pour 0, le singulier pour 1), puis le statut de la structure en mots. Une ligne par statut, que TypeScript oblige à écrire. Le composant ne fait que dessiner.</p></div>
+            <div class="box"><h3>Des cadres mesurés</h3><p>Avec la version de production et des favoris qui répondent 1,5 s en retard : décalage de mise en page (CLS) de 0,0011 à 360 px, 0 à 1 280 px, et « Mes favoris » garde exactement sa hauteur.</p></div>
+          </div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers clés</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les fichiers clés et leur rôle, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Fichier</th><th scope="col">Son rôle</th></tr></thead>
+              <tbody>
+                <tr><td><code>services/account-menu.ts</code></td><td>Le menu unique, selon la personne et le statut de sa structure</td></tr>
+                <tr><td><code>services/navigation.ts</code></td><td>La page ouverte, par segments entiers, partagée avec la barre du bas</td></tr>
+                <tr><td><code>components/layout/AccountLayout.tsx</code></td><td>Le cadre : la barre à gauche, la page à droite, la colonne réservée dès le serveur</td></tr>
+                <tr><td><code>components/layout/AccountSidebar.tsx</code></td><td>La barre : les groupes, la pastille de la page ouverte, le lien d'évitement</td></tr>
+                <tr><td><code>components/account/AccountOverview.tsx</code></td><td>« Mon espace » : l'ordre des blocs, le conteneur, la grille</td></tr>
+                <tr><td><code>components/account/overview/SummaryCard.tsx</code></td><td>Le bloc commun, et les classes des bandes</td></tr>
+                <tr><td><code>components/account/overview/FavoriteMiniCard.tsx</code></td><td>La petite carte de « Mes favoris »</td></tr>
+                <tr><td><code>services/account.ts</code></td><td>Les initiales, le résumé des informations, les pastilles</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <div class="grid2">
+            <div class="box"><h3>Vitest : 900 tests</h3><ul>
+              <li>Le menu de chaque profil et de chaque statut de structure</li>
+              <li>La page ouverte, par segments entiers</li>
+              <li>Chaque bloc, ses états et sa place dans la bande</li>
+              <li>Les pastilles, le compte à rebours, l'heure d'été comprise</li>
+            </ul></div>
+            <div class="box"><h3>Playwright : 269 tests</h3><ul>
+              <li>La barre de chaque profil à 1 024 et 1 280 px, absente à 360 et 1 023 px, même avec Tab</li>
+              <li>Une colonne à 360 px, les bandes et trois cartes à 1 024 et 1 280 px</li>
+              <li>Le texte à 200 %, le décalage au chargement, axe avec une fenêtre ouverte</li>
+              <li>Chaque règle retirée exprès fait échouer un test : 40 mutations dans le code, 7 dans la mise en page</li>
+            </ul></div>
+          </div>
+        </section>
+
+        <section id="prs" aria-labelledby="prs-titre">
+          <h2 id="prs-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#248</span><span>La barre : le menu unique, le cadre des pages du compte et de l'administration, « Administration » retiré de l'en-tête. Référence #187.</span></li>
+            <li><span class="num">#249</span><span>« Mon espace » en blocs, « Mes informations » et « Mot de passe » sur leurs pages, le groupe « Mon compte », les requêtes de conteneur et les cadres de chargement. Ferme #187.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>La fenêtre n'est pas la page</strong> : une barre de 14 rem prend de la place que les requêtes média ne voient pas. Un test à 200 % l'a montré ; les requêtes de conteneur l'ont réglé.</li>
+        <li><strong>Une grille place ce qu'on ne place pas</strong> : un élément sans case dite va dans la première case libre, même à côté d'un titre.</li>
+        <li><strong>Mesurer plutôt qu'estimer</strong> : une hauteur de cadre devinée était fausse deux fois ; mesurée sur la vraie carte, elle est juste au pixel.</li>
+        <li><strong>Une capture voit ce qu'un test ne cherche pas</strong> : le titre en pixels fixes est passé à travers tous les tests, pas à travers la dernière image de cette page.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <ul class="prose">
+        <li><strong>Les tailles de texte en pixels</strong> : les passer en rem, pour qu'elles suivent le réglage du texte.</li>
+        <li><strong>Les compteurs</strong> dans « Ma structure » et « Administration », une fois leur coût mesuré.</li>
+        <li><strong>#89</strong> : le traitement des signalements, qui prendra place dans le groupe « Administration » de la barre.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="200-mise-a-jour-de-securite.html" rel="prev"><span>← Issue précédente</span><strong>#200 Mise à jour de sécurité</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

@@ -47,7 +47,7 @@ Prises par Playwright, contre la **fausse API** d'Epika (données fictives uniqu
    Plusieurs issues d'un coup : `npm run captures -- 59 71 72 74 75`. Pour la #59, les scènes simulent l'API des comptes avec `page.route`, comme les tests d'Epika (la fausse API n'a pas de routes de compte).
    Les images vont dans `images/<numéro>/`, et `tools/out/<numéro>.html` reçoit les diapositives à coller dans la page.
 
-Une scène = un nom, une légende, un texte alternatif, et `play(page, context)` qui amène la page dans l'état à photographier (voir `tools/scenes/73.mjs`).
+Une scène = un nom, une légende, un texte alternatif, et `play(page, context, format)` qui amène la page dans l'état à photographier (voir `tools/scenes/73.mjs`). Quand les deux captures ne montrent pas la même chose (la barre de gauche n'existe que sur ordinateur, un bouton reste sous l'écran du téléphone), le texte alternatif peut être donné par format : `alt: { desktop: "…", mobile: "…" }` (voir `tools/scenes/187.mjs`).
 
 ### La galerie dans une page
 
