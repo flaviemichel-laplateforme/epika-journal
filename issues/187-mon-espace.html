@@ -208,7 +208,7 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
             <tr><td>Les cadres de chargement des favoris faisaient 6 px, puis 12 px de trop</td><td>Leur hauteur était estimée, pas mesurée</td><td>Mesurée sur la vraie carte : le bloc garde exactement sa hauteur quand les favoris arrivent</td></tr>
             <tr><td>Deux tests de l'administration échouaient dans la suite complète</td><td>Le lien s'appelle maintenant « Voir les structures » (trois files depuis #242)</td><td>Test mis à jour ; c'est la suite <em>complète</em> qui l'a trouvé, comme prévu avant de toucher à l'en-tête</td></tr>
             <tr><td>Deux règles et trois réglages de mise en page n'étaient vus par aucun test</td><td>Des mutations faites exprès (retirer une condition, une classe) passaient sans erreur</td><td>Un test de plus pour chacune : les 47 mutations sont tuées</td></tr>
-            <tr><td>Avec le texte agrandi, le titre « Mon espace » reste petit</td><td>Sa taille est écrite en pixels fixes (<code>28px</code>), qui ne suivent pas le réglage de taille du texte ; d'autres titres du site aussi</td><td>Vu grâce aux captures de cette page, après la fusion : à corriger dans une issue à part</td></tr>
+            <tr><td>Avec le texte agrandi, le titre « Mon espace » reste petit</td><td>Sa taille est écrite en pixels fixes (<code>28px</code>), qui ne suivent pas le réglage de taille du texte ; d'autres titres du site aussi</td><td>Vu grâce aux captures de cette page, après la fusion : issue #250</td></tr>
           </tbody>
         </table>
       </div>
@@ -233,7 +233,7 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
         <li><strong>Le premier favori apparaît deux fois</strong> : dans « Votre prochain rendez-vous » et en tête de « Mes favoris », comme dans la maquette.</li>
         <li><strong>Sans favori à venir</strong>, le cadre du prochain rendez-vous disparaît quand la liste répond : les blocs en dessous remontent une fois. Le cas mesuré est celui avec favoris.</li>
         <li><strong>La barre et l'en-tête ne sont pas alignés sur les grands écrans</strong> : la barre commence dans un conteneur de 1 280 px, l'en-tête dans un de 1 024 px. Les aligner voudrait dire élargir l'en-tête de toutes les pages : une autre décision.</li>
-        <li><strong>Le titre « Mon espace » en pixels fixes</strong> ne grandit pas avec le texte (dernière capture) : à corriger avec les autres tailles écrites en pixels.</li>
+        <li><strong>Le titre « Mon espace » en pixels fixes</strong> ne grandit pas avec le texte (dernière capture) : #250 passera les 99 tailles écrites en pixels en rem.</li>
         <li><strong>Pas encore de compteurs</strong> dans les blocs : une issue à part.</li>
       </ul>
     </section>
@@ -346,7 +346,7 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
     <section id="suite" aria-labelledby="suite-titre">
       <h2 id="suite-titre">La suite</h2>
       <ul class="prose">
-        <li><strong>Les tailles de texte en pixels</strong> : les passer en rem, pour qu'elles suivent le réglage du texte.</li>
+        <li><strong>#250</strong> : les tailles de texte en pixels passées en rem, pour qu'elles suivent la taille de police choisie dans le navigateur.</li>
         <li><strong>Les compteurs</strong> dans « Ma structure » et « Administration », une fois leur coût mesuré.</li>
         <li><strong>#89</strong> : le traitement des signalements, qui prendra place dans le groupe « Administration » de la barre.</li>
       </ul>
