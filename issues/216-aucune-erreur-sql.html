@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Aucune erreur SQL dans une réponse (#216) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #216 d'Epika : dans un cas rare, l'API renvoyait le message interne de la base de données. Une exception dédiée, un filet de sécurité pour toute l'API, et des tests qui lisent la réponse comme en production.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Maintenance et sécurité · issue #216 · terminée le 06/12/2026</p>
+    <h1>Aucune erreur SQL dans une réponse</h1>
+    <p class="lede">Dans un cas rare, l'API d'Epika renvoyait le message interne de sa base de données à la personne qui déclarait sa structure. Le défaut est corrigé avant la mise en ligne du site, et un filet de sécurité protège maintenant toute l'API contre le même oubli.</p>
+    <dl class="facts">
+      <div class="fact"><dt>protections ajoutées</dt><dd>2</dd></div>
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5251</dd></div>
+      <div class="fact"><dt>bugs introduits exprès, tous détectés</dt><dd>10</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#fuite">D'où venait la fuite</a></li>
+        <li><a href="#protections">Deux protections</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#reponses">Les réponses, avant et après</a></li>
+            <li><a href="#code">Les choix de code</a></li>
+            <li><a href="#tests">Lire la réponse dans les deux modes</a></li>
+            <li><a href="#mutations">Les dix mutations</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>À l'écran, rien : le formulaire n'a jamais affiché ce message. Mais il était lisible dans la réponse reçue par le navigateur, par toute personne qui ouvre ses outils de développement.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>La réponse contenait le nom d'une règle interne de la base de données et la valeur en double.</p></div>
+        <div class="box"><h3>Après</h3><p>La réponse dit seulement « Internal Server Error » (erreur interne du serveur).</p></div>
+      </div>
+      <div class="note key"><p>Un message de base de données aide un attaquant à comprendre comment le site est construit. Il peut aussi contenir une donnée saisie par quelqu'un d'autre. Il ne doit donc jamais sortir du serveur.</p></div>
+    </section>
+
+    <section id="fuite" aria-labelledby="fuite-titre">
+      <h2 id="fuite-titre">D'où venait la fuite</h2>
+      <div class="prose"><p>Chaque structure a une adresse unique sur le site, par exemple <code>comite-des-fetes</code>. Si deux personnes déclarent le même nom au même instant, la base de données refuse la seconde, et Epika essaie l'adresse suivante.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>L'adresse est déjà prise</strong><span>Epika essaie <code>comite-des-fetes-2</code>, puis <code>comite-des-fetes-3</code>.</span></div></li>
+        <li><div><strong>Trois refus de suite</strong><span>C'est très improbable, mais possible. Epika abandonnait et laissait remonter l'erreur de la base telle quelle.</span></div></li>
+        <li><div><strong>L'erreur devenait une réponse</strong><span>API Platform, l'outil qui construit l'API, la traduisait en « données invalides » (code 422). Or une réponse 422 garde son message, même en production.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="protections" aria-labelledby="protections-titre">
+      <h2 id="protections-titre">Deux protections</h2>
+      <div class="grid2">
+        <div class="box"><h3>À la source</h3><p>La déclaration d'une structure remplace l'erreur de la base par une erreur d'Epika, au message sans détail technique sensible. Les événements faisaient déjà de même.</p></div>
+        <div class="box"><h3>Un filet pour toute l'API</h3><p>Si un jour une autre partie du code oublie cette précaution, la même erreur devient une « erreur interne » (code 500), dont le message est masqué en production.</p></div>
+      </div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Du 05/12 au 06/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Un nouveau test était vert alors que le défaut était toujours là</td><td>Il tournait sur une ancienne version du code, gardée en cache. Elle plantait, et le test attendait justement une erreur</td><td>Ces tests ont leur propre cache, vidé à chaque lancement</td></tr>
+            <tr><td>Choisir deux photos principales au même instant échoue</td><td>Rien ne fait attendre la seconde demande</td><td>Une issue à part, #251. Plus de message interne dans la réponse</td></tr>
+            <tr><td>Trois des bugs introduits exprès ne changeaient rien au code, ou pas ce qu'il fallait</td><td>La commande de remplacement ne trouvait pas la ligne, ou l'écrivait mal</td><td>Refaits avec un script qui affiche chaque ligne modifiée</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>L'action échoue toujours dans ce cas rare</strong> : la personne doit renvoyer sa déclaration.</li>
+        <li><strong>Le message affiché peut tromper</strong> : sur une erreur interne, le formulaire conseille de vérifier sa connexion internet. À reprendre avant la mise en ligne.</li>
+        <li><strong>La protection suppose un serveur bien réglé</strong> : le mode de développement, qui montre les messages, doit être coupé en production. C'est écrit dans la liste de mise en ligne.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les réponses de l'API, l'exception typée, la configuration d'API Platform, les tests sans debug et les mutations : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="reponses" aria-labelledby="reponses-titre">
+          <h2 id="reponses-titre">Les réponses, avant et après</h2>
+          <div class="prose"><p><code>POST /api/me/organization</code>, la déclaration d'une structure, en production :</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les réponses de la déclaration avant et après, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Cas</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+              <tbody>
+                <tr><td>Trois adresses prises de suite</td><td><span class="pill bad">422</span> avec <code>SQLSTATE[23505]</code>, la contrainte et la valeur</td><td><span class="pill done">500</span> « Internal Server Error »</td></tr>
+                <tr><td>Une autre contrainte d'unicité</td><td><span class="pill bad">422</span> avec le même genre de message</td><td><span class="pill done">500</span> « Internal Server Error »</td></tr>
+                <tr><td>Le compte a déjà une structure</td><td>409</td><td>409, inchangé</td></tr>
+                <tr><td>Un champ invalide</td><td>422, un message par champ</td><td>422, inchangé</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="code" aria-labelledby="code-titre">
+          <h2 id="code-titre">Les choix de code</h2>
+          <ul class="prose">
+            <li><strong>Une exception typée</strong>, <code>OrganizationNotSavedException</code>, avec un constructeur nommé par cas : <code>noFreeSlug()</code> et <code>uniqueViolation()</code>. L'erreur de Doctrine reste attachée comme exception « précédente », qu'API Platform n'écrit jamais dans la réponse.</li>
+            <li><strong>Une 500, pas une 4xx</strong> : la personne n'a rien fait de mal et ne peut rien corriger. Et API Platform masque le message d'une 500 hors debug, jamais celui d'une 4xx.</li>
+            <li><strong>La clé <code>exception_to_status</code></strong> ne traduit plus <code>UniqueConstraintViolationException</code>. Elle <strong>remplace</strong> les valeurs par défaut d'API Platform au lieu de les compléter : les trois autres (400, 400, 409) sont donc réécrites, et à relire à chaque montée de version.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Lire la réponse dans les deux modes</h2>
+          <div class="prose"><p>Une fois le filet posé, la production masque tout : elle répond la même 500, que l'exception typée soit là ou non. Seul le mode debug montre la différence. Les deux cas de la déclaration sont donc testés dans les deux modes.</p></div>
+          <ul class="prose">
+            <li><strong>Trois collisions de suite</strong> : un écouteur <code>onFlush</code> insère l'adresse juste avant chaque essai, comme le ferait une autre requête. Doctrine le déclenche avant d'ouvrir sa transaction, donc la ligne reste quand l'essai échoue.</li>
+            <li><strong>Une autre contrainte</strong> : un index unique créé pour le test seulement. PostgreSQL l'annule avec la transaction du test.</li>
+            <li><strong>Le filet</strong> : l'horloge de l'application est remplacée par une horloge qui lève l'erreur brute, puis le test appelle <code>GET /api/home</code>, une vraie route publique.</li>
+            <li><strong><code>ProductionKernel</code></strong> : sans debug, Symfony ne vérifie jamais si son cache est à jour. Ce noyau de test a son propre dossier de cache, vidé une fois par lancement.</li>
+          </ul>
+        </section>
+
+        <section id="mutations" aria-labelledby="mutations-titre">
+          <h2 id="mutations-titre">Les dix mutations</h2>
+          <div class="prose"><p>Une mutation est un bug introduit exprès, pour vérifier qu'un test le voit. Si tout reste vert, il manque un test.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les dix mutations et ce qui les détecte, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Bug introduit</th><th scope="col">Détecté par</th></tr></thead>
+              <tbody>
+                <tr><td>Structures : relancer l'erreur brute (2 endroits)</td><td>Le mode debug <strong>seulement</strong></td></tr>
+                <tr><td>Événements : relancer l'erreur brute (2 endroits)</td><td>La recherche de SQL dans la réponse, en debug</td></tr>
+                <tr><td>Remettre la 422, ou retirer la configuration (2 cas)</td><td>La configuration chargée et la réponse de <code>GET /api/home</code></td></tr>
+                <tr><td>Abîmer les outils de test (4 cas : debug, écouteur, horloge, cache)</td><td>Les tests qui s'en servent</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Exception/OrganizationNotSavedException.php</code> et <code>src/Service/Organization/OrganizationDeclarer.php</code> : la protection à la source.</li>
+            <li><code>config/packages/api_platform.yaml</code> : le filet.</li>
+            <li><code>tests/Api/UniqueViolationAnswerTest.php</code> : la preuve du filet.</li>
+            <li><code>tests/Support/</code> : <code>ProductionKernel</code>, <code>CreatesProductionClient</code>, <code>AssertsNoSqlInAnswer</code>.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#252</span><span>L'exception typée, le filet de sécurité, les tests et la documentation. Ferme #216.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Un réglage par défaut est un choix</strong> : celui d'API Platform convenait à d'autres projets, pas à Epika.</li>
+        <li><strong>Un test vert peut mentir</strong> : il faut l'avoir vu échouer pour la bonne raison.</li>
+        <li><strong>Deux protections peuvent se cacher l'une l'autre</strong> : il faut tester chacune séparément.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>#251 fera attendre la seconde demande quand deux photos principales sont choisies au même instant. La mise en ligne (#99) vérifiera que le mode de développement est coupé, et fixera la durée de conservation des journaux du serveur.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="187-mon-espace.html" rel="prev"><span>← Issue précédente</span><strong>#187 Mon espace</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+</body>
+</html>
