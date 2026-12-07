@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Une seule photo principale (#251) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #251 d'Epika : deux onglets qui agissent sur les photos d'un événement au même instant passent maintenant l'un après l'autre. Verrouiller, relire, décider, et la preuve avec deux vrais processus.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Maintenance et sécurité · issue #251 · terminée le 07/12/2026</p>
+    <h1>Une seule photo principale</h1>
+    <p class="lede">La photo principale d'un événement est celle que montrent ses cartes. Deux onglets qui agissaient sur les photos au même instant pouvaient provoquer une erreur, ou laisser l'événement sans photo principale. Ils passent maintenant l'un après l'autre.</p>
+    <dl class="facts">
+      <div class="fact"><dt>actions protégées</dt><dd>4</dd></div>
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5277</dd></div>
+      <div class="fact"><dt>bugs introduits exprès, tous détectés</dt><dd>16</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#course">Ce qui se passait</a></li>
+        <li><a href="#solution">Verrouiller, relire, décider</a></li>
+        <li><a href="#preuve">La preuve, en direct</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#reponses">Les réponses, avant et après</a></li>
+            <li><a href="#code">Les choix de code</a></li>
+            <li><a href="#tests">Tester une course</a></li>
+            <li><a href="#mutations">Les seize mutations</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Une organisatrice peut avoir le même événement ouvert dans deux onglets, ou cliquer deux fois très vite. Ajouter, choisir, déplacer et supprimer une photo donnent maintenant toujours un résultat clair.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>Une erreur sans explication, un choix ignoré, deux photos à la même place, ou plus aucune photo principale.</p></div>
+        <div class="box"><h3>Après</h3><p>Le dernier choix gagne. Un événement qui a des photos en a toujours exactement une principale.</p></div>
+      </div>
+    </section>
+
+    <section id="course" aria-labelledby="course-titre">
+      <h2 id="course-titre">Ce qui se passait</h2>
+      <div class="prose"><p>C'est une « course » : chaque demande décide d'après ce qu'elle a lu, alors que l'autre vient de le changer. Ici, la photo A est principale au départ.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>Les deux onglets lisent la même chose</strong><span>« A est la photo principale. »</span></div></li>
+        <li><div><strong>Le premier choisit B</strong><span>A n'est plus principale, B le devient. C'est enregistré.</span></div></li>
+        <li><div><strong>Le second choisit C</strong><span>Il croit encore que A est principale : il la retire, et oublie B. Il y aurait deux photos principales, et la base de données refuse.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="solution" aria-labelledby="solution-titre">
+      <h2 id="solution-titre">Verrouiller, relire, décider</h2>
+      <ol class="pipeline">
+        <li><div><strong>Verrouiller l'événement</strong><span>Comme la clé d'une cabine d'essayage : une seule demande à la fois, la suivante attend devant la porte.</span></div></li>
+        <li><div><strong>Relire ses photos</strong><span>Celle qui a attendu regarde à nouveau, au lieu de se fier à sa mémoire.</span></div></li>
+        <li><div><strong>Décider</strong><span>Le choix s'applique aux photos telles qu'elles sont maintenant.</span></div></li>
+      </ol>
+      <div class="note key"><p>L'attente ne se remarque pas : le verrou est tenu environ 45 millièmes de seconde. Au-delà de 3 secondes, la demande abandonne avec un message clair : « Une autre modification de cet événement est en cours. Réessayez. »</p></div>
+    </section>
+
+    <section id="preuve" aria-labelledby="preuve-titre">
+      <h2 id="preuve-titre">La preuve, en direct</h2>
+      <div class="prose"><p>Deux vrais programmes jouent les deux onglets, et la base de données dit elle-même lequel attend l'autre.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="La chronologie des deux programmes, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Temps</th><th scope="col">Premier onglet</th><th scope="col">Second onglet</th></tr></thead>
+          <tbody>
+            <tr><td>1403 ms</td><td>A le verrou, choisit B</td><td></td></tr>
+            <tr><td>1444 ms</td><td></td><td>Demande C</td></tr>
+            <tr><td>1612 ms</td><td></td><td>Attend le premier</td></tr>
+            <tr><td>2185 ms</td><td>Enregistre, rend le verrou</td><td></td></tr>
+            <tr><td>2224 ms</td><td></td><td>C est la photo principale</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>Pour que l'attente se voie, le premier garde ici le verrou une demi-seconde de plus. Le même essai avec l'ancien code fait revenir l'erreur : c'est donc bien le verrou qui la supprime.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">Du 06/12 au 07/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Supprimer une photo tout juste devenue principale ne laissait aucune photo principale, sans erreur</td><td>La suppression la croyait encore ordinaire</td><td>Corrigé : la photo suivante prend le relais</td></tr>
+            <tr><td>L'envoi d'une photo avait déjà un verrou, et le défaut quand même</td><td>Après avoir attendu, il décidait avec les photos lues avant</td><td>Il relit les photos une fois son tour venu</td></tr>
+            <tr><td>Déplacer une photo pouvait en mettre deux à la même place</td><td>Le déplacement ne voyait pas celle que l'autre onglet venait de supprimer</td><td>Ajouté au travail, avec le même verrou</td></tr>
+            <tr><td>Deux nouveaux tests auraient été verts sans la correction</td><td>L'un tombait juste par hasard, l'autre était arrêté par un contrôle plus ancien</td><td>Réécrits avant de corriger le code</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Le dernier choix gagne</strong> : l'autre onglet montre encore l'ancien jusqu'à sa prochaine action ou son rechargement.</li>
+        <li><strong>L'essai à deux programmes se lance à la main</strong>, après chaque changement dans la gestion des photos.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les réponses de l'API, le verrou PostgreSQL, la relecture avec Doctrine, les tests de concurrence et les mutations : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="reponses" aria-labelledby="reponses-titre">
+          <h2 id="reponses-titre">Les réponses, avant et après</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les réponses de l'API avant et après, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">L'autre onglet…</th><th scope="col">Mon action</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+              <tbody>
+                <tr><td>choisit B</td><td>choisir C</td><td><span class="pill bad">500</span></td><td><span class="pill done">200</span> C est principale</td></tr>
+                <tr><td>choisit B</td><td>choisir A</td><td><span class="pill bad">200</span> mais B reste principale</td><td><span class="pill done">200</span> A est principale</td></tr>
+                <tr><td>choisit B</td><td>supprimer B</td><td><span class="pill bad">200</span> mais aucune principale</td><td><span class="pill done">200</span> A prend le relais</td></tr>
+                <tr><td>supprime B</td><td>choisir B</td><td><span class="pill bad">200</span> sur une photo disparue</td><td><span class="pill done">404</span></td></tr>
+                <tr><td>envoie la première photo</td><td>envoyer une photo</td><td><span class="pill bad">500</span></td><td><span class="pill done">201</span> une seule principale</td></tr>
+                <tr><td>garde le verrou plus de 3 s</td><td>n'importe laquelle</td><td>pas de limite</td><td><span class="pill done">409</span> « Réessayez »</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="code" aria-labelledby="code-titre">
+          <h2 id="code-titre">Les choix de code</h2>
+          <ul class="prose">
+            <li><strong>Un seul passage</strong>, <code>LockedEventPhotos::change()</code> : il ouvre la transaction, verrouille, puis appelle la décision qu'on lui confie.</li>
+            <li><strong>Deux requêtes, pas une</strong> : <code>SELECT … FOR UPDATE</code> sur l'événement, puis la lecture des photos. En <code>READ COMMITTED</code>, chaque requête voit la base telle qu'elle était à son démarrage. Celle qui a attendu a démarré trop tôt, la suivante non.</li>
+            <li><strong><code>HINT_REFRESH</code></strong> : sans lui, Doctrine rend les objets qu'il a déjà en mémoire, avec leurs anciennes valeurs.</li>
+            <li><strong>Un verrou court</strong> : l'image est vérifiée, convertie et rangée avant. Dessous, il ne reste que la décision et l'écriture.</li>
+            <li><strong>Les refus après la transaction</strong> : une exception lancée dedans ferme l'EntityManager.</li>
+            <li><strong><code>SET LOCAL lock_timeout</code></strong> limite l'attente. Le code PostgreSQL <code>55P03</code>, et lui seul, devient une 409.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Tester une course</h2>
+          <div class="prose"><p>PHPUnit n'a ici qu'une connexion à la base, donc un seul « onglet ». Trois sortes de tests se complètent :</p></div>
+          <ul class="prose">
+            <li><strong>Les scénarios</strong> : Doctrine charge l'événement, puis du SQL change la base dans son dos. Ses objets sont périmés, comme ceux d'une demande qui a attendu.</li>
+            <li><strong>L'ordre des requêtes</strong> : transaction, limite d'attente, verrou sur le bon événement, relecture, puis seulement l'écriture.</li>
+            <li><strong>Deux vrais processus</strong>, dans une suite à part. <code>pg_blocking_pids()</code> confirme que l'un bloque l'autre, et un essai témoin sans verrou fait revenir la violation d'unicité.</li>
+          </ul>
+        </section>
+
+        <section id="mutations" aria-labelledby="mutations-titre">
+          <h2 id="mutations-titre">Les seize mutations</h2>
+          <div class="prose"><p>Une mutation est un bug introduit exprès, pour vérifier qu'un test le voit. Si tout reste vert, il manque un test.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les seize mutations et ce qui les détecte, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Bug introduit</th><th scope="col">Détecté par</th></tr></thead>
+              <tbody>
+                <tr><td>Retirer le verrou</td><td>L'ordre des requêtes et le test de la transaction obligatoire ; <strong>aucun scénario</strong></td></tr>
+                <tr><td>Retirer la limite d'attente, ou lire les photos avant le verrou (2 cas)</td><td>L'ordre des requêtes <strong>seulement</strong></td></tr>
+                <tr><td>Verrouiller une autre ligne, ne pas relire la liste, ou ne pas relire les valeurs (3 cas)</td><td>Les scénarios ; l'ordre des requêtes pour la mauvaise ligne</td></tr>
+                <tr><td>Une des quatre actions sans le nouveau passage (4 cas)</td><td>Ses scénarios et son ordre des requêtes</td></tr>
+                <tr><td>Mal traduire l'erreur d'attente (2 cas)</td><td>Les tests de la 409 et de la 500</td></tr>
+                <tr><td>Mal revérifier la photo, l'événement ou le nombre de photos (4 cas)</td><td>Les scénarios</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Service/Event/LockedEventPhotos.php</code> : la transaction, le verrou et la décision.</li>
+            <li><code>src/Repository/EventRepository.php</code> : <code>lockWithPhotos()</code>, le verrou et la relecture.</li>
+            <li><code>src/Service/Event/EventPhotoEditor.php</code> et <code>EventPhotoUploader.php</code> : les quatre actions.</li>
+            <li><code>src/Exception/EventBusyException.php</code> : la 409.</li>
+            <li><code>tests/Concurrency/</code> : les deux processus.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#255</span><span>Le verrou, les quatre actions, la suite à deux processus et la documentation. Ferme #251.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Attendre son tour ne suffit pas</strong> : il faut regarder à nouveau avant de décider.</li>
+        <li><strong>Un défaut peut être silencieux</strong> : l'événement sans photo principale ne donnait aucune erreur.</li>
+        <li><strong>Un essai témoin compte autant que les autres</strong> : il prouve que c'est bien la correction qui change le résultat.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>La modération des événements (#88) permettra de masquer une photo : elle passera par le même verrou.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="216-aucune-erreur-sql.html" rel="prev"><span>← Issue précédente</span><strong>#216 Aucune erreur SQL dans une réponse</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+</body>
+</html>
