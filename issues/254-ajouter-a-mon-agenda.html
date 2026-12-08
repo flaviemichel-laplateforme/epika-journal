@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Ajouter à mon agenda (#254) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #254 d'Epika : ajouter une date d'un événement à Google Agenda, Apple Calendrier, Outlook ou un autre calendrier, sans compte et sans JavaScript.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 3 · Pages publiques et recherche · issue #254 · terminée le 08/12/2026</p>
+    <h1>Ajouter à mon agenda</h1>
+    <p class="lede">Un événement repéré, c'est bien ; un événement noté dans son agenda, c'est mieux. Chaque date peut maintenant s'ajouter à Google Agenda, Apple Calendrier, Outlook ou un autre calendrier, sans compte Epika.</p>
+    <dl class="facts">
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5407</dd></div>
+      <div class="fact"><dt>tests du frontend, tous verts</dt><dd>923</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur</dt><dd>274</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#ecran">Un écran dessiné en plusieurs essais</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#fichier">Le fichier .ics</a></li>
+            <li><a href="#acces">Qui obtient le fichier</a></li>
+            <li><a href="#code">Les choix de code</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Sur la page d'un événement, le bouton « Ajouter à mon agenda » propose la prochaine date. Les autres dates ont le même menu dans la liste.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Google Agenda</h3><p>Il s'ouvre dans un nouvel onglet, déjà rempli : titre, horaires, lieu, courte description et adresse de la page. Il reste à enregistrer.</p></div>
+        <div class="box"><h3>Apple, Outlook et les autres</h3><p>Un petit fichier se télécharge. On l'ouvre, et l'agenda propose d'ajouter la date.</p></div>
+      </div>
+      <div class="note key"><p>Epika ne demande pas de compte, ne garde rien sur le visiteur et ne charge aucun programme de Google dans la page.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les événements et les organisateurs sont fictifs. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #254">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/254/01-bouton-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Plongée sous-marine », avec le bouton « Ajouter à mon agenda » au-dessus des dates. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/254/01-bouton-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Plongée sous-marine », avec le bouton « Ajouter à mon agenda » au-dessus des dates. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Le bouton « Ajouter à mon agenda », menu fermé. Sur ordinateur, il forme une carte avec la date, jumelle de la carte de réservation ; sur téléphone, il est centré.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/254/02-choix-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le menu ouvert : Google Agenda, « S'ouvre déjà rempli » ; Apple Calendrier, Outlook et Autres calendriers, « Télécharger le fichier .ics » ; puis la phrase « Les modifications de l'événement ne sont pas synchronisées avec votre agenda. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/254/02-choix-mobile.jpg" width="360" height="740" loading="lazy" alt="Le menu ouvert : Google Agenda, « S'ouvre déjà rempli » ; Apple Calendrier, Outlook et Autres calendriers, « Télécharger le fichier .ics » ; puis la phrase « Les modifications de l'événement ne sont pas synchronisées avec votre agenda. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Le menu ouvert : la date en toutes lettres, avec l'année, puis quatre choix. Le rappel sur les modifications n'apparaît qu'ici.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/254/03-autre-date-desktop.jpg" width="1280" height="800" loading="lazy" alt="La section « Les dates (12) » : le menu de la deuxième date est ouvert, avec les quatre choix d'agenda. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/254/03-autre-date-mobile.jpg" width="360" height="740" loading="lazy" alt="La section « Les dates (12) » : le menu de la deuxième date est ouvert, avec les quatre choix d'agenda. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Chaque autre date a son propre menu, avec les mêmes choix. Sur téléphone, la ligne montre seulement l'icône et « Agenda ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/254/04-seance-terminee-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le haut de la page « Atelier poterie », avec le message « Cette séance ne peut plus être ajoutée à votre agenda. Voici les informations à jour. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/254/04-seance-terminee-mobile.jpg" width="360" height="740" loading="lazy" alt="Le haut de la page « Atelier poterie », avec le message « Cette séance ne peut plus être ajoutée à votre agenda. Voici les informations à jour. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> La séance s'est terminée pendant que la page était ouverte : le clic ramène à la page à jour, avec un message.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ecran" aria-labelledby="ecran-titre">
+      <h2 id="ecran-titre">Un écran dessiné en plusieurs essais</h2>
+      <div class="prose"><p>La première version fonctionnait, mais elle n'était ni assez claire ni assez compacte. Chaque essai dans le navigateur l'a fait avancer.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>Deux boutons, et un simple fichier pour les autres dates</strong><span>Google n'était proposé que pour la prochaine date, et « .ics » ne parle pas à tout le monde.</span></div></li>
+        <li><div><strong>Quatre choix, avec des noms connus</strong><span>Apple Calendrier, Outlook et Autres calendriers donnent le même fichier, mais chacun reconnaît le sien.</span></div></li>
+        <li><div><strong>Un menu replié</strong><span>Un seul bouton, centré sur téléphone. Le rappel sur les modifications n'apparaît qu'une fois le menu ouvert.</span></div></li>
+        <li><div><strong>Une vraie mise en page sur ordinateur</strong><span>La date à gauche, le bouton à droite, dans une carte jumelle de la réservation. Le bouton n'a qu'un contour : réserver reste l'action principale.</span></div></li>
+      </ol>
+      <div class="prose"><p>La date en haut de la page a aussi changé : plus grande, avec une icône et l'année, et les horaires en dessous.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">08/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="prose"><p>Pendant un essai, un clic sur « Outlook » a affiché une page d'erreur technique. La séance s'était terminée depuis l'ouverture de la page : il n'y avait plus de fichier à donner.</p>
+      <p>Maintenant, le visiteur revient sur la page de l'événement, à jour, avec un message : « Cette séance ne peut plus être ajoutée à votre agenda. Voici les informations à jour. »</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>L'agenda ne suit pas l'événement</strong> : si la date est déplacée ou annulée, il garde l'ancienne. Le menu le dit, et l'entrée contient l'adresse de la page pour vérifier.</li>
+        <li><strong>Une date à la fois</strong> : en ajouter plusieurs d'un coup est prévu pour plus tard (#262).</li>
+        <li><strong>Pas encore essayé sur de vrais téléphones</strong> : l'ouverture du fichier sur iPhone et sur Android reste à vérifier avant la mise en ligne.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le format iCalendar, les règles d'accès, le menu sans JavaScript et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="fichier" aria-labelledby="fichier-titre">
+          <h2 id="fichier-titre">Le fichier .ics</h2>
+          <div class="prose"><p>C'est du texte, dans un format commun à tous les agendas : iCalendar (RFC 5545). Il est écrit par la bibliothèque <code>eluceo/ical</code>, jamais en collant des morceaux de texte : un titre qui contient <code>END:VEVENT</code> reste un titre.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les champs du fichier, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Champ</th><th scope="col">Valeur</th><th scope="col">Pourquoi</th></tr></thead>
+              <tbody>
+                <tr><td><code>UID</code></td><td><code>occurrence-{id}@epika.events</code></td><td>Ne dépend ni du titre ni du slug : un agenda peut reconnaître une date déjà ajoutée</td></tr>
+                <tr><td><code>DTSTART</code>, <code>DTEND</code></td><td>En UTC</td><td>L'agenda les affiche à l'heure de l'appareil, été comme hiver</td></tr>
+                <tr><td><code>DTSTAMP</code></td><td>La dernière modification de l'événement</td><td>C'est le sens de ce champ dans un fichier sans <code>METHOD</code></td></tr>
+                <tr><td><code>LOCATION</code></td><td>Le lieu et son adresse, sur une ligne</td><td>Absent si l'événement n'a pas de lieu</td></tr>
+                <tr><td><code style="white-space: nowrap">DESCRIPTION</code></td><td>300 caractères au plus, puis l'adresse de la page</td><td>Du texte brut : un événement importé peut contenir du HTML ou du Markdown</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="acces" aria-labelledby="acces-titre">
+          <h2 id="acces-titre">Qui obtient le fichier</h2>
+          <div class="prose"><p>L'adresse est <code>GET /api/events/{slug}/occurrences/{id}.ics</code>. Une seule requête en base décide : l'événement est public et publié, la séance lui appartient, et elle n'est pas terminée.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les réponses de l'adresse du fichier, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">La demande</th><th scope="col">La réponse</th></tr></thead>
+              <tbody>
+                <tr><td>Une séance à venir ou en cours d'un événement publié</td><td><span class="pill done">200</span> le fichier</td></tr>
+                <tr><td>Pas de fichier à donner, demande d'un navigateur</td><td><span class="pill">302</span> retour à la page de l'événement</td></tr>
+                <tr><td>Pas de fichier à donner, demande d'un programme</td><td><span class="pill">404</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>La réponse est la même quelle que soit la raison (brouillon, événement masqué, séance inconnue), et la même pour tous, organisateur et administrateur compris. Elle ne révèle donc pas qu'un événement caché existe.</p></div>
+        </section>
+
+        <section id="code" aria-labelledby="code-titre">
+          <h2 id="code-titre">Les choix de code</h2>
+          <ul class="prose">
+            <li><strong>Un menu sans JavaScript</strong> : un <code>&lt;details&gt;</code> natif et de simples liens. Fermé, il ne compte que pour un arrêt au clavier, même avec 100 dates.</li>
+            <li><strong>Pas de <code>strip_tags()</code></strong> : cette fonction de PHP effacerait la fin de « enfants &lt;3 ans ».</li>
+            <li><strong>Une seule règle pour la description</strong> : l'API la donne déjà nettoyée, et le lien Google la réutilise. Deux versions, en PHP et en TypeScript, finiraient par se contredire.</li>
+            <li><strong>La date du bouton est reconnue par son identifiant</strong>, pas par sa position : la liste rechargée plus tard peut commencer par une autre date.</li>
+            <li><strong>Jamais « Ajouté ! »</strong> : le site ne peut pas savoir ce qui se passe dans l'agenda.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Écrit par une bibliothèque, relu par une autre</strong> : <code>sabre/vobject</code> relit chaque fichier, et le texte doit revenir identique, avec les accents, les emoji, les guillemets et les retours à la ligne.</li>
+            <li><strong>Les heures difficiles</strong> : l'été, l'hiver, les deux nuits de changement d'heure, une séance qui passe minuit, La Réunion.</li>
+            <li><strong>Un vrai téléchargement</strong> dans le navigateur, à 360 et à 1 280 px, avec des zones à toucher de 44 px au moins et l'ordre au clavier.</li>
+            <li><strong>Des bugs introduits exprès</strong> dans les règles d'accès, le texte, les liens et le menu, pour vérifier qu'un test les voit.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Service/Calendar/OccurrenceCalendarFile.php</code> : une séance, écrite en iCalendar.</li>
+            <li><code>src/Service/Calendar/CalendarText.php</code> : la description en texte brut, puis coupée.</li>
+            <li><code>src/Controller/OccurrenceCalendarController.php</code> : l'adresse du fichier et le retour à la page.</li>
+            <li><code>src/Repository/OccurrenceRepository.php</code> : <code>findForCalendar()</code>, la requête qui décide.</li>
+            <li><code>src/services/calendar-links.ts</code> : le lien Google et celui du fichier.</li>
+            <li><code>src/components/events/AddToCalendar.tsx</code> et <code>CalendarLinks.tsx</code> : le bouton et les quatre choix.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#263</span><span>Le fichier, son adresse, le menu, la date plus lisible, les tests et la documentation. Ferme #254.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Essayer soi-même, en plus des tests</strong> : c'est un clic au mauvais moment qui a montré la page d'erreur.</li>
+        <li><strong>Employer les mots des visiteurs</strong> : « Outlook » se comprend mieux que « fichier .ics ».</li>
+        <li><strong>Penser chaque taille d'écran</strong> : un bouton centré convient au téléphone, mais laissait un grand vide sur ordinateur.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>Plus tard, un visiteur pourra cocher plusieurs dates et les ajouter en une seule fois (#262).</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="257-deux-enregistrements-a-la-fois.html" rel="prev"><span>← Issue précédente</span><strong>#257 Deux enregistrements à la fois</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
