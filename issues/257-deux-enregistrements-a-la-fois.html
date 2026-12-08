@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Deux enregistrements à la fois (#257) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #257 d'Epika : deux onglets qui enregistrent le même événement au même instant ne se gênent plus. Un verrou, une fusion à trois versions comme dans Git, et la preuve avec deux vrais processus.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Maintenance et sécurité · issue #257 · terminée le 08/12/2026</p>
+    <h1>Deux enregistrements à la fois</h1>
+    <p class="lede">Deux onglets qui enregistraient le même événement au même instant pouvaient provoquer une erreur, une date en double ou un programme mélangé. Maintenant, le second attend son tour, puis ajoute ses changements à ceux du premier.</p>
+    <dl class="facts">
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5319</dd></div>
+      <div class="fact"><dt>tests du frontend, tous verts</dt><dd>903</dd></div>
+      <div class="fact"><dt>bugs introduits exprès, tous détectés</dt><dd>25</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#piege">Le piège</a></li>
+        <li><a href="#solution">Fusionner, comme Git</a></li>
+        <li><a href="#preuve">La preuve, en direct</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#reponses">Avant et après</a></li>
+            <li><a href="#ordre">L'ordre d'un enregistrement</a></li>
+            <li><a href="#code">Les choix de code</a></li>
+            <li><a href="#tests">Les tests et les mutations</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Une organisatrice peut avoir le même événement ouvert dans deux onglets, ou deux personnes peuvent partager le compte de l'association. Quand deux enregistrements arrivent au même instant, aucun ne défait l'autre.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>Une erreur sans explication, la même date enregistrée deux fois, deux programmes mélangés, ou la rue d'un onglet dans la ville de l'autre.</p></div>
+        <div class="box"><h3>Après</h3><p>Les changements des deux onglets sont gardés. S'ils modifient la même chose, le dernier gagne.</p></div>
+      </div>
+    </section>
+
+    <section id="piege" aria-labelledby="piege-titre">
+      <h2 id="piege-titre">Le piège</h2>
+      <div class="prose"><p>Pour les photos (<a href="251-une-seule-photo-principale.html">#251</a>), la solution était « verrouiller, relire, décider ». La recopier ici aurait créé un nouveau défaut. Le formulaire n'envoie que l'étape affichée, et le serveur complète le reste avec ce qu'il vient de lire.</p></div>
+      <ol class="pipeline">
+        <li><div><strong>L'onglet B enregistre la description</strong><span>Le serveur complète avec les dates qu'il connaît : le 5 décembre.</span></div></li>
+        <li><div><strong>L'onglet A ajoute le 12 décembre</strong><span>Il passe en premier. C'est enregistré.</span></div></li>
+        <li><div><strong>B attend, puis écrit tout son formulaire</strong><span>Avec la seule date du 5 décembre : celle que A vient d'ajouter serait effacée.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="solution" aria-labelledby="solution-titre">
+      <h2 id="solution-titre">Fusionner, comme Git</h2>
+      <div class="prose"><p>Le serveur compare donc trois versions de l'événement :</p></div>
+      <ol class="pipeline">
+        <li><div><strong>L'événement au début de la demande</strong><span>Le point de départ commun.</span></div></li>
+        <li><div><strong>Mon formulaire</strong><span>Ce qui diffère du point de départ, c'est ce que j'ai vraiment changé.</span></div></li>
+        <li><div><strong>L'événement tel qu'il est maintenant</strong><span>Relu une fois mon tour venu. On y pose mes changements, et rien d'autre.</span></div></li>
+      </ol>
+      <div class="note key"><p>Certains champs n'ont de sens qu'ensemble : le lieu et son adresse, la sous-catégorie principale et les secondaires. Ils sont toujours enregistrés en un seul bloc.</p></div>
+    </section>
+
+    <section id="preuve" aria-labelledby="preuve-titre">
+      <h2 id="preuve-titre">La preuve, en direct</h2>
+      <div class="prose"><p>Deux vrais programmes jouent les deux onglets. Le premier change la sous-catégorie et ajoute une date. Le second, qui avait lu l'événement avant, choisit une autre sous-catégorie.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="La chronologie des deux programmes, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Temps</th><th scope="col">Premier onglet</th><th scope="col">Second onglet</th></tr></thead>
+          <tbody>
+            <tr><td>830 ms</td><td>A le verrou : « Danse », et le 19 décembre en plus</td><td></td></tr>
+            <tr><td>858 ms</td><td></td><td>Demande « Bal et soirée dansante »</td></tr>
+            <tr><td>975 ms</td><td></td><td>Attend le premier</td></tr>
+            <tr><td>1504 ms</td><td>Enregistre, rend le verrou</td><td></td></tr>
+            <tr><td>1609 ms</td><td></td><td>Sa sous-catégorie est enregistrée, et le 19 décembre est toujours là</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>Pour que l'attente se voie, le premier garde ici le verrou une demi-seconde de plus. D'habitude, un enregistrement complet prend environ 50 millièmes de seconde. Le même essai sans le verrou échoue : la base de données refuse le second enregistrement.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <hgroup><p class="eyebrow">08/12/2026</p><h2 id="chemin-titre">Trouvé en chemin</h2></hgroup>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce qui a été trouvé pendant le travail, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">Ce qui se passait</th><th scope="col">La cause</th><th scope="col">Ce qui a été fait</th></tr></thead>
+          <tbody>
+            <tr><td>Changer la description faussait la dernière date de l'événement, si l'autre onglet ajoutait une date</td><td>Chaque enregistrement recalculait cette date avec l'ancienne liste</td><td>Corrigé : elle est calculée avec les dates relues</td></tr>
+            <tr><td>Un événement suspendu ou annulé au même instant était modifié quand même</td><td>Le contrôle se faisait avant l'attente</td><td>Corrigé : les droits et le statut sont vérifiés une seconde fois</td></tr>
+            <tr><td>Un brouillon publié au même instant pouvait perdre sa description courte ou sa place sur la carte</td><td>Il était jugé comme un brouillon</td><td>Corrigé : les règles d'un événement en ligne s'appliquent</td></tr>
+            <tr><td>Le formulaire pouvait refuser d'avancer sans rien dire</td><td>L'erreur était placée sous un champ d'une autre étape, donc invisible</td><td>Corrigé : le message s'affiche en haut de la page, et un lecteur d'écran y est amené</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Une liste est remplacée en entier</strong> : si chaque onglet ajoute une date différente au même instant, seule la dernière liste enregistrée reste. C'est un choix : mélanger deux listes pourrait créer des dates qui se chevauchent, et que personne n'a vues à l'écran.</li>
+        <li><strong>L'essai à deux programmes se lance à la main</strong>, après chaque changement dans l'enregistrement d'un événement.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les résultats avant et après, l'ordre des opérations, la fusion, Doctrine et les mutations : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="reponses" aria-labelledby="reponses-titre">
+          <h2 id="reponses-titre">Avant et après</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les résultats avant et après, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">L'autre onglet…</th><th scope="col">Mon enregistrement</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+              <tbody>
+                <tr><td>change la sous-catégorie principale</td><td>en choisit une autre</td><td><span class="pill bad">500</span></td><td><span class="pill done">200</span> la mienne, une seule</td></tr>
+                <tr><td>ajoute le 12 décembre</td><td>ajoute le 12 décembre</td><td><span class="pill bad">200</span> mais la date est en double</td><td><span class="pill done">200</span> une seule fois</td></tr>
+                <tr><td>remplace le programme</td><td>le remplace aussi</td><td><span class="pill bad">200</span> mais les deux sont mélangés</td><td><span class="pill done">200</span> le mien seul</td></tr>
+                <tr><td>change la ville</td><td>change la rue</td><td><span class="pill bad">200</span> mais l'adresse n'existe pas</td><td><span class="pill done">200</span> mon adresse entière</td></tr>
+                <tr><td>met l'âge minimum à 18</td><td>met l'âge maximum à 10</td><td><span class="pill bad">erreur</span> de la base</td><td><span class="pill done">422</span> sur l'âge maximum</td></tr>
+                <tr><td>publie le brouillon</td><td>change le titre</td><td><span class="pill bad">200</span> mais l'adresse publique change</td><td><span class="pill done">200</span> elle ne bouge pas</td></tr>
+                <tr><td>garde le verrou plus de 3 s</td><td>n'importe lequel</td><td>pas de verrou</td><td><span class="pill done">409</span> « Réessayez »</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ordre" aria-labelledby="ordre-titre">
+          <h2 id="ordre-titre">L'ordre d'un enregistrement</h2>
+          <ol class="pipeline">
+            <li><div><strong>Placer l'adresse sur la carte, si elle change</strong><span>Avant le verrou : ce service extérieur peut mettre plusieurs secondes à répondre.</span></div></li>
+            <li><div><strong>Verrouiller et relire</strong><span><code>SELECT … FOR UPDATE</code> sur l'événement, puis ses dates, ses sous-catégories et son programme.</span></div></li>
+            <li><div><strong>Revérifier les droits et le statut</strong><span>Sur l'événement relu, pas sur celui du début.</span></div></li>
+            <li><div><strong>Fusionner, puis valider le résultat</strong><span>Deux formulaires justes séparément peuvent se contredire ensemble.</span></div></li>
+            <li><div><strong>Enregistrer, ou refuser sans rien écrire</strong><span>Le verrou est rendu dans les deux cas.</span></div></li>
+          </ol>
+        </section>
+
+        <section id="code" aria-labelledby="code-titre">
+          <h2 id="code-titre">Les choix de code</h2>
+          <ul class="prose">
+            <li><strong>Comparer le sens, pas l'écriture</strong> : « 12 » et « 12.00 », 19 h UTC et 20 h à Paris, ou un titre entouré d'espaces ne sont pas des changements. Sans cela, renvoyer une étape inchangée déferait le travail de l'autre onglet.</li>
+            <li><strong>La liste des champs vient de la classe du formulaire</strong> : un champ ajouté plus tard sera fusionné sans qu'on ait à y penser.</li>
+            <li><strong>Un refus ne ferme pas Doctrine</strong> : une exception lancée dans la transaction ferme l'EntityManager. Le refus est donc retourné, puis lancé après. Si l'événement était déjà modifié en mémoire, <code>clear()</code> oublie tout avant la fin de la transaction.</li>
+            <li><strong>Oublier plutôt que rafraîchir</strong> : une sous-catégorie retirée par l'autre onglet restait dans la mémoire de Doctrine, et la remettre échouait. Les anciens objets sont détachés avant la relecture.</li>
+            <li><strong>Une seconde protection dans la base</strong> : un index unique sur l'événement, le début et la fin. Sur le début seul, prolonger une date aurait été refusé, car Doctrine insère la nouvelle ligne avant de supprimer l'ancienne.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests et les mutations</h2>
+          <div class="prose"><p>Pour jouer l'autre onglet avec une seule connexion, le faux service de cartographie des tests change la base pendant qu'on l'attend. C'est le vrai moment du risque, et le code de production n'a rien de spécial pour les tests.</p>
+          <p>Une mutation est un bug introduit exprès, pour vérifier qu'un test le voit. Au premier passage, 22 sur 25 étaient détectées :</p></div>
+          <ul class="prose">
+            <li><strong>Deux montraient un test manquant</strong> : rien ne prouvait qu'une date ou une étape du programme modifiée sur place était bien relue. Le test a été ajouté.</li>
+            <li><strong>Une était mal écrite</strong> : elle appelait le service de cartographie une seconde fois, et le cache répondait à sa place. Réécrite, elle est détectée.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Service/Event/EventInputMerge.php</code> : la fusion des trois versions.</li>
+            <li><code>src/Service/Event/EventLocker.php</code> : le verrou, partagé avec les photos (il s'appelait <code>LockedEventPhotos</code>).</li>
+            <li><code>src/Service/Event/OrganizerEventEditor.php</code> : l'enregistrement, dans l'ordre ci-dessus.</li>
+            <li><code>src/Repository/EventRepository.php</code> : <code>lockWithContent()</code>, le verrou et la relecture.</li>
+            <li><code>src/components/events/form/EventSteps.tsx</code> : le message d'erreur toujours visible.</li>
+            <li><code>tests/Concurrency/EventSaveRaceTest.php</code> : les deux processus.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#259</span><span>Le verrou et la fusion, l'index unique, le message du formulaire, les tests et la documentation. Ferme #257.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Une bonne solution ne se recopie pas sans réfléchir</strong> : celle des photos aurait effacé des dates ici.</li>
+        <li><strong>Un test peut contredire le plan</strong> : un cas que l'on croyait sain faussait en fait la dernière date de l'événement.</li>
+        <li><strong>Un test vert ne suffit pas</strong> : casser le code exprès a montré deux protections que rien ne vérifiait.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>Les visiteurs pourront bientôt ajouter une date à leur agenda (#254), avec un fichier pour Apple et Outlook et un lien pour Google Agenda.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="251-une-seule-photo-principale.html" rel="prev"><span>← Issue précédente</span><strong>#251 Une seule photo principale</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+</body>
+</html>

@@ -203,7 +203,7 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
         <section id="fichiers" aria-labelledby="fichiers-titre">
           <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
           <ul class="prose">
-            <li><code>src/Service/Event/LockedEventPhotos.php</code> : la transaction, le verrou et la décision.</li>
+            <li><code>src/Service/Event/LockedEventPhotos.php</code> : la transaction, le verrou et la décision. Renommé <code>EventLocker</code> dans #257.</li>
             <li><code>src/Repository/EventRepository.php</code> : <code>lockWithPhotos()</code>, le verrou et la relecture.</li>
             <li><code>src/Service/Event/EventPhotoEditor.php</code> et <code>EventPhotoUploader.php</code> : les quatre actions.</li>
             <li><code>src/Exception/EventBusyException.php</code> : la 409.</li>
@@ -228,11 +228,12 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
 
     <section id="suite" aria-labelledby="suite-titre">
       <h2 id="suite-titre">La suite</h2>
-      <div class="prose"><p>La modération des événements (#88) permettra de masquer une photo : elle passera par le même verrou.</p></div>
+      <div class="prose"><p>La modération des événements (#88) permettra de masquer une photo : elle passera par le même verrou. <a href="257-deux-enregistrements-a-la-fois.html">#257</a> l'utilise déjà pour le formulaire de l'événement.</p></div>
     </section>
 
     <nav class="pager" aria-label="Issue précédente et suivante">
       <a href="216-aucune-erreur-sql.html" rel="prev"><span>← Issue précédente</span><strong>#216 Aucune erreur SQL dans une réponse</strong></a>
+      <a class="next" href="257-deux-enregistrements-a-la-fois.html" rel="next"><span>Issue suivante →</span><strong>#257 Deux enregistrements à la fois</strong></a>
     </nav>
   </main>
 </div>
