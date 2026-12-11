@@ -7,9 +7,9 @@
  * (SVG), never real pictures: this site is public.
  */
 
-const camille = { id: 1, email: "camille.martin@example.com", firstName: "Camille", lastName: "Martin", phone: null, city: null, roles: ["ROLE_USER"], emailVerified: true };
+export const camille = { id: 1, email: "camille.martin@example.com", firstName: "Camille", lastName: "Martin", phone: null, city: null, roles: ["ROLE_USER"], emailVerified: true };
 
-const comite = {
+export const comite = {
     name: "Comité des fêtes du village",
     slug: "comite-des-fetes-du-village",
     type: "nonprofit",
@@ -30,7 +30,7 @@ const comite = {
     missingProfileFields: [],
 };
 
-const BAL = {
+export const BAL = {
     id: 42,
     slug: "bal-du-village-la-farlede",
     status: "draft",
@@ -136,7 +136,7 @@ ${couple(420)}${couple(760)}${couple(1080)}
 </svg>`;
 }
 
-const PICTURES = { "lampions.svg": lanterns(), "orchestre.svg": orchestra(), "piste.svg": danceFloor() };
+export const PICTURES = { "lampions.svg": lanterns(), "orchestre.svg": orchestra(), "piste.svg": danceFloor() };
 
 const json = (body, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 const EMPTY_TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");

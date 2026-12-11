@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Modérer les événements (#88) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #88 d'Epika : les administrateurs suspendent un événement ou masquent une de ses images, avec un motif et les faits ; l'organisatrice sait pourquoi, par e-mail et dans son espace.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #88 · terminée le 11/12/2026</p>
+    <h1>Modérer les événements</h1>
+    <p class="lede">Un événement trompeur, une photo qui n'aurait pas dû être publiée : l'équipe d'Epika peut maintenant suspendre un événement ou masquer une seule de ses images, en disant pourquoi. La structure le sait aussitôt, par e-mail et dans son espace, avec l'adresse pour contester.</p>
+    <dl class="facts">
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5611</dd></div>
+      <div class="fact"><dt>tests du frontend, tous verts</dt><dd>982</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur</dt><dd>287</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>4</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#qui-voit-quoi">Qui voit quoi</a></li>
+        <li><a href="#e-mails">Des e-mails écrits phrase par phrase</a></li>
+        <li><a href="#en-meme-temps">Deux actions au même instant</a></li>
+        <li><a href="#chemin">Trouvé en chemin</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#quatre-temps">Quatre pull requests</a></li>
+            <li><a href="#routes">Les routes de l'API</a></li>
+            <li><a href="#ordre">L'ordre des contrôles</a></li>
+            <li><a href="#journal">Le journal de modération</a></li>
+            <li><a href="#fichier">Le fichier d'une image masquée</a></li>
+            <li><a href="#accessibilite">L'accessibilité</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p><a href="241-242-suspendre-une-structure.html">La suspension des structures</a> permettait déjà de retirer une structure entière. Il manquait un geste plus fin : retirer un seul événement, ou une seule image, sans toucher au reste. C'est ce qu'apporte #88, dans une nouvelle page « Événements » de l'administration.</p></div>
+      <ul class="prose">
+        <li><strong>Suspendre un événement</strong> publié, annulé ou masqué par sa source : il disparaît de sa page, de la recherche, de l'accueil et des favoris, et sa structure ne peut plus le modifier. Il n'est pas supprimé.</li>
+        <li><strong>Masquer une image</strong> : elle n'est plus affichée au public, le reste de l'événement reste visible. Si c'était l'image principale, la suivante prend sa place.</li>
+        <li><strong>Réactiver</strong> un événement, ou <strong>réafficher</strong> une image : tout revient comme avant.</li>
+        <li><strong>Toujours un motif et les faits</strong> pour suspendre et masquer : un motif choisi dans une liste de six, et ce qui a été constaté, écrit par l'administratrice. Ils partent tels quels à la structure.</li>
+      </ul>
+      <div class="note key"><p>Chaque décision est gardée dans un historique qui ne s'efface jamais : qui a décidé, quand, pourquoi, et sur quelle image.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes (Ada Lovelace et Grace Hopper, administratrices ; Camille Martin, organisatrice), les structures et les événements sont fictifs, et les « photos » sont des dessins. Les e-mails sont les vrais modèles d'Epika, remplis avec ces mêmes données fictives. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #88">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/01-la-file-en-ligne-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Événements », avec « Événements » surligné dans la barre « Administration » à gauche : les onglets « En ligne », sélectionné, et « Suspendus », le champ « Titre, description ou structure » et le bouton « Rechercher », puis « 3 événements en ligne. » et les cartes « Bal du village » (Comité des fêtes du village, Publié, Créé sur Epika, mis en ligne le 1 décembre 2026) et « Marché de Noël », chacune avec le bouton « Voir et modérer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/01-la-file-en-ligne-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Événements » : les onglets « En ligne », sélectionné, et « Suspendus », le champ « Titre, description ou structure » et le bouton « Rechercher », puis « 3 événements en ligne. » et la carte « Bal du village » (Comité des fêtes du village, Publié, Créé sur Epika, mis en ligne le 1 décembre 2026) avec le bouton « Voir et modérer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> La page « Événements » de l'administration : deux files, « En ligne » et « Suspendus ». « En ligne » montre tout ce que le public peut voir, le dernier mis en ligne en premier : la structure, l'état, l'origine (créé sur Epika ou importé d'OpenAgenda).</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/02-la-recherche-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Événements » après une recherche sur « bal » : « 1 événement en ligne pour « bal ». », la carte « Bal du village », et le lien « Effacer la recherche ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/02-la-recherche-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Événements » après une recherche sur « bal » : « 1 événement en ligne pour « bal ». », la carte « Bal du village », et le lien « Effacer la recherche ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La recherche porte sur le titre, la description courte et le nom de la structure, sans tenir compte des accents. Elle reste dans l'adresse de la page, et l'onglet « Suspendus » la garde.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/03-le-detail-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village », avec le lien « Retour aux événements en ligne », le bouton rouge « Suspendre », puis l'encadré « Résumé » : État Publié, Structure Comité des fêtes du village (un lien), Origine Créé sur Epika, et le lien « Voir la page publique ». En dessous commence la section « Images ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/03-le-detail-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village », avec le lien « Retour aux événements en ligne », le bouton rouge « Suspendre », puis l'encadré « Résumé » : État Publié, Structure Comité des fêtes du village (un lien), Origine Créé sur Epika, et le lien « Voir la page publique ». En dessous commence la section « Images ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Le détail d'un événement avant de décider : son état, sa structure (un lien vers sa fiche, pour la suspendre si besoin), son origine, et le lien vers sa page publique. Le bouton « Suspendre » est en rouge : il retire quelque chose.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/04-suspendre-motif-et-faits-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le milieu de la fenêtre « Suspendre cet événement ? », envoyée sans rien remplir : le groupe « Motif » avec ses six choix (Contenu illicite, Information trompeuse ou frauduleuse, Contenu inapproprié, Ce n'est pas un événement local, Atteinte aux droits d'autrui, Autre) et le message « Choisissez un motif. », puis le champ « Faits », vide et encadré en rouge, avec le message « Décrivez les faits : ils expliquent la décision à la structure. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/04-suspendre-motif-et-faits-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Suspendre cet événement ? », envoyée sans rien remplir : « « Bal du village » n'est plus visible du public (sa page, la recherche, l'accueil, les favoris) et sa structure ne peut plus le modifier, jusqu'à une nouvelle décision. Le motif et les faits sont envoyés par e-mail à la personne qui gère la structure, avec l'adresse pour contester. » Puis le groupe « Motif » avec ses six choix et le message « Choisissez un motif. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> « Suspendre » dit ce qui va se passer et qui sera prévenu. Il demande un motif dans une liste de six, et les faits constatés : sans eux, rien n'est suspendu, et le message dit quoi compléter.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/05-suspendu-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village », statut Suspendu : « « Bal du village » est suspendu : il n'est plus visible du public. La personne qui gère la structure est prévenue par e-mail. », le bouton « Réactiver », puis l'encadré « Suspension en cours » : Motif Information trompeuse ou frauduleuse, les faits sur deux lignes, Suspendu le 11 décembre 2026 à 10:00, Pour contester contact@epika.events. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/05-suspendu-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village », statut Suspendu : « « Bal du village » est suspendu : il n'est plus visible du public. La personne qui gère la structure est prévenue par e-mail. », le bouton « Réactiver », puis l'encadré « Suspension en cours » : Motif Information trompeuse ou frauduleuse, les faits sur deux lignes, Suspendu le 11 décembre 2026 à 10:00, Pour contester contact@epika.events. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Une fois suspendu, la ligne en haut dit ce qui s'est passé, et l'encadré « Suspension en cours » montre ce que la structure lira : le motif, les faits avec leurs retours à la ligne, la date et l'adresse pour contester. Le bouton devient « Réactiver ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/06-masquer-une-image-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Masquer cette image ? » : « L'image 3 de « Bal du village » n'est plus affichée au public. Si c'était l'image principale, la suivante prend sa place. Le motif et les faits sont envoyés par e-mail à la personne qui gère la structure, avec l'adresse pour contester. » Le motif « Atteinte aux droits d'autrui » coché, et le champ « Faits » rempli : « Une personne reconnaissable au premier plan, qui demande le retrait de l'image. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/06-masquer-une-image-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bas de la fenêtre « Masquer cette image ? » : le motif « Atteinte aux droits d'autrui » coché, le champ « Faits » rempli (« Une personne reconnaissable au premier plan, qui demande le retrait de l'image. »), et les boutons « Masquer l'image » et « Ne rien changer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Une seule image peut être masquée, sans suspendre tout l'événement : avec un motif et les faits, comme une suspension. Si c'était l'image principale, la suivante prend sa place.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/07-image-masquee-et-historique-desktop.jpg" width="1280" height="800" loading="lazy" alt="La section « Images » : l'image 3, marquée « Masquée par la modération », avec son crédit (Camille Martin), le motif Atteinte aux droits d'autrui, les faits et le bouton « Réafficher l'image ». Puis la section « Historique de la modération » : « Image masquée (image 3) le 11 décembre 2026 à 10:00, par Ada Lovelace », avec son motif et ses faits, et en dessous « Suspendu le 11 décembre 2026 à 10:00, par Ada Lovelace ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/07-image-masquee-et-historique-mobile.jpg" width="360" height="740" loading="lazy" alt="La section « Images » : l'image 3, marquée « Masquée par la modération », avec son crédit (Camille Martin), le motif Atteinte aux droits d'autrui, les faits et le bouton « Réafficher l'image ». Puis la section « Historique de la modération » : « Image masquée (image 3) le 11 décembre 2026 à 10:00, par Ada Lovelace », avec son motif et ses faits, et en dessous « Suspendu le 11 décembre 2026 à 10:00, par Ada Lovelace ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> L'administratrice voit toujours l'image masquée, marquée, avec son motif et ses faits. En dessous, l'historique garde chaque décision, la plus récente en premier : qui, quand, pourquoi, et sur quelle image.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/08-la-file-suspendus-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Événements », onglet « Suspendus » sélectionné : « 2 événements suspendus. » Les cartes « Bal du village », suspendu le 11 décembre 2026, et « Brocante de Noël », suspendu le 2 décembre 2026. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/08-la-file-suspendus-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Événements », onglet « Suspendus » sélectionné : « 2 événements suspendus. » Les cartes « Bal du village », suspendu le 11 décembre 2026, et « Brocante de Noël », suspendu le 2 décembre 2026. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">8</span> « Suspendus » est le chemin vers les événements à réactiver, le dernier suspendu en premier, chacun avec sa date de suspension.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/09-reactiver-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Réactiver cet événement ? » : « « Bal du village » retrouve son état d'avant la suspension (publié, annulé ou masqué par sa source), et sa structure peut de nouveau le modifier. La personne qui gère la structure est prévenue par e-mail. », avec les boutons « Réactiver l'événement » et « Ne rien changer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/09-reactiver-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Réactiver cet événement ? » : « « Bal du village » retrouve son état d'avant la suspension (publié, annulé ou masqué par sa source), et sa structure peut de nouveau le modifier. La personne qui gère la structure est prévenue par e-mail. », avec les boutons « Réactiver l'événement » et « Ne rien changer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">9</span> « Réactiver » rend à l'événement l'état qu'il avait avant : publié, ou annulé s'il l'était. Rien à remplir : le focus du clavier arrive sur « Ne rien changer ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/10-deux-administratrices-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Suspendre cet événement ? » sur « Marché de Noël » : le motif « Information trompeuse ou frauduleuse » coché, les faits « Les horaires annoncés sont faux. », et le message d'erreur « Cet événement est déjà suspendu : la dernière décision est dans son historique. Actualisez la page. » Derrière la fenêtre, la page montre déjà le bouton « Réactiver » et l'encadré « Suspension en cours ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/10-deux-administratrices-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Suspendre cet événement ? » : le motif « Information trompeuse ou frauduleuse » coché, les faits « Les horaires annoncés sont faux. », le message d'erreur « Cet événement est déjà suspendu : la dernière décision est dans son historique. Actualisez la page. », et le bouton « Suspendre l'événement ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">10</span> Deux administratrices sur le même événement : la seconde arrive après la décision de la première. Rien n'est suspendu deux fois ; la fenêtre dit pourquoi, et la page derrière montre déjà la décision prise.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/11-mes-evenements-voir-pourquoi-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes événements » de Camille : « 3 événements. », puis la carte « Bal du village », marquée Suspendu, avec sa prochaine date, 312 vues, la phrase « Suspendu par l'équipe d'Epika : il n'est plus visible et ne peut pas être modifié. » et le bouton « Voir pourquoi » ; puis la carte « Marché de Noël », Publié, avec les boutons Modifier, Voir la page publique, Repasser en brouillon et Annuler. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/11-mes-evenements-voir-pourquoi-mobile.jpg" width="360" height="740" loading="lazy" alt="La carte « Bal du village » dans « Mes événements », marquée Suspendu, avec sa prochaine date, 312 vues, la phrase « Suspendu par l'équipe d'Epika : il n'est plus visible et ne peut pas être modifié. » et le bouton « Voir pourquoi ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">11</span> Côté organisatrice, « Mes événements » dit qu'un événement est suspendu, qu'il n'est plus visible et ne peut plus être modifié, et propose « Voir pourquoi ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/12-evenement-suspendu-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page de « Bal du village », marquée Suspendu, avec l'encadré « Événement suspendu » : « L'équipe d'Epika a suspendu cet événement le 11 décembre 2026 à 10:00 : il n'est plus visible du public et ne peut pas être modifié, jusqu'à une nouvelle décision. » Le motif Information trompeuse ou frauduleuse, les faits sur deux lignes, « Vous pouvez contester cette décision en écrivant à contact@epika.events. », et le lien « Retour à mes événements ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/12-evenement-suspendu-mobile.jpg" width="360" height="740" loading="lazy" alt="La page de « Bal du village », marquée Suspendu, avec l'encadré « Événement suspendu » : « L'équipe d'Epika a suspendu cet événement le 11 décembre 2026 à 10:00 : il n'est plus visible du public et ne peut pas être modifié, jusqu'à une nouvelle décision. » Le motif Information trompeuse ou frauduleuse, les faits sur deux lignes, « Vous pouvez contester cette décision en écrivant à contact@epika.events. », et le lien « Retour à mes événements ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">12</span> L'événement s'ouvre sur « Événement suspendu » à la place du formulaire : depuis quand, le motif, les faits tels qu'ils ont été écrits, et un lien qui prépare un e-mail pour contester, avec le titre en objet.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/13-image-masquee-organisatrice-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Photos et programme » : la photo « La piste de danse », crédit Camille Martin, marquée « Masquée par l'équipe d'Epika », avec « Elle n'est plus affichée au public. Vous pouvez la supprimer. », le motif Atteinte aux droits d'autrui et les faits, et les boutons Monter, Descendre (inactif, c'est la dernière), Modifier et Supprimer, sans « Choisir comme image principale ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/13-image-masquee-organisatrice-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Photos et programme » : la photo « La piste de danse », crédit Camille Martin, marquée « Masquée par l'équipe d'Epika », avec « Elle n'est plus affichée au public. Vous pouvez la supprimer. », le motif Atteinte aux droits d'autrui et les faits, et les boutons Monter, Descendre (inactif, c'est la dernière), Modifier et Supprimer, sans « Choisir comme image principale ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">13</span> Après la réactivation, l'événement est de nouveau visible, sans l'image masquée. L'organisatrice la voit toujours dans « Photos et programme », marquée, avec le motif et les faits : elle peut la supprimer, pas la choisir comme image principale.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/14-e-mail-suspension-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre événement « Bal du village » est suspendu » : Bonjour Camille, l'équipe d'Epika a suspendu votre événement, le motif, les faits sur deux lignes, ce que la suspension change, « Cette décision a été prise par une personne de l'équipe, après examen de votre événement. », l'adresse pour contester, et le bouton « Voir le détail de la décision ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/14-e-mail-suspension-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Votre événement « Bal du village » est suspendu » : Bonjour Camille, l'équipe d'Epika a suspendu votre événement, le motif, les faits sur deux lignes, ce que la suspension change, « Cette décision a été prise par une personne de l'équipe, après examen de votre événement. », l'adresse pour contester, et le bouton « Voir le détail de la décision ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">14</span> L'e-mail de suspension, écrit phrase par phrase : le titre dans l'objet, le motif, les faits, ce que la suspension change, qu'une personne de l'équipe a décidé, comment contester, et un bouton vers le détail de la décision.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/15-e-mail-image-masquee-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Une image de votre événement « Bal du village » est masquée » : l'image nommée « (légende : La piste de danse ; crédit : Camille Martin) », le motif, les faits, ce qui change, l'adresse pour contester, et le bouton « Voir l'image ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/15-e-mail-image-masquee-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Une image de votre événement « Bal du village » est masquée » : l'image nommée « (légende : La piste de danse ; crédit : Camille Martin) », le motif, les faits, ce qui change, l'adresse pour contester, et le bouton « Voir l'image ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">15</span> L'e-mail d'une image masquée la nomme par sa légende et son crédit, dit que le reste de l'événement reste visible, et mène directement à l'étape des photos.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/88/16-e-mail-reactivation-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre événement « Bal du village » est de nouveau visible » : « Bonne nouvelle : l'équipe d'Epika a levé la suspension de votre événement « Bal du village ». Il est de nouveau visible sur Epika, et vous pouvez de nouveau le modifier. », et le bouton « Voir mon événement ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/88/16-e-mail-reactivation-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Votre événement « Bal du village » est de nouveau visible » : « Bonne nouvelle : l'équipe d'Epika a levé la suspension de votre événement « Bal du village ». Il est de nouveau visible sur Epika, et vous pouvez de nouveau le modifier. », et le bouton « Voir mon événement ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">16</span> L'e-mail de réactivation dit l'état retrouvé. Il ne promet de pouvoir modifier l'événement que s'il est publié : un événement annulé ne se modifie plus.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="qui-voit-quoi" aria-labelledby="qui-voit-quoi-titre">
+      <h2 id="qui-voit-quoi-titre">Qui voit quoi</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ce que voient le public, l'organisatrice et l'administratrice, tableau défilant">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Un événement suspendu</th><th scope="col">Une image masquée</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Le public</th><td>Plus rien : sa page répond « introuvable », il sort de la recherche, de l'accueil, des favoris et de la page de sa structure</td><td>Le reste de l'événement, sans cette image ; l'ancienne adresse de l'image ne répond plus</td></tr>
+            <tr><th scope="row">L'organisatrice</th><td>« Voir pourquoi » dans « Mes événements », puis le motif, les faits, la date et l'adresse pour contester, à la place du formulaire</td><td>L'image, marquée « Masquée par l'équipe d'Epika », avec le motif et les faits ; elle peut la supprimer, pas la remettre en avant</td></tr>
+            <tr><th scope="row">L'administratrice</th><td>L'événement dans la file « Suspendus », la suspension en cours et tout l'historique</td><td>L'image, marquée « Masquée par la modération », pour pouvoir la réafficher</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>L'aperçu de l'organisatrice montre la page telle que le public la voit : sans l'image masquée.</p></div>
+    </section>
+
+    <section id="e-mails" aria-labelledby="e-mails-titre">
+      <hgroup><p class="eyebrow">Le 10/12/2026</p><h2 id="e-mails-titre">Des e-mails écrits phrase par phrase</h2></hgroup>
+      <div class="prose"><p>Les trois e-mails (suspension, image masquée, réactivation) ont été relus et validés phrase par phrase avant d'être codés. Un test les contient mot pour mot, en HTML et en texte brut : une phrase changée par erreur le fait échouer.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Dire de quoi on parle</h3><p>Le titre de l'événement est dans l'objet : une structure qui en a dix sait lequel est concerné. Une image est nommée par sa légende et son crédit.</p></div>
+        <div class="box"><h3>Dire ce qui change, et jusqu'à quand</h3><p>Plus visible, plus modifiable, pas supprimé ; jusqu'à une nouvelle décision de l'équipe. Et qu'une personne a décidé, après examen.</p></div>
+        <div class="box"><h3>Dire comment contester</h3><p>L'adresse de l'équipe, avec le conseil d'indiquer le titre de l'événement. Le bouton mène au détail de la décision, ou directement à l'étape des photos.</p></div>
+        <div class="box"><h3>Ne rien promettre de faux</h3><p>La réactivation ne dit « vous pouvez de nouveau le modifier » que si l'événement est publié : un événement annulé ne se modifie plus.</p></div>
+      </div>
+      <div class="note"><p>Les faits gardent leurs retours à la ligne. Et une balise HTML tapée dedans arrive comme du texte, jamais comme une mise en forme : personne ne peut glisser un lien piégé dans un e-mail d'Epika.</p></div>
+    </section>
+
+    <section id="en-meme-temps" aria-labelledby="en-meme-temps-titre">
+      <h2 id="en-meme-temps-titre">Deux actions au même instant</h2>
+      <div class="prose"><p>Une décision de modération peut tomber pendant que quelqu'un d'autre touche au même événement. Avant d'ajouter les boutons, il fallait que ces rencontres ne puissent rien casser.</p></div>
+      <ul class="prose">
+        <li><strong>L'organisatrice enregistre pendant la suspension</strong> : son enregistrement est refusé, avec « Cet événement est suspendu par la modération : il ne peut pas être modifié. » Rien n'est écrit.</li>
+        <li><strong>L'import d'OpenAgenda passe pendant la suspension</strong> : il attend son tour, puis respecte la décision. Une image masquée le reste d'un import à l'autre.</li>
+        <li><strong>Deux administratrices décident en même temps</strong> : la seconde lit « Cet événement est déjà suspendu : la dernière décision est dans son historique. » La page lui montre aussitôt la décision de la première.</li>
+      </ul>
+      <div class="note key"><p>Le principe, déjà utilisé pour <a href="257-deux-enregistrements-a-la-fois.html">deux enregistrements à la fois</a> : verrouiller l'événement, le relire, puis décider sur ce qu'on vient de lire.</p></div>
+    </section>
+
+    <section id="chemin" aria-labelledby="chemin-titre">
+      <h2 id="chemin-titre">Trouvé en chemin</h2>
+      <ul class="prose">
+        <li><strong>L'aperçu montrait les images masquées</strong> : l'organisatrice les voit dans son espace, et l'aperçu les reprenait. Il les écarte maintenant, comme la vraie page.</li>
+        <li><strong>Choisir une image masquée comme image principale</strong> donnait une erreur technique. C'est maintenant un refus clair, et le bouton n'est plus proposé.</li>
+        <li><strong>Le refus pour une double suspension était vague</strong> : « Seul un événement publié, annulé ou masqué par sa source peut être suspendu. » Essayé dans deux onglets, il ne disait pas l'essentiel. Il dit maintenant « déjà suspendu ».</li>
+        <li><strong>Des deux-points seuls en début de ligne</strong> dans les e-mails, sur téléphone (« marquée «&nbsp;» à la fin d'une ligne, par exemple) : aucun e-mail d'Epika n'utilise d'espace insécable. Noté pour tous les e-mails (#274).</li>
+      </ul>
+      <div class="prose"><p>Les vérifications à la main, sur une copie de production : la page publique répond 200, puis « introuvable » après la suspension, puis 200 après la réactivation ; les refus s'affichent dans le navigateur ; les cinq e-mails arrivent avec les bons textes.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>« Prévenue par e-mail » n'est pas toujours vrai</strong> : si le compte de la personne qui gère la structure a été supprimé, personne n'est prévenu, mais la fenêtre ne peut pas le savoir. La décision reste dans l'historique.</li>
+        <li><strong>Un événement réactivé pendant que sa structure est suspendue</strong> reste invisible, alors que l'e-mail dit « de nouveau visible ». Le cas est rare ; il est noté.</li>
+        <li><strong>Les événements importés ne reçoivent pas d'e-mail</strong> : leur structure n'a pas de compte sur Epika. Ce que la loi demande dans ce cas reste à vérifier.</li>
+        <li><strong>Une image supprimée puis renvoyée réapparaît</strong> : pour Epika, c'est une nouvelle image. Son empreinte, gardée dans l'historique, permettra un jour de la reconnaître.</li>
+        <li><strong>Le droit européen</strong> (le règlement sur les services numériques, article 17) demande d'expliquer chaque restriction. Que le motif, les faits et l'adresse pour contester suffisent sera vérifié par un juriste avant l'ouverture.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les verrous, les routes de l'API, le journal, le fichier d'une image masquée, l'accessibilité et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="quatre-temps" aria-labelledby="quatre-temps-titre">
+          <h2 id="quatre-temps-titre">Quatre pull requests, dans cet ordre</h2>
+          <div class="prose"><p>Les boutons sont venus en dernier. Il fallait d'abord qu'aucune autre action ne puisse écraser une décision de modération.</p></div>
+          <ol class="pipeline">
+            <li><div><strong>A1 · Le verrou côté organisatrice (#268)</strong><span>Publier, repasser en brouillon, annuler, supprimer, et chaque action sur les photos et le PDF : verrouiller la ligne, relire l'événement, redemander le droit et l'état, puis décider.</span></div></li>
+            <li><div><strong>A2 · Le verrou côté import (#269)</strong><span>L'import d'OpenAgenda prend le même verrou. Un événement occupé plus de 3 secondes attend la synchronisation suivante, sans compter comme une erreur.</span></div></li>
+            <li><div><strong>B · L'API de modération (#271)</strong><span>Le journal, les quatre décisions, les e-mails, les lectures pour l'administration et pour l'organisatrice.</span></div></li>
+            <li><div><strong>C · Les écrans (#275)</strong><span>Les files, le détail, la fenêtre de décision, le côté organisatrice, les textes définitifs des e-mails.</span></div></li>
+          </ol>
+        </section>
+
+        <section id="routes" aria-labelledby="routes-titre">
+          <h2 id="routes-titre">Les routes de l'API</h2>
+          <div class="prose"><p>Toutes sous <code>/api/admin/events</code>, réservées aux administrateurs par deux verrous : la règle d'accès de <code>/api/admin</code>, et la sécurité propre à chaque opération. Un compte ordinaire est refusé avant que son corps de requête soit lu : il n'apprend ni les règles du formulaire, ni quels événements existent.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de la modération, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Rôle</th><th scope="col">Réponses</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /</code> <code>?queue=&amp;q=&amp;page=</code></td><td>Une page d'une file, « en ligne » ou « suspendus »</td><td>200, 401, 403, 422</td></tr>
+                <tr><td><code>GET /{id}</code></td><td>Le détail : résumé, images, suspension en cours, historique</td><td>200, 401, 403, 404</td></tr>
+                <tr><td><code>POST /{id}/suspension</code></td><td>Suspendre, avec <code>{ground, reason}</code></td><td>200, 401, 403, 404, 409, 422</td></tr>
+                <tr><td><code>POST /{id}/reactivation</code></td><td>Réactiver</td><td>200, 401, 403, 404, 409</td></tr>
+                <tr><td><code>POST /{id}/photos/{photoId}/hiding</code></td><td>Masquer une image, avec <code>{ground, reason}</code></td><td>200, 401, 403, 404, 409, 422</td></tr>
+                <tr><td><code>POST /{id}/photos/{photoId}/showing</code></td><td>Réafficher une image</td><td>200, 401, 403, 404, 409</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Chaque décision répond avec le détail complet, que l'écran met directement dans son cache. La recherche passe par l'index trigramme de la recherche publique : environ 40 ms sur les 54 000 événements de la base de développement.</p></div>
+        </section>
+
+        <section id="ordre" aria-labelledby="ordre-titre">
+          <h2 id="ordre-titre">L'ordre des contrôles</h2>
+          <ol class="pipeline">
+            <li><div><strong>404</strong><span>L'événement n'existe pas, ou n'est qu'un brouillon : la modération ne regarde que ce que le public a pu voir.</span></div></li>
+            <li><div><strong>409</strong><span>L'état ne convient pas : suspendre un événement déjà suspendu, réactiver un événement en ligne.</span></div></li>
+            <li><div><strong>403</strong><span>Le droit <code>EventVoter::MODERATE</code>, réservé aux administrateurs, jamais vérifié dans le contrôleur.</span></div></li>
+            <li><div><strong>Sous le verrou</strong><span>L'événement relu, l'état et le droit redemandés, puis le statut et la ligne de journal écrits dans la même transaction.</span></div></li>
+            <li><div><strong>Après la validation</strong><span>Le refus éventuel est levé ; l'e-mail part. Un e-mail n'annonce jamais ce qui n'a pas été écrit, et une panne d'envoi n'annule pas la décision.</span></div></li>
+          </ol>
+          <div class="prose"><p>Une réactivation ne remet pas « publié » d'office : l'événement retrouve l'état qu'il aurait sans la suspension. Un événement importé annulé à sa source entre-temps revient annulé, avec la raison de sa source.</p></div>
+        </section>
+
+        <section id="journal" aria-labelledby="journal-titre">
+          <h2 id="journal-titre">Le journal de modération</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les colonnes de la table event_moderations, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Colonne</th><th scope="col">Règle</th></tr></thead>
+              <tbody>
+                <tr><td><code>event_id</code>, <code>user_id</code></td><td>Clés étrangères sans suppression en cascade : un événement ou une administratrice qui ont un historique ne disparaissent pas</td></tr>
+                <tr><td><code>action</code></td><td><code>suspend</code>, <code>reactivate</code>, <code>hide_photo</code> ou <code>show_photo</code></td></tr>
+                <tr><td><code>ground</code>, <code>reason</code></td><td>Le motif (six codes) et les faits (1 à 1 000 caractères), présents pour suspendre et masquer, absents sinon : aucun texte saisi n'échappe à l'e-mail</td></tr>
+                <tr><td><code>photo_id</code></td><td>Sans clé étrangère, pour qu'une image passée au journal reste supprimable</td></tr>
+                <tr><td><code>photo_source</code>, <code>photo_sha256</code></td><td>L'adresse ou la clé qu'avait l'image, et l'empreinte d'un fichier téléversé masqué</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Chaque règle est vérifiée trois fois : par le formulaire de l'API (422, sous le bon champ), par l'entité, et par une contrainte <code>CHECK</code> de la base. Une ligne n'est jamais modifiée ni supprimée.</p></div>
+        </section>
+
+        <section id="fichier" aria-labelledby="fichier-titre">
+          <h2 id="fichier-titre">Le fichier d'une image masquée</h2>
+          <div class="prose"><p>Masquer une image dans la base ne suffit pas : son adresse a pu être partagée. Le fichier d'une image téléversée change donc d'adresse, et l'ancienne répond 404.</p></div>
+          <ol class="pipeline">
+            <li><div><strong>Avant le verrou</strong><span>Le fichier est copié sous une nouvelle clé aléatoire, et son empreinte SHA-256 calculée : aucun fichier n'est écrit pendant que l'événement est verrouillé.</span></div></li>
+            <li><div><strong>Sous le verrou</strong><span>L'image relue ; si sa clé a changé entre-temps, ou si la décision est refusée, la copie est effacée. Sinon : la nouvelle clé, « masquée » et la ligne de journal, ensemble.</span></div></li>
+            <li><div><strong>Après la validation</strong><span>L'ancien fichier est effacé, puis l'e-mail part.</span></div></li>
+          </ol>
+          <div class="prose"><p>Une image importée n'est pas copiée : elle reste chez sa source, Epika cesse seulement de l'afficher.</p></div>
+        </section>
+
+        <section id="accessibilite" aria-labelledby="accessibilite-titre">
+          <h2 id="accessibilite-titre">L'accessibilité</h2>
+          <ul class="prose">
+            <li><strong>Une fenêtre native</strong> (<code>&lt;dialog&gt;</code>) par décision, avec un verbe précis (« Suspendre l'événement », jamais « OK »).</li>
+            <li><strong>Le premier focus</strong> : le premier motif quand il faut en choisir un, sinon « Ne rien changer ». Une touche Entrée par réflexe ne décide rien. Échap rend le focus au bouton qui a ouvert la fenêtre.</li>
+            <li><strong>Les erreurs</strong> sous leur champ, qui prend le focus ; l'erreur du choix de motif est reliée au groupe de boutons radio.</li>
+            <li><strong>Une ligne d'état</strong> annonce chaque décision et chaque total des files ; après une décision, le focus va au titre de la page, car le bouton pressé a pu disparaître.</li>
+            <li><strong>Des mots, jamais la couleur seule</strong> : « Masquée par la modération », « Image principale ». Les boutons d'une image disent son numéro aux lecteurs d'écran (« Masquer l'image 2 »).</li>
+            <li><strong>axe</strong> ne trouve aucun défaut à 360 et à 1 280 px : les files, le détail, la fenêtre ouverte avec ses erreurs, le panneau de suspension, une image masquée.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Vus rouges avant le code</strong>, et chaque commit vert.</li>
+            <li><strong>Les courses</strong>, jouées avec des objets périmés : l'organisatrice repasse en brouillon, l'import annule, une autre administratrice décide, une image est supprimée ou déplacée, entre la lecture et la décision. À chaque fois, la décision porte sur ce que le verrou a relu.</li>
+            <li><strong>Deux vrais processus</strong> qui publient le même brouillon, et un import qui tient un événement pendant qu'un autre est libre.</li>
+            <li><strong>Un balayage des lectures publiques</strong> : un événement suspendu, ou la clé d'une image masquée, n'apparaît dans aucune réponse publique.</li>
+            <li><strong>Des bugs introduits exprès</strong> (verrou retiré, relecture oubliée, ordre inversé, e-mail avant la validation, filtre des images masquées retiré…) pour vérifier qu'un test les voit.</li>
+            <li><strong>Dans un vrai navigateur</strong> : la suspension entière au clavier, la recherche, une image masquée puis réaffichée, Échap, une décision prise entre-temps, un compte ordinaire refusé.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>src/Service/Event/EventLocker.php</code> : le verrou de l'événement, pour l'organisatrice, l'import et la modération.</li>
+            <li><code>src/Entity/EventModeration.php</code> : une ligne du journal, qui refuse un mélange incohérent.</li>
+            <li><code>src/Service/Event/EventModerator.php</code> et <code>EventPhotoModerator.php</code> : suspendre et réactiver ; masquer et réafficher une image.</li>
+            <li><code>src/Service/Event/EventModerationMailer.php</code> et <code>templates/emails/event_*.twig</code> : les trois e-mails.</li>
+            <li><code>src/components/admin/EventQueueList.tsx</code>, <code>AdminEventDetail.tsx</code>, <code>ModerateEvent.tsx</code> : les files, le détail, la fenêtre.</li>
+            <li><code>src/components/events/EditEventScreen.tsx</code> et <code>form/PhotoManager.tsx</code> : le panneau de suspension et l'image masquée, côté organisatrice.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#268</span><span>Le verrou de l'événement pour chaque action de l'organisatrice.</span></li>
+            <li><span class="num">#269</span><span>Le même verrou pour l'import d'OpenAgenda.</span></li>
+            <li><span class="num">#271</span><span>L'API de modération : le journal, les décisions, les e-mails, les lectures.</span></li>
+            <li><span class="num">#275</span><span>Les écrans, les textes des e-mails et le refus « déjà suspendu ». Ferme #88.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Construire les fondations avant les boutons</strong> : deux pull requests sans aucun écran ont rendu la modération sûre avant qu'on puisse cliquer dessus.</li>
+        <li><strong>Écrire les textes avec soin, comme le code</strong> : un e-mail de suspension engage Epika. Chaque phrase a été pesée, puis protégée par un test.</li>
+        <li><strong>Essayer dans deux onglets</strong> : c'est en jouant deux administratrices à la main que le refus vague est apparu.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <ul class="prose">
+        <li><strong>Retrouver une structure validée</strong> pour la suspendre, sans passer par un de ses événements (#272).</li>
+        <li><strong>Les espaces insécables</strong> dans tous les e-mails (#274).</li>
+        <li><strong>Les signalements des visiteurs</strong> mèneront à ces décisions, et l'historique dira de quel signalement chacune est née (#89).</li>
+        <li><strong>Avant la mise en ligne</strong> : refaire le déplacement d'un fichier sur le stockage de production, et faire relire les e-mails par un juriste.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="254-ajouter-a-mon-agenda.html" rel="prev"><span>← Issue précédente</span><strong>#254 Ajouter à mon agenda</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
