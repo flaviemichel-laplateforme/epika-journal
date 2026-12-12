@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Un logo conseillé, jamais exigé (#276) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #276 d'Epika : une structure sans logo peut publier ses événements. Sa présentation reste exigée, le logo devient un simple conseil, et ses initiales s'affichent à la place.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · Espace organisateur · issue #276 · terminée le 11/12/2026</p>
+    <h1>Un logo conseillé, jamais exigé</h1>
+    <p class="lede">Beaucoup de petites associations n'ont pas de logo, et Epika les empêchait de publier leurs événements. Ce n'est plus le cas : une présentation suffit. Le logo devient un conseil, que chacun suit ou non.</p>
+    <dl class="facts">
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>5614</dd></div>
+      <div class="fact"><dt>tests du frontend, tous verts</dt><dd>993</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur</dt><dd>287</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#pourquoi">Pourquoi changer la règle</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#conseil">Un conseil n'est pas un blocage</a></li>
+        <li><a href="#sans-logo">Ce qui s'affiche sans logo</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#regle">Une règle écrite une seule fois</a></li>
+            <li><a href="#code">Les choix de code</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Pour publier, une structure validée doit avoir un profil complet. Voici ce que « complet » voulait dire, et ce qu'il veut dire maintenant.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>Une présentation d'au moins 80 caractères <strong>et</strong> un logo (ou un blason, pour une mairie).</p></div>
+        <div class="box"><h3>Maintenant</h3><p>Une présentation d'au moins 80 caractères. Le logo et le blason sont facultatifs, pour toutes les structures.</p></div>
+      </div>
+    </section>
+
+    <section id="pourquoi" aria-labelledby="pourquoi-titre">
+      <h2 id="pourquoi-titre">Pourquoi changer la règle</h2>
+      <ul class="prose">
+        <li><strong>Elle bloquait les mauvaises personnes</strong> : par exemple un comité de quartier sans logo, dont l'événement est pourtant prêt.</li>
+        <li><strong>Un logo ne prouve rien</strong> : n'importe qui peut en envoyer un. Ce qui établit la confiance, c'est la vérification du numéro officiel de la structure (SIRET ou RNA).</li>
+        <li><strong>L'exiger pousse à en inventer un</strong> : une image prise au hasard, juste pour passer l'étape.</li>
+      </ul>
+      <div class="note key"><p>La présentation, elle, reste exigée : c'est elle qui dit au visiteur qui organise l'événement.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : la personne, les structures et les événements sont fictifs. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #276">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/01-ce-qui-manque-et-le-conseil-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Vérifier et publier » : une boîte jaune « Presque prêt : une information manque pour publier » demande une description d'au moins 80 caractères ; en dessous, une boîte blanche « Conseil » propose d'ajouter un logo. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/01-ce-qui-manque-et-le-conseil-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Vérifier et publier » : une boîte jaune « Presque prêt : une information manque pour publier » demande une description d'au moins 80 caractères ; en dessous, une boîte blanche « Conseil » propose d'ajouter un logo. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> L'étape « Vérifier » d'un événement, quand la structure n'a ni présentation ni logo. En jaune, la seule information exigée : la présentation. En blanc, à part, un simple conseil : le logo.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/02-tout-est-pret-sans-logo-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Vérifier et publier » : la boîte « Tout est prêt », puis la boîte « Conseil » avec le lien « Ajouter un logo », et le bouton « Publier l'événement ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/02-tout-est-pret-sans-logo-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Vérifier et publier » : la boîte « Tout est prêt », puis la boîte « Conseil » avec le lien « Ajouter un logo », et le bouton « Publier l'événement ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La présentation écrite, tout est prêt : l'événement peut être publié sans logo. Le conseil reste, sans rien empêcher.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/03-ma-structure-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'encadré « Profil public » : « Votre profil est complet : vos visiteurs voient votre présentation et vos liens. », le bouton « Modifier mon profil », puis la boîte « Conseil » avec le lien « Ajouter un logo ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/03-ma-structure-mobile.jpg" width="360" height="740" loading="lazy" alt="L'encadré « Profil public » : « Votre profil est complet : vos visiteurs voient votre présentation et vos liens. », le bouton « Modifier mon profil », puis la boîte « Conseil » avec le lien « Ajouter un logo ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Dans « Ma structure », le profil est dit complet avec la présentation seule. Le même conseil est rangé dans l'encadré.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/04-une-mairie-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'encadré « Profil public » d'une mairie : la boîte « Conseil » propose d'ajouter un logo ou un blason. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/04-une-mairie-mobile.jpg" width="360" height="740" loading="lazy" alt="L'encadré « Profil public » d'une mairie : la boîte « Conseil » propose d'ajouter un logo ou un blason. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Pour une mairie, le conseil parle aussi du blason : l'un ou l'autre suffit pour qu'il disparaisse.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/05-logo-facultatif-desktop.jpg" width="1280" height="800" loading="lazy" alt="La section « Logo (facultatif) » : la phrase « Sans image, les initiales de votre structure s'affichent sur votre page. », puis le champ pour choisir un logo et la case sur les droits. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/05-logo-facultatif-mobile.jpg" width="360" height="740" loading="lazy" alt="La section « Logo (facultatif) » : la phrase « Sans image, les initiales de votre structure s'affichent sur votre page. », puis le champ pour choisir un logo et la case sur les droits. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Sur la page du profil, « facultatif » est écrit dans le titre de la section, avec ce qui s'affiche sans image.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/276/06-les-initiales-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page publique du « Club de plongée » : un carré bleu marine avec les initiales, le nom, « Association » et la ville. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/276/06-les-initiales-mobile.jpg" width="360" height="740" loading="lazy" alt="La page publique du « Club de plongée » : un carré bleu marine avec les initiales, le nom, « Association » et la ville. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Ce que voient les visiteurs sans logo : les initiales de la structure, à côté de son nom.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="conseil" aria-labelledby="conseil-titre">
+      <h2 id="conseil-titre">Un conseil n'est pas un blocage</h2>
+      <div class="prose"><p>Un logo reste utile : on reconnaît plus vite une structure. Epika continue donc de le proposer, mais l'écran ne doit laisser aucun doute sur ce qui est obligatoire.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Différences entre un blocage et un conseil, tableau défilant">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Ce qui manque pour publier</th><th scope="col">Le conseil</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">La boîte</th><td>Jaune, avec un point d'exclamation</td><td>Blanche, avec une ampoule</td></tr>
+            <tr><th scope="row">Le titre</th><td>« Presque prêt : une information manque pour publier »</td><td>« Conseil »</td></tr>
+            <tr><th scope="row">Compté dans ce qui manque</th><td>Oui</td><td>Non</td></tr>
+            <tr><th scope="row">Empêche de publier</th><td>Oui</td><td>Non</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>La différence ne tient pas qu'à la couleur : le titre la dit aussi, pour une personne qui distingue mal les couleurs ou qui écoute la page. Le conseil apparaît à deux endroits, l'étape « Vérifier » d'un événement et « Ma structure », et disparaît dès qu'un logo ou un blason est enregistré.</p></div>
+    </section>
+
+    <section id="sans-logo" aria-labelledby="sans-logo-titre">
+      <h2 id="sans-logo-titre">Ce qui s'affiche sans logo</h2>
+      <div class="grid2">
+        <div class="box"><h3>Sur la page de la structure</h3><p>Le logo ; sinon le blason ; sinon les initiales, en blanc sur bleu marine. Ce repère existait déjà : les structures importées d'OpenAgenda n'ont souvent que leur nom.</p></div>
+        <div class="box"><h3>Quand on partage la page</h3><p>Dans un message ou sur un réseau social, l'aperçu montre le logo ; sinon le blason ; sinon une image d'Epika.</p></div>
+      </div>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>L'image de partage par défaut est provisoire</strong> : c'est celle des événements sans photo. Une vraie image de marque la remplacera.</li>
+        <li><strong>Le conseil ne se ferme pas</strong> : il reste affiché tant que la structure n'a ni logo ni blason.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La règle du domaine, le composant du conseil, l'image de partage et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="regle" aria-labelledby="regle-titre">
+          <h2 id="regle-titre">Une règle écrite une seule fois</h2>
+          <div class="prose"><p>La règle du profil complet vit dans l'entité <code>Organization</code>, et tout le reste la lit. La changer a donc demandé de retirer une seule condition ; le reste du travail a porté sur les textes et le conseil.</p></div>
+          <ol class="pipeline">
+            <li><div><strong><code>Organization::missingProfileFields()</code></strong><span>Dit ce qui manque au profil. Elle ne regarde plus que la longueur de la présentation.</span></div></li>
+            <li><div><strong><code>Event::publicationBlockers()</code></strong><span>Rassemble tout ce qui empêche de publier, dont ce qui manque au profil. Aucune ligne de sa logique n'a changé.</span></div></li>
+            <li><div><strong>L'API</strong><span>Refuse la publication avec cette liste, et la donne aussi à l'avance pour l'étape « Vérifier ».</span></div></li>
+          </ol>
+          <div class="prose"><p>Aucune migration de base de données : « complet » n'est pas une colonne, c'est un calcul fait à chaque lecture. Un profil sans logo, mais avec une présentation assez longue, devient complet sans rien modifier en base.</p></div>
+        </section>
+
+        <section id="code" aria-labelledby="code-titre">
+          <h2 id="code-titre">Les choix de code</h2>
+          <ul class="prose">
+            <li><strong>Supprimer, pas désactiver</strong> : les cas <code>ProfileField::Image</code> et <code>PublicationBlocker::ProfileImage</code> ont disparu. S'il en restait un usage oublié, PHP s'arrêterait avec une erreur, au lieu de garder en silence une règle morte.</li>
+            <li><strong>Un paramètre devenu inutile, retiré partout</strong> : les messages recevaient le type de la structure, seulement pour écrire « un logo » ou « un blason ».</li>
+            <li><strong>Le conseil ne vient pas de l'API</strong> : il ne décide de rien. Une petite fonction du frontend, <code>needsLogoAdvice()</code>, regarde s'il n'y a ni logo ni blason.</li>
+            <li><strong>Rien pendant le chargement, rien en cas d'erreur</strong> : à l'étape « Vérifier », un conseil ne doit jamais gêner une publication.</li>
+            <li><strong>Le niveau du titre est choisi par la page</strong> : « Conseil » est un <code>h2</code> à l'étape « Vérifier » et un <code>h4</code> dans l'encadré « Profil public », pour que le plan de la page reste juste.</li>
+            <li><strong>Les données structurées ne mentent pas</strong> : l'image de partage peut être celle d'Epika, mais le champ <code>logo</code> lu par les moteurs de recherche ne contient que le logo ou le blason de la structure. Sinon, il est absent.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>La règle, pour chaque type de structure</strong> : association, entreprise, mairie et autre publient sans logo ni blason.</li>
+            <li><strong>Deux bugs introduits exprès</strong> : l'exigence du logo remise dans le profil, puis dans la publication. Les tests ont vu les deux.</li>
+            <li><strong>À l'étape « Vérifier »</strong> : une information manquante et le conseil ; tout est prêt et le conseil ; pas de conseil avec un logo.</li>
+            <li><strong>Dans le navigateur</strong> : l'audit axe ne signale aucune erreur sur les quatre écrans touchés.</li>
+          </ul>
+          <div class="note"><p><strong>Ce que la suite complète a trouvé.</strong> Pendant le travail, seuls les tests proches du changement étaient lancés. La suite complète, sur GitHub, a ensuite fait échouer des tests qui suivaient encore l'ancienne règle. La fausse API d'un de ces tests réclamait toujours un logo : la page affichait alors un bouton sans texte, qu'axe a signalé. Le vrai site n'était pas touché, et ces tests suivent maintenant la nouvelle règle.</p></div>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Entity/Organization.php</code> : <code>missingProfileFields()</code>, la règle.</li>
+            <li><code>src/Enum/ProfileField.php</code> et <code>PublicationBlocker.php</code> : ce qui peut manquer, et les messages.</li>
+            <li><code>src/services/organization.ts</code> : <code>needsLogoAdvice()</code>.</li>
+            <li><code>src/components/my-organization/LogoAdvice.tsx</code> : la boîte « Conseil ».</li>
+            <li><code>src/components/events/form/steps/ReviewStep.tsx</code> : l'étape « Vérifier ».</li>
+            <li><code>src/services/organization-page.ts</code> : <code>organizationShareImage()</code>, l'image de partage.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#278</span><span>La règle, le conseil, la page publique, les tests et la documentation. Ferme #276.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Une règle peut être bien codée et mal choisie</strong> : celle du logo fonctionnait parfaitement, et bloquait des associations honnêtes.</li>
+        <li><strong>Obligatoire et souhaitable ne se présentent pas de la même façon</strong> : mêlés dans une même liste, tout paraît obligatoire.</li>
+        <li><strong>Retirer une règle, c'est aussi la chercher dans les tests</strong>, y compris dans les fausses données qu'ils utilisent.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>La même question se pose dans le formulaire d'un événement : qu'est-ce qui est obligatoire, demandé seulement pour publier, ou facultatif ? Chaque champ le dira bientôt clairement, et une seule fois (#277).</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="88-moderer-les-evenements.html" rel="prev"><span>← Issue précédente</span><strong>#88 Modérer les événements</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
