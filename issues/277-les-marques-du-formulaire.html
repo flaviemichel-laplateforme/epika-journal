@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Obligatoire, pour publier ou facultatif (#277) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #277 d'Epika : dans le formulaire d'un événement, chaque champ dit une seule fois s'il est obligatoire, demandé pour publier ou facultatif. Le programme et son PDF s'ouvrent à la demande.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · Espace organisateur · issue #277 · terminée le 12/12/2026</p>
+    <h1>Obligatoire, pour publier ou facultatif</h1>
+    <p class="lede">Que faut-il vraiment remplir pour créer un événement ? Le formulaire le disait de plusieurs façons, parfois pas du tout. Maintenant, chaque champ le dit une seule fois, avec l'une des trois mêmes marques.</p>
+    <dl class="facts">
+      <div class="fact"><dt>marques, les mêmes partout</dt><dd>3</dd></div>
+      <div class="fact"><dt>tests du frontend, tous verts</dt><dd>1024</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur</dt><dd>292</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#avant">Ce qui n'allait pas</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#regles">Une seule marque par champ</a></li>
+        <li><a href="#replier">Le programme, à la demande</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#source">Une seule source pour les marques</a></li>
+            <li><a href="#zone">La zone qui s'ouvre</a></li>
+            <li><a href="#lecteurs">Pour les lecteurs d'écran</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Un organisateur remplit son événement en plusieurs fois : il enregistre un brouillon, puis le complète avant de le publier. Un champ peut donc lui demander trois choses différentes, et chacune a sa marque.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les trois marques et leur sens, tableau défilant">
+        <table>
+          <thead><tr><th scope="col">La marque</th><th scope="col">Ce qu'elle veut dire</th><th scope="col">Exemples</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Une étoile rouge</th><td>Sans cette réponse, l'étape n'est pas enregistrée</td><td>Le titre, la catégorie, la première date</td></tr>
+            <tr><th scope="row">« Pour publier »</th><td>Le brouillon peut attendre, la publication non</td><td>La description courte, l'adresse, la ville</td></tr>
+            <tr><th scope="row">« (facultatif) »</th><td>On peut passer</td><td>La description complète, les photos, le programme</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose"><p>Une légende explique ces trois marques en haut de chaque étape. Ce qui est demandé n'a pas changé : seule la façon de le dire est différente.</p></div>
+    </section>
+
+    <section id="avant" aria-labelledby="avant-titre">
+      <h2 id="avant-titre">Ce qui n'allait pas</h2>
+      <ul class="prose">
+        <li><strong>« Facultatif » s'écrivait de quatre façons</strong> : après un titre, sous un champ, au début d'une aide, ou dans la phrase d'introduction de l'étape. Souvent en petit et en gris.</li>
+        <li><strong>Deux informations étaient mélangées</strong> : « Facultatif · 30 étapes au plus » dit à la fois qu'on peut passer et qu'il y a une limite.</li>
+        <li><strong>Des champs ne disaient rien</strong> : le code postal et la ville, côte à côte, n'avaient aucune marque, alors que la ville sert à placer l'événement sur la carte.</li>
+        <li><strong>L'explication passait inaperçue</strong> : une petite phrase grise parlait de l'étoile et de « Pour publier », pas de « facultatif ».</li>
+        <li><strong>Un lecteur d'écran n'annonçait pas la catégorie comme obligatoire</strong> : seule la petite étoile le disait, à l'œil.</li>
+      </ul>
+      <div class="prose"><p>L'ancienne présentation se voit encore sur les captures de <a href="82-formulaire-d-evenement.html#images">#82</a> et de <a href="84-photos-et-programme.html#images">#84</a>.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : la personne, la structure et l'événement sont fictifs. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #277">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/01-la-legende-et-l-etoile-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « L'essentiel » : la légende « * obligatoire pour enregistrer », « Pour publier : demandé seulement à la publication », « (facultatif) : vous pouvez passer », puis les champs « Titre de l'événement » et « Catégorie », marqués d'une étoile rouge. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/01-la-legende-et-l-etoile-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « L'essentiel » : la légende « * obligatoire pour enregistrer », « Pour publier : demandé seulement à la publication », « (facultatif) : vous pouvez passer », puis les champs « Titre de l'événement » et « Catégorie », marqués d'une étoile rouge. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> En haut de chaque étape, une légende explique les trois marques. L'étoile rouge : sans cette réponse, l'étape n'est pas enregistrée.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/02-pour-publier-ou-facultatif-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Présentation » : « Description courte » porte la pastille « Pour publier », « Description complète » la mention « (facultatif) ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/02-pour-publier-ou-facultatif-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Présentation » : « Description courte » porte la pastille « Pour publier », « Description complète » la mention « (facultatif) ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Deux marques côte à côte : la description courte peut attendre, mais il la faudra pour publier ; la description complète peut être passée.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/03-le-programme-replie-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Photos et programme » : trois parties marquées « (facultatif) », avec les boutons « Ajouter une photo », « Ajouter un programme » et « Ajouter un PDF du programme ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/03-le-programme-replie-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Photos et programme » : trois parties marquées « (facultatif) », avec les boutons « Ajouter une photo », « Ajouter un programme » et « Ajouter un PDF du programme ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> L'étape des photos : le programme et son PDF tiennent chacun en un bouton, tant que personne n'en a besoin.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/04-le-programme-ouvert-desktop.jpg" width="1280" height="800" loading="lazy" alt="La partie « Programme (facultatif) » ouverte : « Étape 1 », son libellé marqué d'une étoile et rempli « Ouverture des portes », le jour et l'heure marqués « (facultatif) », puis le bouton « Ajouter une étape ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/04-le-programme-ouvert-mobile.jpg" width="360" height="740" loading="lazy" alt="La partie « Programme (facultatif) » ouverte : « Étape 1 », son libellé marqué d'une étoile et rempli « Ouverture des portes », le jour et l'heure marqués « (facultatif) », puis le bouton « Ajouter une étape ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Le programme ouvert, avec une première étape. Le programme est facultatif, mais une étape ajoutée a besoin d'un libellé : il porte l'étoile.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/05-le-lieu-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Le lieu » : « Adresse » et « Ville » portent la pastille « Pour publier », « Nom du lieu » et « Code postal » la mention « (facultatif) ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/05-le-lieu-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Le lieu » : « Nom du lieu » porte la mention « (facultatif) », « Adresse » et « Ville » la pastille « Pour publier ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Le lieu : l'adresse et la ville sont demandées pour publier, le nom du lieu et le code postal sont facultatifs.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/06-les-coordonnees-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Tarif et réservation » : la réservation se fait en contactant l'organisateur, et le groupe « Vos coordonnées », avec le téléphone et l'e-mail, porte la pastille « Pour publier ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/06-les-coordonnees-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Tarif et réservation » : la réservation se fait en contactant l'organisateur, et le groupe « Vos coordonnées », avec le téléphone et l'e-mail, porte la pastille « Pour publier ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> La marque suit le choix : quand on réserve en contactant l'organisateur, ses coordonnées deviennent nécessaires pour publier. Avec un lien de réservation, elles sont facultatives.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/277/07-une-etape-facultative-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Pour aller plus loin (facultatif) » : la légende, le champ « Accessibilité » et les pastilles des précisions, sans aucune marque. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/277/07-une-etape-facultative-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Pour aller plus loin (facultatif) » : la légende, le champ « Accessibilité » et les pastilles des précisions, sans aucune marque. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> Quand toute une étape est facultative, son titre le dit, une seule fois. Aucun champ ne le répète.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="regles" aria-labelledby="regles-titre">
+      <h2 id="regles-titre">Une seule marque par champ</h2>
+      <div class="prose"><p>Trop de marques se lisent aussi mal que trop peu. Quelques règles évitent de répéter la même chose.</p></div>
+      <ul class="prose">
+        <li><strong>La marque monte au titre quand elle vaut pour tout le groupe</strong> : l'étoile est sur « Première date », pas une deuxième fois sur le jour, le début et la fin.</li>
+        <li><strong>Une étape entièrement facultative le dit dans son titre</strong> : « Pour aller plus loin (facultatif) », et plus rien ensuite.</li>
+        <li><strong>Pas de marque quand il y a toujours une réponse</strong> : « Le tarif » et « Comment réserver ? » ont un choix déjà fait au départ.</li>
+        <li><strong>La marque suit le choix</strong> : les coordonnées sont facultatives avec un lien de réservation, et demandées pour publier quand on réserve en contactant l'organisateur.</li>
+        <li><strong>Une limite est une aide, pas une marque</strong> : « 2 au plus » ou « 30 étapes au plus » restent en gris, sous le titre.</li>
+      </ul>
+    </section>
+
+    <section id="replier" aria-labelledby="replier-titre">
+      <h2 id="replier-titre">Le programme, à la demande</h2>
+      <div class="prose"><p>Beaucoup d'événements n'ont ni programme détaillé ni PDF. Ces deux parties tiennent maintenant chacune en un bouton : « Ajouter un programme » et « Ajouter un PDF du programme ».</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Rien n'est caché</h3><p>Si l'événement a déjà un programme ou un PDF, la partie est ouverte d'office. On ne peut pas croire qu'il a disparu.</p></div>
+        <div class="box"><h3>Rien n'est perdu</h3><p>Un fichier choisi, puis une partie repliée par erreur : en la rouvrant, le fichier est toujours là.</p></div>
+      </div>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Deux champs décalés de 2 pixels</strong> : la pastille « Pour publier », plus haute qu'une ligne de texte, poussait le champ « Ville » plus bas que « Code postal ». Ils sont de nouveau alignés.</li>
+        <li><strong>Un bouton trop étroit</strong> : sur un très petit écran (320 pixels de large), « Ajouter un PDF du programme » passait sur deux lignes et touchait le bord du bouton. Il a maintenant la place.</li>
+        <li><strong>Deux mots collés</strong> : un lecteur d'écran recevait « Ville(facultatif) », sans espace. Invisible à l'œil, trouvé par un test.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>« Obligatoire » est peut-être dit deux fois</strong> par certains lecteurs d'écran, sur un champ simple. L'écoute avec NVDA reste à faire ; si la répétition gêne, le mot sera gardé seulement pour les groupes.</li>
+        <li><strong>La légende montre toujours les trois marques</strong>, même à une étape qui n'en utilise qu'une. C'est voulu : elle est la même partout, on la lit une fois.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le composant des marques, la zone repliable, l'accessibilité et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="source" aria-labelledby="source-titre">
+          <h2 id="source-titre">Une seule source pour les marques</h2>
+          <div class="prose"><p>Chaque champ reçoit une propriété, <code>status</code>, avec trois valeurs possibles : <code>required</code>, <code>publish</code> ou <code>optional</code>. Elle remplace deux anciennes propriétés, <code>markRequired</code> et <code>tag</code>, qu'on pouvait combiner de façon absurde : une étoile <em>et</em> « Pour publier ».</p></div>
+          <ul class="prose">
+            <li><strong>Un composant dessine tout</strong> : <code>FieldMark</code>. La légende, <code>FieldLegend</code>, utilise les mêmes morceaux : elle ne peut pas montrer une autre étoile que celle des champs.</li>
+            <li><strong><code>status</code> pose aussi l'attribut <code>required</code></strong> du champ. Ce qu'on voit et ce que le navigateur annonce ne peuvent plus se contredire.</li>
+            <li><strong>Dans le formulaire d'événement, <code>status</code> est obligatoire</strong> : TypeScript refuse un champ qui l'oublie. <code>null</code> est permis, et veut dire « le titre au-dessus le dit déjà ».</li>
+          </ul>
+        </section>
+
+        <section id="zone" aria-labelledby="zone-titre">
+          <h2 id="zone-titre">La zone qui s'ouvre</h2>
+          <div class="prose"><p>Le composant <code>Disclosure</code> montre ou cache une partie facultative.</p></div>
+          <ol class="pipeline">
+            <li><div><strong>Sans valeur</strong><span>Un bouton, avec <code>aria-expanded</code> (ouverte ou non) et <code>aria-controls</code> (quelle zone).</span></div></li>
+            <li><div><strong>Au clic</strong><span>La zone s'ouvre et le focus y entre : au clavier, on continue tout de suite.</span></div></li>
+            <li><div><strong>Avec une valeur</strong><span>La zone est ouverte, le bouton disparaît. Une erreur ne peut donc pas être cachée.</span></div></li>
+            <li><div><strong>Vidée</strong><span>Elle reste ouverte : la refermer ferait disparaître l'élément qui vient de recevoir le focus.</span></div></li>
+          </ol>
+          <div class="prose"><p>Repliée, la zone reste dans la page avec l'attribut HTML <code>hidden</code>. Si React la retirait, le champ serait recréé vide à la réouverture, sans le fichier choisi.</p></div>
+        </section>
+
+        <section id="lecteurs" aria-labelledby="lecteurs-titre">
+          <h2 id="lecteurs-titre">Pour les lecteurs d'écran</h2>
+          <ul class="prose">
+            <li><strong>L'étoile leur est cachée</strong> (<code>aria-hidden</code>) et remplacée par le mot « obligatoire », invisible à l'œil. C'est indispensable pour un groupe, comme « Catégorie » : un <code>fieldset</code> n'a pas d'attribut <code>required</code>.</li>
+            <li><strong>Jamais la couleur seule</strong> : une étoile, une pastille avec des mots, un mot entre parenthèses (critère 3.1 du RGAA).</li>
+            <li><strong>La légende avant les champs</strong> : le critère 11.10 demande d'expliquer comment un champ obligatoire est signalé.</li>
+            <li><strong>Des contrastes suffisants</strong> sur fond blanc : 6,8:1 pour l'étoile, 17:1 pour « (facultatif) ». Le minimum demandé est 4,5:1.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>La liste exacte des marques, étape par étape</strong> : un champ ajouté plus tard sans sa marque fait échouer ce test.</li>
+            <li><strong>Les noms lus, dans un vrai navigateur</strong> : « Titre de l'événement obligatoire », « Ville Pour publier ». Le navigateur simulé des tests rapides ne calcule pas toujours le même nom.</li>
+            <li><strong>Les 7 étapes, à 360 et 1280 pixels</strong> : l'audit axe ne trouve aucune erreur et rien ne déborde.</li>
+            <li><strong>Des bugs introduits exprès</strong> : le mot « obligatoire » retiré, l'attribut <code>required</code> oublié, la zone qui ne s'ouvre pas quand une valeur arrive, le focus qui n'y entre pas. Les tests ont vu les quatre.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/components/ui/FieldMark.tsx</code> : les trois marques et la légende.</li>
+            <li><code>src/components/ui/Disclosure.tsx</code> : la zone qui s'ouvre à la demande.</li>
+            <li><code>src/components/ui/TextField.tsx</code>, <code>Textarea.tsx</code>, <code>SelectField.tsx</code> et <code>ChipGroup.tsx</code> : la propriété <code>status</code>.</li>
+            <li><code>src/components/events/form/EventSteps.tsx</code> : la légende de chaque étape.</li>
+            <li><code>src/components/events/form/ProgramEditor.tsx</code> et <code>ProgramPdfField.tsx</code> : le programme et son PDF, repliés.</li>
+            <li><code>src/components/events/form/field-marks.test.tsx</code> : la liste des marques, vérifiée.</li>
+          </ul>
+          <div class="prose"><p>Rien n'a changé dans l'API ni dans la base de données. Les formulaires « Déclarer ma structure » et « Profil » utilisent les mêmes marques.</p></div>
+          <ul class="prs">
+            <li><span class="num">#279</span><span>Les marques, la légende, les parties repliées, les tests et la documentation. Ferme #277.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>« Obligatoire » ne suffit pas toujours</strong> : avec un brouillon, il faut encore dire pour quoi, enregistrer ou publier.</li>
+        <li><strong>Chaque écran avait été soigné à part</strong>. C'est en les regardant ensemble qu'on a vu quatre façons de dire la même chose.</li>
+        <li><strong>Une règle écrite dans un composant se respecte toute seule</strong>. Écrite seulement dans un document, elle s'oublie.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>Le formulaire est prêt pour un nouvel usage : qu'un administrateur d'Epika puisse publier un événement au nom d'une structure qui n'a pas encore de compte (#270).</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="276-un-logo-facultatif.html" rel="prev"><span>← Issue précédente</span><strong>#276 Un logo conseillé, jamais exigé</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
