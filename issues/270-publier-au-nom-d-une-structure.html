@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Publier au nom d'une structure (#270) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #270 d'Epika : un administrateur publie un événement au nom d'une structure que personne n'a encore revendiquée, avec le formulaire des organisateurs, un droit à part et des garde-fous.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #270 · terminée le 13/12/2026</p>
+    <h1>Publier au nom d'une structure</h1>
+    <p class="lede">Beaucoup de structures présentes sur Epika n'y ont pas encore de compte. L'équipe peut maintenant publier un événement à leur place, sans jamais se faire passer pour elles ni prendre leur gestion.</p>
+    <dl class="facts">
+      <div class="fact"><dt>formulaire, pour deux usages</dt><dd>1</dd></div>
+      <div class="fact"><dt>tests du backend, tous verts</dt><dd>6045</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur</dt><dd>302</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>3</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#parcours">Le parcours</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#garde-fous">Les garde-fous</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#droit">Un droit à part</a></li>
+            <li><a href="#trace">Une trace interne</a></li>
+            <li><a href="#api">Les routes de l'API</a></li>
+            <li><a href="#portee">Un seul code, deux portées</a></li>
+            <li><a href="#verrou">Le droit relu au moment d'écrire</a></li>
+            <li><a href="#ecrans">Les écrans</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>La plupart des structures du catalogue viennent d'OpenAgenda, la base d'événements dont Epika reprend les annonces : elles ont une page sur Epika, mais personne ne l'a encore prise en main. On dit qu'elles sont « non revendiquées ». Jusqu'ici, un événement qui n'était pas sur OpenAgenda ne pouvait pas être ajouté pour elles.</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>Une association sans compte annonce un concert : impossible de le mettre sur Epika, sauf à inventer un compte à son nom.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>Un administrateur ouvre la page de l'association et publie le concert pour elle. L'association reste libre de prendre sa page en main plus tard.</p></div>
+      </div>
+    </section>
+
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Le parcours</h2>
+      <ol class="pipeline">
+        <li><div><strong>Chercher la structure</strong><span>Par son nom, parmi toutes les structures, même celles importées.</span></div></li>
+        <li><div><strong>Ouvrir sa page</strong><span>Un bouton permet de publier pour elle. En dessous, les événements déjà saisis à son nom.</span></div></li>
+        <li><div><strong>Remplir le formulaire</strong><span>Le même que celui des organisateurs, avec le nom de la structure toujours visible en haut.</span></div></li>
+        <li><div><strong>Vérifier, puis publier</strong><span>L'écran montre en clair le nom et les coordonnées que le public lira.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : l'administratrice, les structures et les événements sont fictifs. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #270">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/01-la-recherche-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Structures » de l'administration après une recherche sur « office » : le champ « Nom de la structure », les onglets À traiter, À revoir, Suspendues et Toutes, sélectionné, « 2 structures pour « office ». », puis la carte « Office culturel de la vallée », marquée « Structure importée, à revendiquer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/01-la-recherche-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Structures » après une recherche sur « office » : les onglets, « Toutes » sélectionné, « 2 structures pour « office ». », puis la carte « Office culturel de la vallée », marquée « Structure importée, à revendiquer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> « Toutes » : le seul onglet qui montre aussi les structures importées que personne n'a revendiquées. On les trouve par leur nom, sans se soucier des accents ni des majuscules.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/02-la-fiche-de-la-structure-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Office culturel de la vallée », marquée « Structure importée, à revendiquer » : l'encadré « Événements saisis au nom de la structure », le bouton « Publier un événement pour cette structure », « 2 événements. », puis « Concert de Nouvel An », Brouillon, avec Vérifier et publier, Modifier et Supprimer, et « Exposition « La vallée en hiver » », Publié, avec 36 vues. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/02-la-fiche-de-la-structure-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Office culturel de la vallée », marquée « Structure importée, à revendiquer » : l'encadré « Événements saisis au nom de la structure », le bouton « Publier un événement pour cette structure », « 2 événements. » et le début de la liste. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La page d'une structure non revendiquée : un bouton pour publier à sa place, et les événements déjà saisis pour elle, avec les mêmes boutons que dans « Mes événements ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/03-le-formulaire-desktop.jpg" width="1280" height="800" loading="lazy" alt="La première étape du formulaire, « L'essentiel » : le lien « Retour à la structure « Office culturel de la vallée » », le bandeau « Au nom de « Office culturel de la vallée » · structure non revendiquée », la barre des étapes, puis le début des champs. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/03-le-formulaire-mobile.jpg" width="360" height="740" loading="lazy" alt="La première étape du formulaire, « L'essentiel » : le lien « Retour à la structure « Office culturel de la vallée » », le bandeau « Au nom de « Office culturel de la vallée » · structure non revendiquée », la barre des étapes, puis le début des champs. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Le même formulaire que celui des organisateurs. Le bandeau « Au nom de… » reste en haut de chaque étape : on ne peut pas oublier pour qui on écrit.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/04-pas-de-photo-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Programme » : deux étapes remplies, « Ouverture des portes » à 20:00 et « Verre offert » à 22:00, le bouton « Ajouter une étape », puis le message « Les photos et le programme en PDF ne s'ajoutent pas ici : c'est à l'organisateur d'attester qu'il en a les droits. Il pourra les ajouter après avoir revendiqué la structure. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/04-pas-de-photo-mobile.jpg" width="360" height="740" loading="lazy" alt="La fin de l'étape « Programme » : « Verre offert » à 22:00, le bouton « Ajouter une étape », puis le message « Les photos et le programme en PDF ne s'ajoutent pas ici : c'est à l'organisateur d'attester qu'il en a les droits. Il pourra les ajouter après avoir revendiqué la structure. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Pas de photo ni de PDF ici, et le formulaire dit pourquoi : c'est à l'organisateur d'attester qu'il en a les droits. Le programme, lui, peut être écrit.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/05-les-coordonnees-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape du tarif : la réservation se fait en contactant la structure, et le groupe « Coordonnées de la structure », avec l'aide « Au moins l'une des deux, affichée au public. Celles de la structure, jamais les vôtres. », le téléphone et l'e-mail. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/05-les-coordonnees-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape du tarif : la réservation se fait en contactant la structure, et le groupe « Coordonnées de la structure », avec l'aide « Au moins l'une des deux, affichée au public. Celles de la structure, jamais les vôtres. », le téléphone et l'e-mail. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Les coordonnées demandées sont celles de la structure, « jamais les vôtres ». Rien n'est rempli d'avance, et l'adresse du compte connecté est refusée.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/06-verifier-avant-de-publier-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Vérifier et publier » : l'encadré « Sera publié au nom de « Office culturel de la vallée » », la phrase « Les visiteurs liront son nom, jamais le vôtre. Voici les coordonnées qu'ils verront : », le téléphone 04 00 00 00 00 et l'e-mail contact@office-culturel.example.org. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/06-verifier-avant-de-publier-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Vérifier et publier » : l'encadré « Sera publié au nom de « Office culturel de la vallée » », la phrase « Les visiteurs liront son nom, jamais le vôtre. Voici les coordonnées qu'ils verront : », le téléphone 04 00 00 00 00 et l'e-mail contact@office-culturel.example.org. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Avant de publier, l'écran montre en clair ce que le public lira : le nom de la structure, son téléphone et son e-mail.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/07-l-apercu-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'aperçu de « Concert de Nouvel An » : gratuit, samedi 9 janvier 2027, de 20:30 à 22:00, « Organisé par Office culturel de la vallée ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/07-l-apercu-mobile.jpg" width="360" height="740" loading="lazy" alt="L'aperçu de « Concert de Nouvel An » : gratuit, samedi 9 janvier 2027, de 20:30 à 22:00, « Organisé par Office culturel de la vallée ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> L'aperçu montre la page telle que le public la verra : « Organisé par » la structure. Rien n'y dit qui a écrit l'événement.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/270/08-une-structure-qui-a-un-compte-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Publication impossible au nom de cette structure » : « Vous ne pouvez publier qu'au nom d'une structure importée que personne n'a revendiquée. « Office des fêtes du village » ne l'est pas, ou ne l'est plus : ses événements se gèrent depuis le compte qui l'a déclarée. », et le lien « Voir la structure ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/270/08-une-structure-qui-a-un-compte-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Publication impossible au nom de cette structure » : « Vous ne pouvez publier qu'au nom d'une structure importée que personne n'a revendiquée. « Office des fêtes du village » ne l'est pas, ou ne l'est plus : ses événements se gèrent depuis le compte qui l'a déclarée. », et le lien « Voir la structure ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">8</span> Une structure qui a un compte gère elle-même ses événements. Même en tapant l'adresse à la main, l'administratrice n'obtient pas le formulaire.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="garde-fous" aria-labelledby="garde-fous-titre">
+      <h2 id="garde-fous-titre">Les garde-fous</h2>
+      <div class="prose"><p>Écrire au nom de quelqu'un demande plus de précautions qu'écrire pour soi.</p></div>
+      <ul class="prose">
+        <li><strong>Seulement pour une structure que personne n'a revendiquée</strong>. Dès qu'une personne demandera à la gérer, l'équipe ne pourra plus rien y écrire, sans attendre que la demande soit acceptée.</li>
+        <li><strong>Jamais les coordonnées de l'administrateur</strong> : un navigateur remplit parfois un champ « e-mail » tout seul. Si l'adresse tapée est celle du compte connecté, elle est refusée, et avant de publier, le contact public est montré en clair.</li>
+        <li><strong>Pas de photo ni de PDF</strong> : ajouter une photo, c'est attester qu'on en a les droits. Seul l'organisateur peut le faire.</li>
+        <li><strong>Une trace pour l'équipe seulement</strong> : Epika garde en interne qui a saisi l'événement, mais aucune page publique ne le dit.</li>
+        <li><strong>Pas de présentation exigée</strong> : un organisateur doit présenter sa structure pour publier. Ici, personne n'est là pour l'écrire, la règle ne s'applique donc pas.</li>
+      </ul>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Un « votre événement » oublié</strong> : un test parcourt toutes les étapes et refuse « votre structure » ou « votre événement » quand on écrit pour une autre. Il en a trouvé un, sous le choix de la catégorie.</li>
+        <li><strong>« Au nom de Agenda »</strong> : en français, il faudrait « d'Agenda », et la règle dépend du nom. Le nom est maintenant entre guillemets, la phrase est correcte pour toutes les structures.</li>
+        <li><strong>Un bouton serré</strong> : sur un très petit écran (320 pixels), « Publier un événement pour cette structure » tenait mal sur ses deux lignes. Il prend maintenant la hauteur de son texte.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Un doublon est possible</strong> : si le même événement arrive plus tard d'OpenAgenda, rien ne rapproche encore les deux.</li>
+        <li><strong>La structure peut être contactée pour une annonce qu'elle n'a pas écrite</strong>. Le cadre juridique de cette fonction sera relu avant l'ouverture au public.</li>
+        <li><strong>Une structure ne peut pas encore revendiquer sa page</strong> : ce sera l'objet de la version 2.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le droit, la trace, les routes, le code partagé entre deux usages et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="droit" aria-labelledby="droit-titre">
+          <h2 id="droit-titre">Un droit à part</h2>
+          <div class="prose"><p>Dans Symfony, un <em>voter</em> est une classe qui répond à une question : « cette personne a-t-elle le droit de faire ceci ? ». Le plus court aurait été d'ajouter les administrateurs au droit de modifier un événement, <code>EDIT</code>. Mais toutes les routes qui demandent <code>EDIT</code> se seraient ouvertes à eux d'un coup, y compris celles auxquelles personne n'aurait pensé.</p></div>
+          <ul class="prose">
+            <li><strong>Un droit séparé, <code>ACT_ON_BEHALF</code></strong> (« agir au nom de ») : les autres n'ont pas bougé.</li>
+            <li><strong>Deux conditions sur la structure</strong> : son statut est « non revendiquée » <em>et</em> aucun compte n'y est attaché. Elles sont écrites à un seul endroit, <code>Organization::hasNobodyInCharge()</code>.</li>
+          </ul>
+        </section>
+
+        <section id="trace" aria-labelledby="trace-titre">
+          <h2 id="trace-titre">Une trace interne</h2>
+          <div class="prose"><p>Deux colonnes de la table <code>events</code> sont écrites à la naissance de l'événement : <code>created_by_id</code> (qui l'a saisi) et <code>created_on_behalf</code> (au nom d'une autre structure ou non).</p></div>
+          <ul class="prose">
+            <li><strong>Elles ne donnent aucun droit</strong> : les voters demandent qui gère la structure <em>aujourd'hui</em>. Une personne qui la revendiquera recevra ces événements avec elle.</li>
+            <li><strong>La base vérifie leur cohérence</strong> avec deux contraintes <code>CHECK</code> : un événement importé n'a pas de créateur, un événement saisi en a toujours un.</li>
+            <li><strong>La migration refuse d'inventer</strong> : elle s'arrête si elle ne sait pas à qui attribuer un ancien événement. Elle a été essayée, dans les deux sens, sur une copie de 54 009 événements.</li>
+          </ul>
+        </section>
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Les routes de l'API</h2>
+          <div class="prose"><p>Toutes commencent par <code>/api/admin/organizations/{organizationId}/events</code> et demandent le rôle administrateur.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de l'API, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ce qu'elle fait</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /</code></td><td>Les événements saisis pour cette structure, jamais ceux importés</td></tr>
+                <tr><td><code>POST /</code></td><td>Crée un brouillon</td></tr>
+                <tr><td><code>GET</code>, <code>PATCH</code>, <code>DELETE /{id}</code></td><td>Lit, modifie, ou supprime un brouillon jamais publié</td></tr>
+                <tr><td><code>POST</code>, <code>DELETE /{id}/publication</code></td><td>Publie, ou repasse en brouillon</td></tr>
+                <tr><td><code>POST /{id}/cancellation</code></td><td>Annule, avec un motif</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Il n'existe <strong>aucune route</strong> pour les photos ni pour le PDF : ce n'est pas seulement un bouton caché. La recherche par nom est un nouveau filtre, <code>?queue=all&amp;q=</code>, sur la liste des structures ; PostgreSQL y compare les noms sans accents ni majuscules.</p></div>
+        </section>
+
+        <section id="portee" aria-labelledby="portee-titre">
+          <h2 id="portee-titre">Un seul code, deux portées</h2>
+          <div class="prose"><p>Copier le formulaire et ses routes aurait été rapide, puis chaque correction aurait été à faire deux fois. À la place, le code reçoit une <em>portée</em> (<code>EventScope</code>) : « pour quelle structure travaille-t-on ? ». Le même nom et la même idée servent des deux côtés.</p></div>
+          <div class="grid2">
+            <div class="box"><h3>Dans l'API</h3><p>Une interface, deux classes : l'une trouve la structure du compte connecté, l'autre celle de l'adresse. Le code qui enregistre et publie ne sait pas laquelle il utilise.</p></div>
+            <div class="box"><h3>Dans React</h3><p>Un <em>contexte</em>, une valeur que tous les composants placés en dessous peuvent lire. Sans lui, c'est le mode organisateur : les pages de « Mon espace » n'ont pas changé.</p></div>
+          </div>
+          <div class="prose"><p>Les phrases qui changent (« votre structure », « la structure ») sont dans une seule table, une colonne par mode. Une phrase oubliée dans l'une des deux, et TypeScript refuse de compiler.</p></div>
+        </section>
+
+        <section id="verrou" aria-labelledby="verrou-titre">
+          <h2 id="verrou-titre">Le droit relu au moment d'écrire</h2>
+          <div class="prose"><p>Entre l'ouverture du formulaire et l'enregistrement, plusieurs minutes peuvent passer, et la structure peut changer de mains. Vérifier le droit une fois au début ne suffit donc pas.</p></div>
+          <ul class="prose">
+            <li><strong>Un piège de Doctrine</strong> : quand on lui redemande une structure déjà lue, il rend celle qu'il a en mémoire, dans son ancien état. Il faut lui demander explicitement de la relire en base.</li>
+            <li><strong>Le droit est donc redemandé avant chaque écriture</strong>, une fois l'événement verrouillé, et encore après la recherche de l'adresse sur la carte, qui peut prendre quelques secondes.</li>
+            <li><strong>Côté écran, rien n'est perdu</strong> : si le droit disparaît, le formulaire reste affiché avec ce qui est tapé, et c'est l'API qui refuse l'enregistrement (403), avec une phrase claire.</li>
+          </ul>
+        </section>
+
+        <section id="ecrans" aria-labelledby="ecrans-titre">
+          <h2 id="ecrans-titre">Les écrans</h2>
+          <ul class="prose">
+            <li><strong>Un portier devant le formulaire</strong> : <code>OnBehalfScreen</code> lit la structure de l'adresse et n'affiche le formulaire que si personne ne l'a revendiquée.</li>
+            <li><strong>Une seule ligne d'événement</strong>, <code>EventLine</code>, pour « Mes événements » et pour la page de la structure. Seul le niveau du titre change (h2 ou h3), pour que le plan de la page reste juste.</li>
+            <li><strong>Un groupe de routes</strong> : dans Next.js, un dossier entre parenthèses, <code>(with-sidebar)</code>, n'apparaît pas dans l'adresse. Il dit quelles pages ont le menu de gauche. Le formulaire est en dehors : il garde sa largeur, et un clic dans le menu ne fait pas perdre une étape.</li>
+            <li><strong>Le focus ne se perd pas</strong> : après une suppression, le bouton pressé n'existe plus. Le focus va au titre de la liste, et un message dit ce qui vient de se passer.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Chaque route, chaque refus</strong> : non connecté (401), pas administrateur ou structure déjà gérée (403), événement d'une autre structure (404).</li>
+            <li><strong>La structure revendiquée au mauvais moment</strong> : entre la première vérification et l'écriture, pour chaque type d'écriture. Rien n'est enregistré.</li>
+            <li><strong>La trace ne sort pas</strong> : un événement saisi par l'équipe est lu sur toutes les routes publiques, et aucune réponse ne dit qui l'a écrit.</li>
+            <li><strong>L'import ne touche pas à ces événements</strong> : une nouvelle version, un refus ou une suppression chez OpenAgenda les laissent intacts.</li>
+            <li><strong>84 bugs introduits exprès</strong>, sur les trois pull requests. Deux n'ont d'abord pas été vus, les tests ont été complétés ; un troisième a montré une option inutile, supprimée.</li>
+            <li><strong>Chaque nouvelle page à 320 et 1280 pixels</strong> : l'audit axe ne trouve aucune erreur et rien ne déborde.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>src/Security/Voter/OrganizationVoter.php</code> et <code>EventVoter.php</code> : le droit <code>ACT_ON_BEHALF</code>.</li>
+            <li><code>src/Service/Event/EventScope.php</code> : l'interface ; <code>OnBehalfEventFinder.php</code> : la portée de l'équipe.</li>
+            <li><code>src/ApiResource/OnBehalfEventResource.php</code> : les routes.</li>
+            <li><code>src/services/event-scope.ts</code> et <code>event-texts.ts</code> : la portée et les textes côté écran.</li>
+            <li><code>src/components/admin/OnBehalfScreen.tsx</code> et <code>OnBehalfEvents.tsx</code> : le portier, et la liste sur la page de la structure.</li>
+            <li><code>e2e/on-behalf.spec.ts</code> : le parcours complet dans un vrai navigateur.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#280</span><span>Les règles : le droit, ce qui bloque une publication, la trace et sa migration.</span></li>
+            <li><span class="num">#282</span><span>L'API : les routes, la portée partagée, le contrôle de l'e-mail.</span></li>
+            <li><span class="num">#283</span><span>Les écrans : la recherche, la page de la structure, le formulaire à deux modes. Ferme #270.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Un nouveau droit se crée, il ne s'ajoute pas à un ancien</strong>. Élargir un droit existant ouvre des portes qu'on ne voit pas.</li>
+        <li><strong>Réutiliser un écran, c'est aussi relire ses phrases</strong>. Les champs étaient les mêmes ; une vingtaine de textes ne l'étaient pas.</li>
+        <li><strong>Trois petites pull requests</strong> (les règles, l'API, les écrans) se relisent mieux qu'une grande, et chacune laisse le site en état de marche.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>L'équipe peut compléter le catalogue pour les structures sans compte. Après le premier import complet, les doublons seront mesurés avant de choisir comment les traiter (#281). La revendication, elle, viendra avec la version 2 : une structure pourra alors prendre sa page en main et retrouver les événements déjà publiés pour elle.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="277-les-marques-du-formulaire.html" rel="prev"><span>← Issue précédente</span><strong>#277 Obligatoire, pour publier ou facultatif</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
