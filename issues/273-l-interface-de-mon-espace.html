@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>L'interface de « Mon espace » (#273) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #273 d'Epika : un espace à la fois et un sélecteur pour passer de l'un à l'autre, l'administration en tableaux avec recherche pendant la frappe, filtres et nombres, le détail sur deux colonnes, « Mes événements » en cartes, et l'onglet « À l'essai ».">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #273 · dernière pull request fusionnée le 15/12/2026</p>
+    <h1>L'interface de « Mon espace »</h1>
+    <p class="lede">L'espace connecté avait grandi d'issue en issue : une barre de gauche de dix entrées, des listes en cartes étroites, des écrans d'administration qui laissaient la moitié de l'écran vide. Il est repensé d'après les maquettes de Flavie : un espace à la fois, des tableaux pour l'administration, et « Mes événements » en cartes avec leur image.</p>
+    <dl class="facts">
+      <div class="fact"><dt>espaces : le sien, l'organisateur, l'administration</dt><dd>3</dd></div>
+      <div class="fact"><dt>onglets de « Mes événements », avec leur nombre</dt><dd>6</dd></div>
+      <div class="fact"><dt>pixels de large pour un tableau, au plus</dt><dd>1 400</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>4</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#espaces">Un espace à la fois</a></li>
+        <li><a href="#tableaux">L'administration en tableaux</a></li>
+        <li><a href="#detail">Le détail sur deux colonnes</a></li>
+        <li><a href="#mes-evenements">« Mes événements » en cartes</a></li>
+        <li><a href="#essai">« À revoir » devient « À l'essai »</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#cadre">Le cadre de la page</a></li>
+            <li><a href="#api">Ce que l'API donne en plus</a></li>
+            <li><a href="#recherche">La recherche pendant la frappe</a></li>
+            <li><a href="#adresse">Tout dans l'adresse</a></li>
+            <li><a href="#largeurs">Tableau ou cartes</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>La barre de gauche montrait tous les groupes à la fois : jusqu'à dix entrées pour une administratrice qui gère aussi une structure. Les listes de l'administration étaient des cartes de 896 pixels de large, même sur un grand écran, et il fallait ouvrir chaque fiche pour comparer.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>Un seul espace à la fois, et un bouton pour passer à l'autre. L'administration lit ses structures et ses événements dans des tableaux, cherche pendant la frappe, filtre par origine et par département. Le détail tient sur deux colonnes, et « Mes événements » montre chaque événement avec son image.</p></div>
+      </div>
+      <div class="note key"><p>Sur téléphone, presque rien ne change : pas de barre de gauche, et les tableaux restent des cartes, qui se lisent en entier sur un petit écran.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes, les structures et les événements sont fictifs, les images sont des dessins. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #273">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/01-les-espaces-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Événements » de l'administration. À gauche, la barre bleu nuit : le logo Epika, puis le bouton « Administration, Changer d'espace », ouvert ; sous lui la liste des espaces : Mon espace, Espace organisateur, Administration (cochée). Puis les entrées Structures, Événements (sélectionnée), Signalements, Retour au site, Se déconnecter. À droite, les onglets En ligne (4), Terminés (1), Suspendus (1), le champ « Rechercher par titre, description ou structure », les listes Origine et Département, « 4 événements en ligne. » et le tableau : Bal du village, Concert de Noël de l'harmonie, Atelier poterie du mercredi, Marché de Noël du port, chacun avec son image, sa structure, sa ville, l'état Publié, sa date (« Dans 5 jours », « Demain », « 14 dates »), son origine (Epika ou OpenAgenda), sa date de mise en ligne et un bouton « Voir ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/01-les-espaces-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone, sans barre de gauche : le titre « Événements », les onglets En ligne (4), Terminés (1), Suspendus (1), le champ de recherche, les listes Origine (Toutes) et Département (Tous), « 4 événements en ligne. », puis la première carte : Bal du village, Comité des fêtes de La Farlède, La Farlède, État Publié, A lieu le 20 décembre 2026. En bas, la barre de navigation Accueil, Événements, Favoris, Compte. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Une administratrice qui gère aussi une structure a trois espaces : « Mon espace », « Espace organisateur » et « Administration ». Le bouton en haut de la barre dit où elle est et ouvre la liste des espaces, dans la barre elle-même. Sur téléphone, rien ne change : pas de barre, et les tableaux deviennent des cartes.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/02-les-evenements-filtres-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Événements » filtrée : Origine Epika, Département 83 – Var. Les onglets disent En ligne (2), Terminés (1), Suspendus (1). La phrase « 2 événements en ligne (origine : Epika, département : 83 – Var). » est suivie du lien « Effacer les filtres ». Le tableau n'a plus que Bal du village et Atelier poterie du mercredi. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/02-les-evenements-filtres-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page filtrée sur téléphone : les listes Origine (Epika) et Département (83 – Var), la phrase « 2 événements en ligne (origine : Epika, département : 83 – Var). », le lien « Effacer les filtres », puis la carte Bal du village. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Les filtres « Origine » et « Département » restent dans l'adresse de la page : le lien se partage, et la page rechargée garde la sélection. La phrase au-dessus du tableau dit ce qui est filtré, et les nombres des onglets suivent la recherche.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/03-le-detail-en-deux-colonnes-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le détail de « Bal du village » sur ordinateur. Au-dessus, le lien « Retour aux événements en ligne ». Colonne de gauche : le bouton rouge « Suspendre », puis le bloc Résumé (État Publié, Structure Comité des fêtes de La Farlède en lien, Origine Créé sur Epika, lien « Voir la page publique »). Colonne de droite : le bloc Images avec deux images (la première marquée « Image principale », crédit Comité des fêtes, chacune avec un bouton « Masquer l'image »), le bloc « PDF du programme » (Aucun PDF.) et le bloc « Historique de la modération » (Aucune décision pour l'instant.). Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/03-le-detail-en-deux-colonnes-mobile.jpg" width="360" height="740" loading="lazy" alt="Le même détail sur téléphone, en une seule colonne : le lien « Retour aux événements en ligne », le titre Bal du village, le bouton « Suspendre » sur toute la largeur, le bloc Résumé, puis le début du bloc Images. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Le détail d'un événement sur deux colonnes, dès que l'écran est assez large : à gauche, la décision (« Suspendre ») et le résumé ; à droite, les pièces à regarder (images, PDF du programme, historique). Le lien du haut ramène à la liste avec sa recherche et ses filtres.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/04-les-structures-a-l-essai-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Structures » de l'administration, onglet « À l'essai (2) » sélectionné parmi À traiter (2), À l'essai (2), Suspendues (1), Toutes (7). Le champ « Rechercher par nom, SIRET ou RNA », puis « 2 structures à l'essai. » et un tableau aux colonnes Structure, SIRET / RNA, Validée automatiquement le, À l'essai jusqu'au, Action : Boulangerie du Mourillon (Entreprise, 83000 Toulon, validée le 4 décembre 2026, à l'essai jusqu'au 3 janvier 2027) et Théâtre du Port (validé le 28 novembre 2026, à l'essai jusqu'au 28 décembre 2026), dont le SIRET porte la mention « Aussi déclaré par Les Tréteaux d'Hyères », en lien. Chaque ligne a son bouton « Voir ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/04-les-structures-a-l-essai-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : les onglets sur deux lignes, « À l'essai (2) » sélectionné, le champ de recherche, « 2 structures à l'essai. », puis la carte Boulangerie du Mourillon : Type Entreprise, SIRET / RNA, Commune 83000 Toulon, Déclarée le 4 décembre 2026, Validée automatiquement le 4 décembre 2026, À l'essai jusqu'au 3 janvier 2027. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> L'onglet « À l'essai » (anciennement « À revoir ») : les structures validées automatiquement par leur SIRET, en ligne pendant 30 jours d'essai, que l'administration peut confirmer plus tôt. Le SIRET mène à l'annuaire des entreprises, et un même numéro déclaré par une autre structure est signalé.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/05-toutes-les-structures-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'onglet « Toutes (7) » : le champ de recherche, les listes Origine et Département, « 7 structures. » et un tableau aux colonnes Structure, Statut, SIRET / RNA, Événements en ligne, Déclarée ou importée le, Action. Agenda de la Métropole (Type inconnu, badge « Importée d'OpenAgenda », 06000 Nice, statut « Structure importée, à revendiquer », SIRET Non renseigné, 12 événements en ligne), Atelier de la Gare (badge « Créée sur Epika », « En attente de validation », aucun événement), Boulangerie du Mourillon (« Validée », 1 événement), Brocante de la Rade (« Suspendue »). Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/05-toutes-les-structures-mobile.jpg" width="360" height="740" loading="lazy" alt="L'onglet « Toutes (7) » sur téléphone : les onglets, la recherche, les listes Origine et Département, « 7 structures. », puis la carte Agenda de la Métropole avec le statut « Structure importée, à revendiquer » et le badge « Importée d'OpenAgenda ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> L'onglet « Toutes » : chaque structure avec son statut, en mots et avec une icône, son origine (créée sur Epika ou importée d'OpenAgenda) et le nombre de ses événements en ligne. La recherche se lance pendant la frappe, et deux filtres n'existent que dans cet onglet.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/273/06-mes-evenements-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes événements » de Jane Doe. La barre de gauche est sur « Espace organisateur » : Ma structure, Mon profil public, Mes événements (sélectionné). En haut à droite, le bouton « Créer un événement ». Les onglets Tous (5), Brouillons (1), Publiés (2), Terminés (1), Annulés (1), puis « 5 événements. » et, à droite, « Comment les vues sont-elles comptées ? ». Première carte : Bal du village, badge Publié, prochaine date dimanche 20 décembre à 20:30, 1240 vues, boutons Modifier, Voir la page publique et « … » ouvert, qui montre « Repasser en brouillon » et « Annuler ». Deuxième carte : Vide-grenier de printemps, badge Brouillon, boutons Vérifier et publier, Modifier, « … ». Troisième : Concert de l'harmonie, Publié, 3 dates au total, 312 vues. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/273/06-mes-evenements-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : « 5 événements. », « Comment les vues sont-elles comptées ? », puis la carte Bal du village, l'image à gauche du titre, le badge Publié sous le titre, la prochaine date, 1240 vues, les boutons Modifier et Voir la page publique, le bouton « … » ouvert avec « Repasser en brouillon » et « Annuler » ; puis le haut de la carte Vide-grenier de printemps, badge Brouillon. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> « Mes événements » d'une organisatrice : six onglets avec leurs nombres (« Suspendus » seulement quand il y en a), une carte par événement avec son image, son état en couleur, en mots et avec une icône, sa prochaine date et ses vues. Les actions rares sont rangées derrière « Plus d'actions » (« … »), ouvert ici : la liste s'ouvre dans la carte, sans rien couvrir.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="espaces" aria-labelledby="espaces-titre">
+      <h2 id="espaces-titre">Un espace à la fois</h2>
+      <div class="prose">
+        <p>Une même personne peut avoir jusqu'à trois casquettes : participante (ses favoris, son compte), organisatrice (sa structure, ses événements) et administratrice. Chacune devient un <strong>espace</strong>, avec ses seules entrées :</p>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les trois espaces et leurs entrées">
+        <table>
+          <thead><tr><th scope="col">Espace</th><th scope="col">Pour qui</th><th scope="col">Ses entrées</th></tr></thead>
+          <tbody>
+            <tr><td>Mon espace</td><td>tout le monde</td><td>Mon espace, Mes favoris, Mes informations, Mot de passe</td></tr>
+            <tr><td>Espace organisateur</td><td>une personne qui a déclaré une structure</td><td>Ma structure, Mon profil public, Mes événements</td></tr>
+            <tr><td>Administration</td><td>l'équipe d'Epika</td><td>Structures, Événements, Signalements</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="prose">
+        <li><strong>L'adresse de la page décide de l'espace.</strong> Rien n'est mémorisé : un lien reçu par e-mail ouvre toujours le bon menu.</li>
+        <li><strong>Le bouton du haut</strong> dit où l'on est (« Administration, Changer d'espace ») et ouvre la liste des espaces dans la barre elle-même : il ne couvre rien, et se lit en entier avec le texte agrandi.</li>
+        <li><strong>Il n'apparaît qu'à partir de deux espaces</strong> : une participante sans structure n'a rien à changer.</li>
+        <li><strong>La barre prend toute la hauteur</strong>, collée au bord gauche, avec le logo en haut et « Retour au site » puis « Se déconnecter » en bas. L'en-tête du site disparaît de ces pages à partir de 1 024 pixels : la barre a déjà ses liens.</li>
+      </ul>
+      <div class="note"><p>C'est un retour en arrière assumé : #187 avait choisi de montrer tous les groupes ensemble. Avec les écrans à venir (catégories, suivi de l'import, tableau de bord), on serait passé à treize entrées.</p></div>
+    </section>
+
+    <section id="tableaux" aria-labelledby="tableaux-titre">
+      <h2 id="tableaux-titre">L'administration en tableaux</h2>
+      <div class="prose"><p>« Structures » et « Événements » deviennent des tableaux à partir de 1 024 pixels, sur le modèle de la file des signalements (#89). Une ligne par structure ou par événement, et ce qu'il faut pour décider sans ouvrir la fiche.</p></div>
+      <div class="grid2">
+        <div class="box">
+          <h3>Événements</h3>
+          <ul>
+            <li>Trois onglets : <strong>En ligne</strong>, <strong>Terminés</strong> (nouveau : la moitié des événements importés étaient passés et cachaient ceux à venir), <strong>Suspendus</strong>.</li>
+            <li>L'image que le public voit, la structure, la ville, la date à venir et le temps qui reste (« Dans 5 jours », « Demain »).</li>
+            <li>Deux filtres : <strong>Origine</strong> (Epika ou OpenAgenda) et <strong>Département</strong>.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Structures</h3>
+          <ul>
+            <li>Les colonnes changent avec l'onglet : la date qui compte y est toujours.</li>
+            <li>Le SIRET mène à l'Annuaire des entreprises ; un numéro déclaré par une autre structure est signalé (« Aussi déclaré par… »).</li>
+            <li>Les raisons d'une attente en badges courts, un statut en mots et avec une icône, jamais la couleur seule.</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="prose">
+        <li><strong>La recherche se lance pendant la frappe</strong>, sans bouton, après une courte pause : jamais une requête par lettre, et le curseur reste dans le champ.</li>
+        <li><strong>Chaque onglet dit combien il contient</strong> (« Terminés (1) »). Pour les événements, les nombres suivent la recherche et les filtres : « Suspendus (0) » dit tout de suite qu'aucun ne correspond.</li>
+        <li><strong>Une phrase dit ce qui est filtré</strong> : « 2 événements en ligne (origine : Epika, département : 83 – Var). », lue aussi par un lecteur d'écran.</li>
+      </ul>
+    </section>
+
+    <section id="detail" aria-labelledby="detail-titre">
+      <h2 id="detail-titre">Le détail sur deux colonnes</h2>
+      <ul class="prose">
+        <li><strong>À gauche, ce qui décide</strong> : les boutons (« Suspendre », « Valider »…) et le résumé. <strong>À droite, ce qu'il faut regarder</strong> : les images, le PDF, l'historique, la déclaration.</li>
+        <li><strong>La colonne de gauche reste en vue</strong> pendant qu'on fait défiler la droite, seulement si elle tient dans la fenêtre : sinon, on ne pourrait jamais atteindre son bas.</li>
+        <li><strong>L'ordre de lecture ne change pas</strong> : au clavier, avec un lecteur d'écran ou sur téléphone, la décision vient d'abord.</li>
+        <li><strong>« Retour » garde la recherche et les filtres</strong> : on revient exactement à la liste que l'on traitait.</li>
+      </ul>
+    </section>
+
+    <section id="mes-evenements" aria-labelledby="mes-evenements-titre">
+      <h2 id="mes-evenements-titre">« Mes événements » en cartes</h2>
+      <ul class="prose">
+        <li><strong>Six onglets avec leur nombre</strong> : Tous, Brouillons, Publiés (à venir), Terminés, Annulés, et Suspendus seulement quand il y en a un : un onglet vide inquiéterait pour rien.</li>
+        <li><strong>Une carte par événement</strong> : l'image que le public voit à gauche, le titre, l'état en couleur avec son icône et son mot, la prochaine date et le nombre de vues.</li>
+        <li><strong>« Terminé » en gris</strong> pour un événement publié et passé, plutôt qu'un « Publié » vert à côté d'une date dépassée.</li>
+        <li><strong>Les actions rares derrière « Plus d'actions »</strong> (« … ») : repasser en brouillon, annuler, supprimer. Une action de moins à lire sur chaque carte, et pas de « Supprimer » à portée d'un clic pressé. Chacune demande toujours confirmation.</li>
+        <li><strong>La règle des vues</strong> se replie sous « Comment les vues sont-elles comptées ? » : lue une fois, elle n'a plus besoin de prendre de la place.</li>
+      </ul>
+    </section>
+
+    <section id="essai" aria-labelledby="essai-titre">
+      <h2 id="essai-titre">« À revoir » devient « À l'essai »</h2>
+      <div class="prose">
+        <p>L'onglet des structures validées automatiquement par leur SIRET s'appelait « À revoir ». Or ces structures sont <strong>déjà en ligne</strong>, pendant 30 jours d'essai, et l'équipe les regarde après coup. « À vérifier », aussi envisagé, se lisait trop près de « À traiter » (les structures pas encore en ligne). « À l'essai » reprend les mots déjà à l'écran : la colonne « À l'essai jusqu'au » et la mention de la fiche.</p>
+        <p>L'ancienne adresse (un favori, un onglet resté ouvert) ouvre toujours le bon onglet.</p>
+      </div>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Linux dessine la police plus large que Windows.</strong> « Espace organisateur » tenait sur une ligne ici et passait sur deux sur le serveur des tests (152 pixels contre 140). Les libellés étroits gardent désormais environ 10 % de marge, et les tests vérifient la place disponible, pas seulement le résultat.</li>
+        <li><strong>Échap puis Entrée, très vite</strong> : la fenêtre de décision, rouverte aussitôt, se refermait d'elle-même. Elle ignore maintenant un ordre de fermeture arrivé en retard.</li>
+        <li><strong>Le texte agrandi à 200 %</strong> doit donner les cartes, pas un tableau coupé : le choix se fait d'après la taille du texte, pas seulement celle de la fenêtre.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><span class="pill todo">À décider</span> La ville exacte n'est pas un filtre : seulement le département.</li>
+        <li><span class="pill part">Assumé</span> Les nombres des onglets d'événements coûtent deux comptages de plus par recherche, entre 40 et 100 millisecondes sur la machine de développement.</li>
+        <li><span class="pill part">Assumé</span> Les nombres des onglets de structures ne suivent pas la recherche : la recherche mène toujours à « Toutes ».</li>
+        <li><span class="pill todo">Plus tard</span> Pas de filtre par date dans l'administration.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le cadre de la page, les ajouts de l'API, la recherche pendant la frappe, l'adresse, le choix entre tableau et cartes, les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="cadre" aria-labelledby="cadre-titre">
+          <h2 id="cadre-titre">Le cadre de la page</h2>
+          <ul class="prose">
+            <li><strong>Une grille à partir de 1 024 pixels</strong> : la barre de 16 rem collée au bord gauche, puis la page. Plus de conteneur centré : à 1 920 pixels, 344 pixels étaient perdus à gauche et 424 à droite d'une liste.</li>
+            <li><strong>Une largeur maximale selon ce que la page contient</strong> : 1 400 pixels pour un tableau, 1 280 pour « Mon espace » et « Mes événements », 768 pour un formulaire. Une ligne de 1 600 pixels ne se lit pas.</li>
+            <li><strong>L'en-tête est masqué par le CSS</strong> (<code>html:has([data-account-layout]) .site-header</code>) : l'attribut est dans le HTML envoyé par le serveur, donc l'en-tête n'apparaît jamais pour disparaître ensuite.</li>
+            <li><strong>Le menu est une fonction pure</strong>, <code>accountMenu(user)</code>, qui range les entrées en espaces ; <code>currentSpace()</code> choisit celui qui contient la page affichée.</li>
+            <li><strong>Le sélecteur</strong> (<code>SpaceSwitcher</code>) est la « navigation par divulgation » de l'APG du W3C (un bouton avec <code>aria-expanded</code>), pas un <code>role="menu"</code>, qui promettrait les touches d'un menu d'application. Échap le referme et rend le focus au bouton.</li>
+          </ul>
+        </section>
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Ce que l'API donne en plus</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les ajouts de l'API">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ajouts</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /api/admin/events</code></td><td><code>queue=finished</code> ; filtres <code>origin</code> et <code>department</code> ; par ligne <code>imageUrl</code>, <code>city</code>, les dates ; <code>counts</code> par onglet, avec les mêmes mots et filtres</td></tr>
+                <tr><td><code>GET /api/admin/organizations</code></td><td>la recherche par début de SIRET ou de RNA ; <code>origin</code>, <code>department</code> (dans « Toutes ») ; par ligne <code>sameNumberHolders</code>, <code>origin</code>, <code>onlineEvents</code> ; <code>counts</code> par onglet</td></tr>
+                <tr><td><code>GET /api/me/organization/events</code></td><td><code>status=finished</code> (« published » ne veut plus dire que « à venir ») ; <code>imageUrl</code> ; <code>counts</code> en une seule requête</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="prose">
+            <li><strong>L'image d'une ligne est celle que le public voit</strong>, jamais une image masquée par la modération : une seule règle partagée (<code>ShownPhotoQuery</code>), lue pour les vingt lignes de la page en une requête de plus, jamais jointe à la requête qui trie des dizaines de milliers d'événements.</li>
+            <li><strong>Le département se lit dans le code postal</strong> : trois chiffres outre-mer, 2A et 2B pour la Corse (200-201 et 202-206). Lu dans le code plutôt que dans la table des communes, pour qu'une adresse CEDEX soit trouvée aussi.</li>
+            <li><strong>Les onglets de « Mes événements » ne se chevauchent pas</strong> : une seule condition par onglet sert à filtrer et à compter, les deux ne peuvent pas se contredire, et « Tous » est la somme des autres.</li>
+          </ul>
+        </section>
+
+        <section id="recherche" aria-labelledby="recherche-titre">
+          <h2 id="recherche-titre">La recherche pendant la frappe</h2>
+          <ul class="prose">
+            <li><strong>Une pause de 350 millisecondes</strong> après la dernière touche, deux caractères au moins (Entrée en accepte un seul).</li>
+            <li><strong>La première recherche ajoute une adresse</strong> à l'historique, les suivantes la remplacent : le bouton « Retour » du navigateur sort de la recherche en un seul clic.</li>
+            <li><strong>Un vrai formulaire</strong> <code>role="search"</code> en GET, avec une étiquette visible : sans JavaScript, la loupe envoie encore la recherche.</li>
+            <li><strong>La page affichée reste</strong> pendant que la suivante arrive (<code>placeholderData</code>), mais jamais d'un onglet à l'autre : les lignes « En ligne » ne s'affichent jamais sous « Terminés ».</li>
+          </ul>
+        </section>
+
+        <section id="adresse" aria-labelledby="adresse-titre">
+          <h2 id="adresse-titre">Tout dans l'adresse</h2>
+          <div class="prose">
+            <p>L'onglet, la page, les mots et les filtres vivent dans l'adresse : <code>?file=termines&amp;q=bal&amp;origine=epika&amp;departement=83&amp;page=2</code>. Un lien se partage, et la page rechargée garde tout.</p>
+            <p>Le lien d'une ligne porte la liste d'où l'on vient (<code>?retour=…</code>). La fiche la relit avec les règles de la liste elle-même : une valeur inventée à la main ne mène qu'à une liste qui existe. Arrivé autrement (depuis un signalement, une structure), « Retour » mène à la file où était l'élément à l'arrivée.</p>
+          </div>
+        </section>
+
+        <section id="largeurs" aria-labelledby="largeurs-titre">
+          <h2 id="largeurs-titre">Tableau ou cartes</h2>
+          <ul class="prose">
+            <li><strong>Le choix suit la taille du texte</strong> (<code>useRoomForTable()</code>, 64 fois la taille du texte) et non une simple largeur d'écran : avec le texte agrandi à 200 % sur 1 280 pixels, on obtient les cartes, qui se lisent en entier.</li>
+            <li><strong>Les titres de colonnes restent en vue</strong> en défilant (<code>sticky</code>, le cadre en <code>overflow-clip</code> : <code>overflow-hidden</code> les bloquerait), et un lien qui reçoit le focus ne passe jamais dessous (<code>scroll-margin-top</code>, WCAG 2.4.11).</li>
+            <li><strong>Les deux colonnes du détail</strong> dépendent de la largeur de la page elle-même (une requête de conteneur), et la colonne de gauche ne reste collée que si elle tient dans la fenêtre (<code>useFitsInWindow()</code>).</li>
+            <li><strong>Les cartes de « Mes événements »</strong> se mettent en page selon leur propre largeur, elles aussi : avec le texte agrandi, une carte prend la disposition du téléphone.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Vitest</strong> : les espaces de chaque profil et de chaque adresse, le sélecteur au clavier, les adresses et leur <code>retour</code>, la recherche pendant la frappe, les colonnes, les badges, « Plus d'actions » et Échap.</li>
+            <li><strong>PHPUnit</strong> : chaque onglet et son nombre, les filtres refusés hors de « Toutes », la recherche par début de numéro, l'image jamais masquée.</li>
+            <li><strong>Playwright</strong>, dans un vrai navigateur : d'un espace à l'autre au clavier, la barre aussi haute que la page, le tableau à partir de 1 024 pixels et les cartes en dessous, les titres en vue, les deux colonnes, le texte à 200 %, et l'audit axe à 320, 360, 1 024 et 1 280 pixels.</li>
+            <li><strong>Toute la suite Playwright</strong> avant chaque pull request (386 tests pour la dernière), puisque le cadre touche toutes les pages connectées. Chaque règle de mise en page vérifiée en la retirant : un test doit échouer.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>components/layout/AccountLayout.tsx</code>, <code>AccountSidebar.tsx</code>, <code>SpaceSwitcher.tsx</code> et <code>services/account-menu.ts</code> : le cadre et les espaces.</li>
+            <li><code>components/admin/QueueBar.tsx</code>, <code>LiveSearch.tsx</code>, <code>AdminTable.tsx</code>, <code>DetailColumns.tsx</code> et <code>components/ui/CountedTabs.tsx</code> : les pièces partagées par les écrans d'administration (les onglets aussi par « Mes événements »).</li>
+            <li><code>components/admin/EventQueueList.tsx</code> et <code>OrganizationQueueList.tsx</code> : les deux tableaux.</li>
+            <li><code>components/events/list/EventLine.tsx</code> (la carte), <code>components/events/EventStatusBadge.tsx</code> et <code>components/ui/MoreActions.tsx</code> : « Mes événements ».</li>
+            <li>Côté API : <code>AdminEventQuery</code>, <code>AdminEventCounts</code>, <code>AdminOrganizationCounts</code>, <code>MyEventCounts</code>, <code>ShownPhotoQuery</code>.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#297</span><span>Le cadre : la barre contre le bord, le logo, les espaces et leur sélecteur.</span></li>
+            <li><span class="num">#298</span><span>L'administration en tableaux : recherche pendant la frappe, filtres, nombres, le détail sur deux colonnes, « Retour » qui garde la liste.</span></li>
+            <li><span class="num">#299</span><span>« Mes événements » en cartes : six onglets, l'image, l'état en couleur, « Plus d'actions ».</span></li>
+            <li><span class="num">#301</span><span>L'onglet « À revoir » renommé « À l'essai ».</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Une maquette se lit comme une liste de questions.</strong> Chaque colonne demandait une donnée que l'API n'avait pas encore, et chaque couleur un mot pour ne pas compter sur elle seule.</li>
+        <li><strong>Un nom d'onglet est une promesse.</strong> « À revoir » laissait croire que ces structures attendaient encore ; « À l'essai » dit leur état réel.</li>
+        <li><strong>Ce qui passe sur une machine peut casser sur une autre.</strong> Une police dessinée plus large sous Linux suffit à faire passer un libellé sur deux lignes.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>Les prochains écrans de l'administration prennent place dans cet espace : la gestion des catégories (#90), le suivi de l'import OpenAgenda (#91), puis le tableau de bord global et le journal des actions (#92). Reste à décider ce qui reste de #272 (retrouver une structure par sa ville exacte) ; plus tard, peut-être, un filtre par date.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="288-retirer-le-pdf-du-programme.html" rel="prev"><span>← Issue précédente</span><strong>#288 Retirer le PDF du programme</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
