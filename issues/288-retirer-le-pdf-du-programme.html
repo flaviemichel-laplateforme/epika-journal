@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Retirer le PDF du programme (#288) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #288 d'Epika : l'équipe retire pour de bon le PDF du programme d'un événement, avec un motif et des faits, et la structure est prévenue par e-mail.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #288 · terminée le 14/12/2026</p>
+    <h1>Retirer le PDF du programme</h1>
+    <p class="lede">L'équipe pouvait déjà masquer une image d'un événement (#88). Elle peut maintenant retirer son PDF du programme : pour de bon, avec un motif et des faits, et la structure est prévenue.</p>
+    <dl class="facts">
+      <div class="fact"><dt>retrait, définitif</dt><dd>1</dd></div>
+      <div class="fact"><dt>tests dans un vrai navigateur, tous verts</dt><dd>320</dd></div>
+      <div class="fact"><dt>règles retirées une par une pour vérifier les tests</dt><dd>37</dd></div>
+      <div class="fact"><dt>pull request</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Les choix</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#api">La route</a></li>
+            <li><a href="#ordre">Dans quel ordre</a></li>
+            <li><a href="#journal">L'historique</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et la pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="prose"><p>Un organisateur peut joindre à son événement un PDF du programme (#84). Ce fichier est lu par le public, comme les photos. Pendant le travail sur les signalements (<a href="89-traiter-les-signalements.html">#89</a>), une question est apparue : que faire si c'est le PDF qui pose problème ?</p></div>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>L'administration ne voyait même pas qu'un événement avait un PDF. Elle pouvait seulement suspendre l'événement entier.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>La fiche montre le PDF, avec un lien pour le lire et un bouton « Retirer le PDF ». Le reste de l'événement reste en ligne.</p></div>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes, la structure et l'événement sont fictifs. L'e-mail est rendu par le vrai gabarit d'Epika. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #288">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/01-le-pdf-sur-la-fiche-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fiche « Bal du village » de l'administration, défilée jusqu'à l'encadré « PDF du programme » : le lien « Voir le PDF (nouvel onglet) » et le bouton « Retirer le PDF ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/01-le-pdf-sur-la-fiche-mobile.jpg" width="360" height="740" loading="lazy" alt="La fiche « Bal du village » sur téléphone, défilée jusqu'à l'encadré « PDF du programme » : le lien « Voir le PDF (nouvel onglet) » et le bouton « Retirer le PDF ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Sur la fiche d'un événement, l'administration voit maintenant son PDF du programme, à côté de ses images : un lien pour le lire, et « Retirer le PDF ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/02-retirer-ce-pdf-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Retirer ce PDF ? » : « Le PDF du programme de « Bal du village » est supprimé pour de bon : il ne pourra pas être remis en ligne. Le reste de l'événement ne change pas. Le motif et les faits sont envoyés par e-mail à la personne qui gère la structure, avec l'adresse pour contester. », puis le motif « Atteinte aux droits d'autrui » coché parmi six, et le début des faits. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/02-retirer-ce-pdf-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Retirer ce PDF ? » sur téléphone : la phrase « … est supprimé pour de bon : il ne pourra pas être remis en ligne. », ce qui est envoyé à la structure, puis le motif « Atteinte aux droits d'autrui » coché parmi six. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La fenêtre dit que le retrait est définitif : contrairement à une image masquée, rien ne remet ce PDF en ligne. Un motif, des faits, et la structure est prévenue par e-mail.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/03-pdf-retire-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fiche « Bal du village » après le retrait : le message « Le PDF du programme est retiré. La personne qui gère la structure est prévenue par e-mail. », l'encadré « PDF du programme » qui dit « Aucun PDF. », et dans l'historique « PDF du programme retiré » par Ada Lovelace, avec le motif et les faits. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/03-pdf-retire-mobile.jpg" width="360" height="740" loading="lazy" alt="La fiche « Bal du village » sur téléphone après le retrait : l'encadré « PDF du programme » qui dit « Aucun PDF. », puis le début de l'historique de la modération. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Retiré : le fichier est supprimé, son adresse ne répond plus. L'encadré dit « Aucun PDF. », et l'historique de la modération garde la décision, avec qui, quand, le motif et les faits.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/04-change-entre-temps-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Retirer ce PDF ? » avec le message « Ce PDF a changé entre-temps. Actualisez la page. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/04-change-entre-temps-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Retirer ce PDF ? » avec le message « Ce PDF a changé entre-temps. Actualisez la page. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> L'organisatrice a envoyé un nouveau PDF pendant qu'Ada lisait l'ancien. Personne n'a lu le nouveau : rien n'est retiré, et la fenêtre le dit.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/05-la-suspension-ne-cache-pas-les-fichiers-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Suspendre cet événement ? » : ce que la suspension change, puis le rappel « Les images et le PDF restent accessibles à qui a gardé leur adresse directe. Si l'un d'eux pose problème, masquez l'image ou retirez le PDF. », et le début des motifs. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/05-la-suspension-ne-cache-pas-les-fichiers-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Suspendre cet événement ? » : ce que la suspension change, puis le rappel « Les images et le PDF restent accessibles à qui a gardé leur adresse directe. Si l'un d'eux pose problème, masquez l'image ou retirez le PDF. », et le début des motifs. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Une suspension cache la page de l'événement, pas ses fichiers : une image ou un PDF reste lisible par qui a gardé son adresse. La fenêtre « Suspendre » le rappelle, et dit comment les retirer aussi.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/06-cote-organisatrice-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Photos et programme » du formulaire de Camille : sous « PDF du programme (facultatif) », l'encadré « PDF retiré par l'équipe d'Epika », « Le 14 décembre 2026. Vous pouvez envoyer un nouveau PDF, sans ce qui a posé problème. », le motif « Atteinte aux droits d'autrui » et les faits sur deux lignes, puis le bouton « Ajouter un PDF du programme ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/06-cote-organisatrice-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Photos et programme » du formulaire de Camille : sous « PDF du programme (facultatif) », l'encadré « PDF retiré par l'équipe d'Epika », « Le 14 décembre 2026. Vous pouvez envoyer un nouveau PDF, sans ce qui a posé problème. », le motif « Atteinte aux droits d'autrui » et les faits sur deux lignes, puis le bouton « Ajouter un PDF du programme ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Côté organisatrice, l'explication est là où elle enverrait un nouveau fichier : « PDF retiré par l'équipe d'Epika », quand, le motif et les faits. Elle disparaît dès qu'un nouveau PDF est envoyé.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/288/07-e-mail-pdf-retire-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Le PDF du programme de votre événement « Bal du village » a été retiré » : le motif « Atteinte aux droits d'autrui », les faits, « Le fichier est supprimé d'Epika ; le reste de l'événement ne change pas. Vous pouvez envoyer un nouveau PDF, sans ce qui a posé problème. », qu'une personne de l'équipe a décidé, l'adresse pour contester et le bouton « Voir mon événement ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/288/07-e-mail-pdf-retire-mobile.jpg" width="360" height="740" loading="lazy" alt="Le début de l'e-mail « Le PDF du programme de votre événement « Bal du village » a été retiré » sur téléphone : Bonjour Camille, le motif « Atteinte aux droits d'autrui », les faits, et le début de ce qui change. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> L'e-mail dit que le fichier est supprimé et que le reste de l'événement ne change pas. Il propose d'envoyer un nouveau PDF seulement quand c'est encore possible, et mène directement à l'étape des photos et du programme.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <h2 id="choix-titre">Les choix</h2>
+      <ul class="prose">
+        <li><strong>Pour de bon, contrairement à une image</strong>. Une image masquée peut être réaffichée. Un PDF retiré est supprimé : rien ne le remet en ligne. L'organisateur peut en envoyer un nouveau, sans ce qui a posé problème.</li>
+        <li><strong>Seulement le PDF qui a été lu</strong>. Si l'organisateur en envoie un autre pendant que l'équipe lit l'ancien, personne n'a lu le nouveau : rien n'est retiré, et la fenêtre le dit.</li>
+        <li><strong>La structure sait pourquoi</strong> : un e-mail, et le motif et les faits à l'endroit même où elle enverrait un nouveau fichier, jusqu'à ce qu'elle le fasse.</li>
+        <li><strong>Une suspension cache la page, pas les fichiers</strong>. Les fenêtres « Suspendre » et « Retenir et suspendre » le rappellent désormais, et disent quoi faire si un fichier pose problème.</li>
+        <li><strong>Jamais sur un brouillon</strong>, que la modération ne voit pas. Et un événement importé n'a jamais de PDF : OpenAgenda n'en fournit pas.</li>
+      </ul>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Un mot très long dans les faits</strong> (une adresse web collée, par exemple) faisait défiler la page de côté sur un téléphone, chez l'organisateur comme dans l'administration. Il passe maintenant à la ligne.</li>
+        <li><strong>Un essai complet sur une copie de la base de développement</strong> : PDF envoyé, ancienne adresse refusée, retrait, fichier disparu, e-mail lu, nouveau PDF accepté.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Le même PDF peut être renvoyé</strong>. Son empreinte est gardée, mais rien ne la compare encore : le refuser ne laisserait aucune issue après une contestation réussie.</li>
+        <li><strong>Combien de temps un fichier supprimé reste dans un cache</strong> ne se vérifie que sur le stockage de production : c'est devenu un critère de la mise en ligne (#99).</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La route, l'ordre des opérations, l'historique et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">La route</h2>
+          <div class="prose"><p><code>POST /api/admin/events/{id}/program-pdf/removal</code>, avec <code>{ground, reason, programPdfUrl}</code> : le motif, les faits, et l'adresse du PDF lu.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les réponses de la route, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Réponse</th><th scope="col">Quand</th></tr></thead>
+              <tbody>
+                <tr><td>200</td><td>Retiré : la réponse est la fiche de l'événement, relue</td></tr>
+                <tr><td>403</td><td>Pas administrateur</td></tr>
+                <tr><td>404</td><td>Événement inconnu</td></tr>
+                <tr><td>409</td><td>Un autre PDF a été envoyé entre-temps, ou il n'y en a plus, ou l'événement est un brouillon</td></tr>
+                <tr><td>422</td><td>Motif ou faits manquants</td></tr>
+                <tr><td>503</td><td>Le stockage ne répond pas : rien n'a été retiré</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Le nom de chaque fichier est tiré au hasard et jamais réutilisé : une même adresse désigne donc toujours le même fichier. C'est pourquoi comparer les adresses suffit pour savoir si le PDF a changé.</p></div>
+        </section>
+
+        <section id="ordre" aria-labelledby="ordre-titre">
+          <h2 id="ordre-titre">Dans quel ordre</h2>
+          <ol class="pipeline">
+            <li><div><strong>Lire le fichier</strong><span>Avant le verrou, pour calculer son empreinte SHA-256. Un stockage lent ne bloque pas l'événement.</span></div></li>
+            <li><div><strong>Verrouiller et relire</strong><span>L'état, le PDF et le droit sont redemandés sous le verrou.</span></div></li>
+            <li><div><strong>Enregistrer</strong><span>Dans une transaction : le lien retiré de l'événement, et la ligne de l'historique.</span></div></li>
+            <li><div><strong>Supprimer, puis prévenir</strong><span>Seulement après l'enregistrement : le fichier supprimé, puis l'e-mail.</span></div></li>
+          </ol>
+          <div class="note"><p>Pourquoi supprimer le fichier en dernier : si l'enregistrement échouait après la suppression, l'événement pointerait vers un fichier qui n'existe plus. Dans cet ordre, au pire, un fichier orphelin reste sur le disque, et une erreur nomme sa clé.</p></div>
+        </section>
+
+        <section id="journal" aria-labelledby="journal-titre">
+          <h2 id="journal-titre">L'historique</h2>
+          <div class="prose"><p>L'historique de la modération (<code>event_moderations</code>, #88) gardait la clé et l'empreinte d'une image dans <code>photo_source</code> et <code>photo_sha256</code>. Ces colonnes servent maintenant aussi aux PDF : une migration les renomme <code>file_source</code> et <code>file_sha256</code>, et reconstruit leurs contraintes <code>CHECK</code>. Un PDF retiré a toujours son empreinte.</p></div>
+          <div class="prose"><p>Le retour en arrière de la migration est refusé dès qu'un PDF a été retiré : il ferait perdre une ligne de l'historique.</p></div>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Chaque réponse de la route</strong>, dont le PDF changé entre-temps et le stockage en panne.</li>
+            <li><strong>Les mots exacts de l'e-mail</strong>, validés phrase par phrase : « Vous pouvez envoyer un nouveau PDF » n'apparaît que si c'est encore possible.</li>
+            <li><strong>Dans un vrai navigateur</strong> : le retrait au clavier, le PDF changé entre-temps, ce que voit l'organisateur, et l'audit axe sur les nouveaux écrans. Toute la suite Playwright : 320 tests sur 320.</li>
+            <li><strong>37 règles retirées une par une</strong> : un test échoue pour 36. La dernière est une seconde vérification du droit, refaite sous le verrou.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et la pull request</h2>
+          <ul class="prose">
+            <li><code>src/Service/Event/EventProgramPdfModerator.php</code> : le retrait, dans l'ordre ci-dessus.</li>
+            <li><code>templates/emails/event_program_pdf_removed.html.twig</code> : l'e-mail à la structure.</li>
+            <li><code>src/components/admin/AdminEventDetail.tsx</code> : l'encadré « PDF du programme » et sa fenêtre.</li>
+            <li><code>e2e/admin-events.spec.ts</code> et <code>e2e/event-media.spec.ts</code> : les deux côtés, dans un vrai navigateur.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#296</span><span>Un administrateur retire le PDF du programme d'un événement. Ferme #288.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Décider sur ce qu'on a lu</strong> : la même idée que pour les signalements. On renvoie ce qu'on a vu, et l'API refuse si cela a changé.</li>
+        <li><strong>L'ordre des opérations compte</strong> quand une partie est dans la base et l'autre sur un disque : ce qui ne peut pas être annulé se fait en dernier.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>À la mise en ligne, vérifier combien de temps un fichier supprimé reste dans le cache du stockage de production (#99).</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="89-traiter-les-signalements.html" rel="prev"><span>← Issue précédente</span><strong>#89 Traiter les signalements</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

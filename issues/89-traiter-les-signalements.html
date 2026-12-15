@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Traiter les signalements (#89) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #89 d'Epika (avec #44, #289 et #290) : l'équipe lit les signalements des visiteurs, décide de suspendre l'événement ou de classer, et chaque personne qui a signalé reçoit une réponse par e-mail.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issues #89 et #44, avec #289 et #290 · terminées le 14/12/2026</p>
+    <h1>Traiter les signalements</h1>
+    <p class="lede">Depuis #76, n'importe quel visiteur peut signaler un problème sur un événement. Il manquait l'autre moitié : quelqu'un qui lit, qui décide, et qui répond. L'équipe a maintenant sa file des signalements, et chaque personne qui a signalé apprend ce qui a été décidé.</p>
+    <dl class="facts">
+      <div class="fact"><dt>décisions possibles : retenir ou classer</dt><dd>2</dd></div>
+      <div class="fact"><dt>e-mails à la personne qui signale</dt><dd>3</dd></div>
+      <div class="fact"><dt>règles retirées une par une pour vérifier les tests, au moins</dt><dd>150</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>6</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#parcours">Le parcours</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#regles">Les règles choisies</a></li>
+        <li><a href="#discretion">Ce que personne ne voit</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#droit">Qui peut signaler</a></li>
+            <li><a href="#doublons">Un signalement en attente par personne</a></li>
+            <li><a href="#api">Les routes de l'API</a></li>
+            <li><a href="#decider">Décider sous verrou</a></li>
+            <li><a href="#base">Ce que la base garde</a></li>
+            <li><a href="#envoi">Les e-mails qui ne partent pas (#289)</a></li>
+            <li><a href="#adresse">Une adresse impossible (#290)</a></li>
+            <li><a href="#ecrans">Les écrans</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>Un signalement était enregistré, puis plus rien. Personne ne le lisait depuis le site, et la personne qui avait signalé ne savait jamais ce qu'il était devenu.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>L'équipe voit les événements signalés dans une file, lit chaque message, puis retient (l'événement est suspendu) ou classe. Une réponse part par e-mail à chaque personne qui a signalé.</p></div>
+      </div>
+      <div class="note key"><p>Rien n'est masqué automatiquement, même avec beaucoup de signalements : c'est toujours une personne de l'équipe qui décide, après avoir lu.</p></div>
+    </section>
+
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Le parcours</h2>
+      <ol class="pipeline">
+        <li><div><strong>Signaler</strong><span>Un visiteur, avec ou sans compte, choisit un sujet et écrit ce qui ne va pas.</span></div></li>
+        <li><div><strong>Recevoir un accusé de réception</strong><span>Une personne va regarder, un e-mail dira la décision.</span></div></li>
+        <li><div><strong>Lire la file</strong><span>Un événement par ligne, celui que le plus de comptes ont signalé en premier.</span></div></li>
+        <li><div><strong>Lire les messages</strong><span>Tels qu'ils ont été écrits, du plus ancien au plus récent.</span></div></li>
+        <li><div><strong>Décider</strong><span>Retenir et suspendre l'événement, ou classer sans suspendre, avec une raison.</span></div></li>
+        <li><div><strong>Répondre</strong><span>Un e-mail à chaque personne ; la structure, elle, reçoit l'e-mail de suspension.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : les personnes, les structures et les événements sont fictifs. Les e-mails sont rendus par les vrais gabarits d'Epika. Sur ordinateur à gauche, sur téléphone à droite. Les écrans de l'administration ont pris depuis leur forme de tableau (#273) : les captures montrent le site d'aujourd'hui.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #89">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/01-signalement-envoye-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Signaler un problème » après l'envoi : « Merci, votre signalement a été envoyé. L'équipe d'Epika va le vérifier. Vous recevrez une réponse par e-mail. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/01-signalement-envoye-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Signaler un problème » après l'envoi : « Merci, votre signalement a été envoyé. L'équipe d'Epika va le vérifier. Vous recevrez une réponse par e-mail. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Côté visiteur, la fenêtre de signalement ne change presque pas (#76). Sa confirmation promet désormais une réponse par e-mail : une personne regardera, et dira ce qu'elle a décidé.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/02-vous-gerez-cet-evenement-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Signaler un problème », ouverte par la personne qui gère l'événement, avec le message « Vous gérez cet événement : corrigez-le depuis « Mes événements ». » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/02-vous-gerez-cet-evenement-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Signaler un problème », ouverte par la personne qui gère l'événement, avec le message « Vous gérez cet événement : corrigez-le depuis « Mes événements ». » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La personne qui gère l'événement ne peut pas le signaler : elle peut le corriger elle-même. Avant, elle pouvait signaler son propre brouillon, puis ne plus pouvoir le supprimer.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/03-la-file-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Signalements » de l'administration : « 4 événements signalés. », « Triés par nombre de comptes distincts, puis par ancienneté. », puis un tableau : Bal du village (2 comptes, 1 visiteur, « Événement annulé ou reporté » et « Informations erronées »), Stage de yoga offert (2 comptes, « Arnaque ou spam » en rouge), Brocante de Noël, suspendu (1 compte, « Contenu inapproprié » en rouge), Loto de l'école (1 visiteur), chacun avec son lien « Voir ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/03-la-file-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Signalements » sur téléphone : « 4 événements signalés. », l'ordre expliqué, puis la carte « Bal du village » : Publié, 2 comptes et 1 visiteur, ses deux sujets, le plus ancien le 2 décembre 2026, et le bouton « Voir les signalements ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> « Signalements » : un événement par ligne, celui que le plus de comptes ont signalé en premier. Les visiteurs sans compte sont comptés à part et ne font jamais monter une ligne : leur adresse n'est pas vérifiée. « Arnaque ou spam » et « Contenu inapproprié » ressortent en rouge.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/04-les-signalements-d-un-evenement-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village » : à gauche, le résumé avec l'image, l'état Publié, la structure et les liens ; à droite, « Signalements en attente » avec trois messages (deux comptes, un visiteur sans compte), puis les boutons « Retenir et suspendre » et « Classer sans suspendre ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/04-les-signalements-d-un-evenement-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village » sur téléphone : le résumé, puis le début des signalements en attente. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Les signalements d'un événement, du plus ancien au plus récent : le sujet, le message tel qu'il a été écrit (jamais du HTML, jamais un lien), et seulement « compte » ou « visiteur sans compte ». Ni nom, ni adresse : décider n'en demande aucun.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/05-retenir-et-suspendre-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre pour retenir les trois signalements, défilée jusqu'aux champs : « Tous les champs sont obligatoires. », le motif « Information trompeuse ou frauduleuse » coché parmi six, les faits sur deux lignes, « Plusieurs personnes signalent que le bal a été annulé par la mairie. L'événement reste annoncé pour le 20 décembre. », puis les boutons « Fermer sans décider » et « Retenir et suspendre ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/05-retenir-et-suspendre-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre pour retenir les trois signalements, défilée jusqu'aux champs : « Tous les champs sont obligatoires. », le motif « Information trompeuse ou frauduleuse » coché parmi six, les faits sur deux lignes, « Plusieurs personnes signalent que le bal a été annulé par la mairie. L'événement reste annoncé pour le 20 décembre. », puis les boutons « Fermer sans décider » et « Retenir et suspendre ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> « Retenir et suspendre » reprend la fenêtre de la modération (#88) : un motif, les faits qui seront envoyés à la structure. La fenêtre dit qui recevra un e-mail, et le bouton qui ne décide rien s'appelle « Fermer sans décider ».</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/06-retenu-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village » après la décision : « 3 signalements retenus : « Bal du village » est suspendu. », l'état Suspendu, « Aucun signalement en attente pour cet événement. », puis les trois signalements traités, « Retenu le 10 décembre 2026 par Ada Lovelace ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/06-retenu-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village » après la décision sur téléphone : le message « 3 signalements retenus : « Bal du village » est suspendu. » et le résumé, état Suspendu. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Décidé : l'événement est suspendu par le même code que la modération, les trois signalements passent dans « Derniers signalements traités », avec qui a décidé et quand. Chaque personne qui a signalé reçoit sa réponse.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/07-classer-sans-suspendre-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Classer ce signalement sans suspendre ? » pour « Loto de l'école » : la raison « Corrigé depuis, ou traité autrement » cochée, et la note interne « L'organisatrice a corrigé l'heure le 10 décembre. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/07-classer-sans-suspendre-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Classer ce signalement sans suspendre ? » pour « Loto de l'école » : la raison « Corrigé depuis, ou traité autrement » cochée, et la note interne « L'organisatrice a corrigé l'heure le 10 décembre. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> « Classer sans suspendre » demande une raison, qui est dite à la personne qui a signalé, et une note pour l'équipe seulement, qui ne sort jamais de l'administration.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/08-nouveaux-signalements-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village » avec l'encadré « 1 nouveau signalement : actualiser pour le lire » et son bouton « Actualiser », au-dessus des trois signalements déjà affichés. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/08-nouveaux-signalements-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village » avec l'encadré « 1 nouveau signalement : actualiser pour le lire » et son bouton « Actualiser », au-dessus des trois signalements déjà affichés. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">8</span> Un signalement arrive pendant la lecture : la liste ne change pas sous les yeux. Un encadré l'annonce, et il faut « Actualiser » pour le lire. Une décision ne répond qu'aux signalements lus.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/09-decide-entre-temps-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Bal du village » avec l'alerte « Un de ces signalements n'est plus en attente. La page vient d'être actualisée. », deux signalements encore en attente, et plus bas le signalement classé par Grace Hopper. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/09-decide-entre-temps-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Bal du village » avec l'alerte « Un de ces signalements n'est plus en attente. La page vient d'être actualisée. », deux signalements encore en attente, et plus bas le signalement classé par Grace Hopper. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">9</span> Grace, une autre administratrice, a classé l'un des signalements pendant qu'Ada écrivait. La décision d'Ada est refusée en entier, la page se relit et le dit. Ce qu'Ada a tapé lui est rendu si elle rouvre la fenêtre.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/10-e-mail-accuse-de-reception-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Nous avons bien reçu votre signalement » : « Nous avons bien reçu votre signalement sur l'événement « Bal du village ». Une personne de l'équipe d'Epika va l'examiner. Vous recevrez un e-mail quand une décision aura été prise. Si vous n'avez rien signalé, ne tenez pas compte de cet e-mail : une autre personne a indiqué votre adresse. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/10-e-mail-accuse-de-reception-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Nous avons bien reçu votre signalement » : « Nous avons bien reçu votre signalement sur l'événement « Bal du village ». Une personne de l'équipe d'Epika va l'examiner. Vous recevrez un e-mail quand une décision aura été prise. Si vous n'avez rien signalé, ne tenez pas compte de cet e-mail : une autre personne a indiqué votre adresse. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">10</span> L'accusé de réception : une personne va regarder, un e-mail dira la décision. Et si l'on n'a rien signalé, on peut l'ignorer : un visiteur peut taper l'adresse de quelqu'un d'autre.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/11-e-mail-retenu-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre signalement a été retenu » : « Vous nous avez signalé l'événement « Bal du village ». Après examen par une personne de l'équipe, nous l'avons suspendu : il n'est plus visible sur Epika. Merci d'avoir pris le temps de nous prévenir. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/11-e-mail-retenu-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Votre signalement a été retenu » : « Vous nous avez signalé l'événement « Bal du village ». Après examen par une personne de l'équipe, nous l'avons suspendu : il n'est plus visible sur Epika. Merci d'avoir pris le temps de nous prévenir. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">11</span> Retenu : l'événement est suspendu. Ni le message envoyé, ni les faits, ni l'organisateur, ni les autres personnes qui ont signalé : rien qu'Epika livrerait à une adresse non vérifiée.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/12-e-mail-examine-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre signalement a été examiné » : « Une personne de l'équipe l'a examiné : votre signalement n'a pas donné lieu à une suspension. Les informations reçues ne suffisent pas pour prendre une décision. Vous pouvez signaler à nouveau l'événement en donnant plus de précisions. », puis l'adresse contact@epika.events pour contester. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/12-e-mail-examine-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Votre signalement a été examiné » : « Une personne de l'équipe l'a examiné : votre signalement n'a pas donné lieu à une suspension. Les informations reçues ne suffisent pas pour prendre une décision. Vous pouvez signaler à nouveau l'événement en donnant plus de précisions. », puis l'adresse contact@epika.events pour contester. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">12</span> Classé : aucune suspension, et la phrase de la raison. « Informations insuffisantes » invite à signaler de nouveau avec plus de précisions ; l'adresse pour contester est toujours là.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/13-e-mail-retenu-suspension-levee-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre signalement a été retenu », envoyé plus tard : « Après examen par une personne de l'équipe, nous l'avons suspendu. Depuis, cette suspension a été levée. Merci d'avoir pris le temps de nous prévenir. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/13-e-mail-retenu-suspension-levee-mobile.jpg" width="360" height="740" loading="lazy" alt="L'e-mail « Votre signalement a été retenu », envoyé plus tard : « Après examen par une personne de l'équipe, nous l'avons suspendu. Depuis, cette suspension a été levée. Merci d'avoir pris le temps de nous prévenir. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">13</span> Une réponse qui n'est pas partie est renvoyée plus tard (#289). Si la suspension a été levée entre-temps, l'e-mail ne prétend plus que l'événement est invisible : il dit qu'il a été suspendu, puis que la suspension a été levée.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/89/14-e-mail-structure-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'e-mail « Votre événement « Bal du village » est suspendu » envoyé à Camille : le motif « Information trompeuse ou frauduleuse », les faits sur deux lignes, ce que la suspension change, « Cette décision a été prise par une personne de l'équipe, après examen de votre événement. Elle fait suite à un signalement. », l'adresse pour contester et le bouton « Voir le détail de la décision ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/89/14-e-mail-structure-mobile.jpg" width="360" height="740" loading="lazy" alt="Le début de l'e-mail « Votre événement « Bal du village » est suspendu » sur téléphone : Bonjour Camille, le motif « Information trompeuse ou frauduleuse », les faits, et ce que la suspension change. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">14</span> La structure reçoit l'e-mail de suspension de #88, avec une phrase de plus : « Elle fait suite à un signalement. » Jamais qui, ni quoi, ni combien.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="regles" aria-labelledby="regles-titre">
+      <h2 id="regles-titre">Les règles choisies</h2>
+      <ul class="prose">
+        <li><strong>Avec ou sans compte</strong>. Demander un compte aurait découragé les gens de signaler une arnaque. Mais l'adresse d'un visiteur n'est pas vérifiée : il pourrait en inventer autant qu'il veut.</li>
+        <li><strong>C'est pourquoi la file compte les comptes</strong>. Un événement signalé par trois comptes passe avant un événement signalé par un seul. Les visiteurs sans compte sont affichés, mais ne font jamais monter une ligne. À égalité, le signalement le plus ancien passe en premier.</li>
+        <li><strong>Deux sujets ressortent en rouge</strong> : « Arnaque ou spam » et « Contenu inapproprié ». C'est ce que la personne a choisi, pas un fait établi : la couleur guide le regard, elle ne change jamais l'ordre.</li>
+        <li><strong>Une décision répond aux signalements lus</strong>, et seulement à eux. Un signalement arrivé pendant la lecture attend la décision suivante : personne ne reçoit une réponse à un message que l'équipe n'a pas lu.</li>
+        <li><strong>Retenir, c'est suspendre</strong>, avec le même code que la modération (<a href="88-moderer-les-evenements.html">#88</a>) : un motif, des faits, et l'e-mail à la structure. Si l'événement est déjà suspendu, les signalements rejoignent la suspension en cours, sans second e-mail.</li>
+        <li><strong>Classer demande une raison</strong>, dite à la personne qui a signalé : corrigé depuis, rien de contraire aux règles, informations insuffisantes (on peut alors signaler de nouveau), ou autre. Plus une note pour l'équipe seulement.</li>
+        <li><strong>Une fois traité, on peut signaler de nouveau</strong> le même événement : un autre problème peut apparaître plus tard. Avant, un premier signalement l'empêchait pour toujours.</li>
+      </ul>
+    </section>
+
+    <section id="discretion" aria-labelledby="discretion-titre">
+      <h2 id="discretion-titre">Ce que personne ne voit</h2>
+      <div class="grid2">
+        <div class="box"><h3>L'équipe</h3><p>Elle lit le sujet, le message et la date, et sait seulement si la personne a un compte. Ni nom, ni adresse, ni numéro de compte : décider n'en demande aucun, et un numéro relierait entre eux tous les signalements d'une même personne.</p></div>
+        <div class="box"><h3>La structure</h3><p>Son e-mail de suspension dit seulement « Elle fait suite à un signalement. » Jamais qui, ni quoi, ni combien. Cette phrase sera relue par un juriste avant l'ouverture au public.</p></div>
+      </div>
+      <ul class="prose">
+        <li><strong>Les réponses ne contiennent jamais le message envoyé</strong>, ni les faits, ni la note de l'équipe, ni les autres personnes. Comme l'adresse d'un visiteur n'est pas vérifiée, Epika livrerait sinon n'importe quel texte à n'importe qui.</li>
+        <li><strong>L'adresse IP n'est jamais gardée</strong>, seulement une empreinte chiffrée avec une clé secrète, qui sert à limiter les envois.</li>
+        <li><strong>Un message reste du texte</strong> : une balise HTML ou une adresse web tapée dedans s'affiche telle quelle, jamais comme un lien.</li>
+      </ul>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Un organisateur pouvait signaler son propre brouillon</strong>, puis ne plus pouvoir le supprimer : la base refusait, et le site répondait par une erreur. La personne qui gère un événement ne peut plus le signaler, et la fenêtre lui dit de le corriger elle-même.</li>
+        <li><strong>Une adresse comme <code>a..b@example.org</code></strong> était acceptée par l'API (les formulaires du site la refusaient déjà), mais aucun e-mail ne peut lui être écrit. Appelée directement, l'inscription créait le compte, puis échouait. Corrigé dans une issue à part, <strong>#290</strong>.</li>
+        <li><strong>50 signalements décidés, 20 personnes prévenues</strong> : si le serveur s'arrête au milieu de l'envoi, la décision tient, mais 30 réponses ne partent jamais. Elles sont maintenant renvoyées plus tard, <strong>#289</strong>.</li>
+        <li><strong>La recherche publique n'avait aucun test sur la photo principale</strong>. En partageant cette règle avec la file des signalements, le défaut est apparu ; le test existe maintenant.</li>
+        <li><strong>Un essai réel sur une copie de la base de développement</strong>, avec 11 000 signalements fabriqués : la file répond en 20 à 30 millisecondes.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><strong>Une décision couvre tous les signalements affichés</strong> (50 au plus) : on ne peut pas encore en classer un seul à part, par exemple un message manifestement abusif. L'API accepte déjà une partie de la liste ; il manque des cases à cocher.</li>
+        <li><strong>Combien de temps garder l'adresse</strong> des personnes qui signalent reste à décider avant l'ouverture au public (#287).</li>
+        <li><strong>Un compte qui signale beaucoup</strong> ne se repère pas encore : un compteur est prévu pour la version 2 (#292).</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les droits, les doublons, la décision sous verrou, la base, les e-mails renvoyés et les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="droit" aria-labelledby="droit-titre">
+          <h2 id="droit-titre">Qui peut signaler</h2>
+          <div class="prose"><p>Avant #89, signaler demandait le droit de <em>voir</em> l'événement. Or la personne qui gère un brouillon le voit : elle pouvait donc le signaler. Le signalement a maintenant son propre droit dans le <em>voter</em> des événements (la classe Symfony qui répond « cette personne a-t-elle le droit ? ») : <code>EventVoter::REPORT</code>.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Qui peut signaler, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Qui</th><th scope="col">Événement</th><th scope="col">Réponse</th></tr></thead>
+              <tbody>
+                <tr><td>N'importe qui, administrateurs compris</td><td>Ce que le public voit : publié ou annulé, d'une structure visible</td><td>Le signalement est enregistré</td></tr>
+                <tr><td>La personne qui le gère</td><td>Le même</td><td>403, « Vous gérez cet événement : corrigez-le depuis « Mes événements ». »</td></tr>
+                <tr><td>Tout le monde</td><td>Un brouillon, un événement suspendu ou masqué</td><td>404, comme une adresse inconnue</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>Le 404 dépend de ce que <strong>le public</strong> voit, jamais de la personne : personne ne signale ce que lui seul peut voir. Traiter les signalements est un autre droit, <code>HANDLE_REPORTS</code>, réservé aux administrateurs et valable quel que soit l'état de l'événement : un événement repassé en brouillon doit encore une réponse à ceux qui l'ont signalé.</p></div>
+        </section>
+
+        <section id="doublons" aria-labelledby="doublons-titre">
+          <h2 id="doublons-titre">Un signalement en attente par personne</h2>
+          <div class="prose"><p>Une personne ne peut avoir qu'un signalement <strong>en attente</strong> par événement. La règle est vérifiée avant d'écrire, puis garantie par la base avec deux <em>index uniques partiels</em> : des index qui ne portent que sur les lignes en attente, l'un par compte, l'autre par adresse pour les visiteurs.</p></div>
+          <div class="grid2">
+            <div class="box"><h3>Un compte</h3><p>Il reçoit un 409, « Vous avez déjà signalé cet événement. » : il ne découvre que son propre historique.</p></div>
+            <div class="box"><h3>Un visiteur</h3><p>Il reçoit la même réponse qu'un succès, et rien n'est enregistré. Un 409 permettrait à n'importe qui de taper l'adresse d'un autre et d'apprendre s'il a signalé l'événement.</p></div>
+          </div>
+        </section>
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Les routes de l'API</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de l'API, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ce qu'elle fait</th></tr></thead>
+              <tbody>
+                <tr><td><code>POST /api/events/{slug}/reports</code></td><td>Signaler, depuis la page de l'événement (#76)</td></tr>
+                <tr><td><code>GET /api/admin/reports</code></td><td>La file : un événement par ligne, triés par comptes distincts puis par ancienneté</td></tr>
+                <tr><td><code>GET /api/admin/events/{id}/reports</code></td><td>Les signalements d'un événement : les 50 plus anciens en attente, les 20 derniers traités</td></tr>
+                <tr><td><code>POST …/reports/retention</code></td><td>Retenir la liste lue et suspendre l'événement</td></tr>
+                <tr><td><code>POST …/reports/rejection</code></td><td>Classer la liste lue sans suspendre</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose"><p>La file est une requête SQL écrite à la main (avec DBAL, la couche basse de Doctrine), parce qu'elle regroupe et compte beaucoup de lignes. Elle ne renvoie de la personne qui signale que <code>account</code> ou <code>visitor</code>.</p></div>
+        </section>
+
+        <section id="decider" aria-labelledby="decider-titre">
+          <h2 id="decider-titre">Décider sous verrou</h2>
+          <div class="prose"><p>La décision envoie la liste exacte des signalements lus (<code>reportIds</code>), jamais « tous ceux en attente ». Puis, dans une seule transaction :</p></div>
+          <ol class="pipeline">
+            <li><div><strong>Verrouiller l'événement</strong><span>Le même verrou que pour <a href="257-deux-enregistrements-a-la-fois.html">deux enregistrements à la fois</a>.</span></div></li>
+            <li><div><strong>Redemander le droit</strong><span>Et relire les signalements de la liste.</span></div></li>
+            <li><div><strong>Refuser en entier</strong><span>Si l'un d'eux est déjà traité : 409, et aucun n'est touché.</span></div></li>
+            <li><div><strong>Décider</strong><span>Retenir appelle le code de suspension de #88 ; il n'est écrit qu'une fois.</span></div></li>
+            <li><div><strong>Envoyer les e-mails</strong><span>Seulement après l'enregistrement : un e-mail ne doit jamais annoncer une décision annulée.</span></div></li>
+          </ol>
+          <div class="note"><p>Deux administratrices en même temps : la seconde attend le verrou, trouve le signalement traité et reçoit un 409. Un test le prouve avec deux vrais processus. Sans le verrou, l'événement est suspendu deux fois : c'est le témoin du même test.</p></div>
+        </section>
+
+        <section id="base" aria-labelledby="base-titre">
+          <h2 id="base-titre">Ce que la base garde</h2>
+          <div class="prose"><p>Un signalement est traité une seule fois, puis ne change plus. Chaque ligne garde qui a décidé et quand, la suspension à laquelle il a mené, ou la raison et la note s'il a été classé. Des contraintes <code>CHECK</code> imposent les mêmes règles à une ligne écrite à la main : un signalement retenu a toujours une suspension, un signalement classé toujours une raison.</p></div>
+          <div class="prose"><p>Le lien est posé sur le signalement, pas sur la suspension : plusieurs signalements mènent à une seule suspension. Et comme partout dans Epika, les clés étrangères refusent une suppression (<code>NO ACTION</code>) : c'est le code qui décide ce que deviennent les signalements d'un événement.</p></div>
+        </section>
+
+        <section id="envoi" aria-labelledby="envoi-titre">
+          <h2 id="envoi-titre">Les e-mails qui ne partent pas (#289)</h2>
+          <div class="prose"><p>Un échec d'envoi n'annule jamais une décision. Une colonne, <code>notified_at</code>, est écrite après chaque e-mail accepté par le serveur : les réponses dues sont donc celles qui n'ont pas cette date. Une commande, <code>app:reports:send-answers</code>, lancée toutes les heures sur le serveur, les envoie avec le même code que la décision.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Quand une réponse est renvoyée, tableau défilant">
+            <table>
+              <thead><tr><th scope="col">Refus jusqu'ici</th><th scope="col">Renvoyée</th></tr></thead>
+              <tbody>
+                <tr><td>0 (arrêt au milieu, ou serveur d'e-mails en panne)</td><td>15 minutes après la décision, puis à chaque passage</td></tr>
+                <tr><td>1</td><td>1 heure après</td></tr>
+                <tr><td>2</td><td>1 jour après</td></tr>
+                <tr><td>3</td><td>3 jours après</td></tr>
+                <tr><td>4</td><td>Abandonnée</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="prose">
+            <li><strong>Pourquoi si espacé</strong> : un serveur d'e-mails refuse de la même façon une adresse qui n'existe pas et un quota du jour dépassé. Trois essais en trois heures abandonneraient tout le monde un tel jour.</li>
+            <li><strong>Un seul passage à la fois</strong>, grâce à un verrou de PostgreSQL ; 200 réponses au plus par passage.</li>
+            <li><strong>Chaque signalement est relu juste avant son e-mail</strong> : si la suspension a été levée entre-temps, la réponse le dit.</li>
+            <li><strong>Deux fois au pire, jamais zéro</strong> : arrêtée entre l'envoi et l'écriture de la date, la commande renverra cet e-mail.</li>
+          </ul>
+        </section>
+
+        <section id="adresse" aria-labelledby="adresse-titre">
+          <h2 id="adresse-titre">Une adresse impossible (#290)</h2>
+          <div class="prose"><p>Symfony vérifiait les adresses avec la règle des navigateurs (<code>Assert\Email</code>), plus souple que celle de sa propre bibliothèque d'envoi. Une seule règle les remplace partout, <code>EmailAddress</code> : d'abord la règle des navigateurs, puis la règle stricte. Elle sert à l'inscription, au mot de passe oublié, au signalement d'un visiteur et au contact d'un événement. Un test lit tout le code et échoue si <code>Assert\Email</code> réapparaît ailleurs.</p></div>
+        </section>
+
+        <section id="ecrans" aria-labelledby="ecrans-titre">
+          <h2 id="ecrans-titre">Les écrans</h2>
+          <ul class="prose">
+            <li><strong>Un vrai tableau à partir de 1024 pixels, des cartes en dessous</strong>. Ce fut le premier tableau de l'administration, et le modèle des autres (#273). Le choix dépend de la taille du texte : agrandi à 200 %, il passe en cartes.</li>
+            <li><strong>La liste lue ne change jamais toute seule</strong>, même au retour sur l'onglet. Une seconde requête compte seulement ce qui est arrivé depuis, et un encadré l'annonce avec un bouton « Actualiser ». La fenêtre de décision prend une copie de la liste à son ouverture.</li>
+            <li><strong>Les fenêtres reprennent celles de la modération</strong> : tous les champs sont obligatoires, un double clic n'envoie qu'une décision, et le bouton qui ne décide rien s'appelle « Fermer sans décider ».</li>
+            <li><strong>Sur un 409</strong>, la fenêtre se ferme, la page se relit et dit pourquoi ; ce qui a été tapé est rendu si l'on rouvre la même fenêtre.</li>
+            <li><strong>Qui reçoit un e-mail</strong> est dit dans la fenêtre : une structure importée ou sans compte n'en reçoit aucun, et l'API le dit (<code>hasManagerToTell</code>).</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>Chaque décision, dans chaque état de l'événement</strong> : publié, annulé, déjà suspendu, repassé en brouillon, avec un autre signalement arrivé pendant la décision.</li>
+            <li><strong>Rien qui trahisse la personne</strong> : la file et le détail sont lus champ par champ.</li>
+            <li><strong>Les mots exacts des e-mails</strong>, validés phrase par phrase, en HTML et en texte brut.</li>
+            <li><strong>Chaque délai de renvoi, à la seconde</strong>, et la commande quand le serveur refuse, ne répond pas, ou quand deux passages se croisent.</li>
+            <li><strong>Dans un vrai navigateur</strong> : de la file à la décision au clavier, un message piégé affiché comme du texte, la liste qui ne bouge pas, le 409, et l'audit axe à 360, 1024 et 1280 pixels.</li>
+            <li><strong>Plus de 150 règles retirées une par une</strong> sur l'ensemble des pull requests : un test échoue à chaque fois, sauf dans quelques cas où une seconde protection (la base, ou Symfony lui-même) rendait le changement sans effet.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>src/Security/Voter/EventVoter.php</code> : les droits <code>REPORT</code> et <code>HANDLE_REPORTS</code>.</li>
+            <li><code>src/Service/Report/ReportHandler.php</code> : la décision sous verrou ; <code>ReportNotifier.php</code> : l'envoi des réponses, partagé avec la commande.</li>
+            <li><code>src/Command/SendReportAnswersCommand.php</code> : les réponses renvoyées plus tard.</li>
+            <li><code>src/Validator/EmailAddress.php</code> : la règle unique des adresses.</li>
+            <li><code>src/components/admin/ReportQueueList.tsx</code> et <code>EventReportsDetail.tsx</code> : la file et la page d'un événement.</li>
+            <li><code>e2e/admin-reports.spec.ts</code> : le parcours complet dans un vrai navigateur.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#285</span><span>Avant de commencer : un test de concurrence qui dépendait de la date du jour.</span></li>
+            <li><span class="num">#286</span><span>Les règles : qui peut signaler, et ce qu'une décision laisse sur un signalement.</span></li>
+            <li><span class="num">#291</span><span>L'API : la file, les décisions et les e-mails.</span></li>
+            <li><span class="num">#293</span><span>Les écrans de l'équipe. Ferme #89 et #44.</span></li>
+            <li><span class="num">#294</span><span>Les réponses qui ne sont pas parties, renvoyées plus tard. Ferme #289.</span></li>
+            <li><span class="num">#295</span><span>Les adresses auxquelles aucun e-mail ne peut être écrit. Ferme #290.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Répondre à ce qu'on a lu, pas à ce qui existe</strong>. Envoyer la liste exacte des signalements lus rend la décision honnête, même quand d'autres arrivent pendant la lecture.</li>
+        <li><strong>Une réponse identique peut protéger quelqu'un</strong>. Dire « déjà signalé » à un visiteur aurait trahi le propriétaire d'une adresse.</li>
+        <li><strong>Un envoi peut s'arrêter au milieu</strong>. Écrire la date de chaque e-mail parti permet de savoir exactement ce qui reste dû.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>Avant l'ouverture au public : décider combien de temps garder les adresses des personnes qui signalent (#287), et programmer la commande des réponses sur le serveur. Plus tard : un compteur pour repérer un compte qui signale beaucoup (#292), et des cases à cocher pour classer un signalement à part.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="270-publier-au-nom-d-une-structure.html" rel="prev"><span>← Issue précédente</span><strong>#270 Publier au nom d'une structure</strong></a>
+      <a class="next" href="288-retirer-le-pdf-du-programme.html" rel="next"><span>Issue suivante →</span><strong>#288 Retirer le PDF du programme</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
