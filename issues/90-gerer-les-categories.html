@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Gérer les catégories (#90) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #90 d'Epika : l'administration change les catégories et les sous-catégories sans développeuse (renommer, ordonner, ajouter, désactiver, supprimer ce qui n'a jamais servi), les filtres publics suivent aussitôt, et chaque sous-catégorie a sa page de mots-clés d'import.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #90 · dernière pull request fusionnée le 17/12/2026</p>
+    <h1>Gérer les catégories</h1>
+    <p class="lede">Les catégories d'Epika (Musique, Spectacles, Sport…) étaient écrites dans des migrations : en changer une demandait une développeuse. L'équipe les gère maintenant depuis l'administration : renommer, ordonner, ajouter, désactiver, supprimer ce qui n'a jamais servi. Les filtres publics suivent aussitôt, et chaque sous-catégorie a sa page de mots-clés, qui décident où l'import OpenAgenda range les événements.</p>
+    <dl class="facts">
+      <div class="fact"><dt>catégories et sous-catégories au départ</dt><dd>8 · 27</dd></div>
+      <div class="fact"><dt>mots-clés d'import au départ</dt><dd>159</dd></div>
+      <div class="fact"><dt>courses entre deux écritures, jouées par deux vrais processus</dt><dd>6</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>3</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#ecran">L'écran des catégories</a></li>
+        <li><a href="#regles">Ce qui est permis</a></li>
+        <li><a href="#filtres">Les filtres publics, aussitôt</a></li>
+        <li><a href="#mots-cles">Les mots-clés d'import</a></li>
+        <li><a href="#onglets">Deux onglets, rien d'écrasé</a></li>
+        <li><a href="#decisions">Les décisions</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#api">Les routes de l'API</a></li>
+            <li><a href="#verrou">Une écriture à la fois</a></li>
+            <li><a href="#version">La version d'une liste</a></li>
+            <li><a href="#file">Les actions en file</a></li>
+            <li><a href="#action-serveur">Les filtres et la Server Action</a></li>
+            <li><a href="#accessibilite">L'accessibilité</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>La liste des catégories était chargée par des migrations, comme les 159 mots-clés qui rangent les événements importés. Ajouter « Chorale », renommer une catégorie ou en retirer une demandait de modifier le code et de redéployer.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>Un écran « Catégories » dans l'administration : un bloc par catégorie, une ligne par sous-catégorie, avec son état, ses événements et ses mots-clés d'import. Chaque changement est enregistré aussitôt, et les filtres de la recherche et le formulaire des organisateurs le montrent à la page suivante.</p></div>
+      </div>
+      <div class="note key"><p>Rien ne se perd : ce qui a servi se désactive, ne se supprime jamais. Les événements déjà classés gardent leur sous-catégorie, et une désactivation se défait d'un clic.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : la personne est fictive, les nombres d'événements sont inventés, et « Chorale » a été créée pour l'exemple. Les catégories et les mots-clés sont ceux de départ d'Epika. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #90">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/01-les-categories-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Catégories » de l'administration. À gauche, la barre bleu nuit de l'administration, « Catégories » sélectionné. À droite, « 8 catégories » et « Tout déplier », puis le bloc Musique, déplié (Active, 5 sous-catégories) : Concert (Active, 48 événements, lien « 8 mots-clés d'import »), Festival de musique (Active, 9 événements, 2 mots-clés d'import), Bal et soirée dansante (Active, 23 événements, 11 mots-clés d'import), Musique classique et lyrique (14 événements, 4 mots-clés), puis Chorale (Active, aucun événement), avec un triangle d'alerte et le lien « Aucun mot-clé d'import » suivi de « : ne reçoit aucun événement importé ». Chaque ligne a ses boutons ronds Monter, Descendre et « … » ; la flèche Monter de Concert et la flèche Descendre de Chorale sont pâles, en bout de liste. En dessous, « Ajouter une sous-catégorie à Musique » et le haut du bloc Spectacles, replié. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/01-les-categories-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : le titre « Catégories », le bouton « Ajouter une catégorie », le repli « Comment fonctionnent les catégories ? », « 8 catégories », « Tout déplier », puis le bloc Musique déplié (Active, 5 sous-catégories, ses boutons Monter, Descendre et « … »), et sa première ligne : Concert, Active, 48 événements, le lien « 8 mots-clés d'import ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> L'écran des catégories : un bloc par catégorie, replié à l'ouverture, avec l'icône et la couleur de la page d'accueil. « Musique » est déplié : chaque sous-catégorie dit son état, ses événements et ses mots-clés d'import. « Chorale », créée depuis l'écran, n'en a aucun encore : elle ne recevra aucun événement importé, et la ligne le dit.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/02-plus-d-actions-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bloc Musique déplié, la ligne Chorale en bas : son bouton « … » est ouvert et montre, dans la ligne elle-même, les boutons Renommer, Changer de catégorie, Désactiver et Supprimer (en rouge). Au-dessus, les lignes Festival de musique, Bal et soirée dansante et Musique classique et lyrique ; en dessous, les blocs Spectacles et Culture et patrimoine, repliés. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/02-plus-d-actions-mobile.jpg" width="360" height="740" loading="lazy" alt="La ligne Chorale sur téléphone (Active, Aucun événement, « Aucun mot-clé d'import : ne reçoit aucun événement importé »), son bouton « … » ouvert : Renommer, Changer de catégorie, puis Désactiver et Supprimer. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Derrière « Plus d'actions » (« … ») : renommer, changer de catégorie, désactiver, et supprimer seulement ce qui n'a jamais servi. « Chorale » ne classe aucun événement : elle peut être supprimée. Les flèches « Monter » et « Descendre » changent l'ordre au clavier comme à la souris, sans glisser-déposer.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/03-desactiver-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Désactiver « Bal et soirée dansante » ? », ouverte au-dessus de l'écran des catégories assombri. Elle dit : « « Bal et soirée dansante » disparaît des filtres de la recherche, du formulaire des structures et de l'import OpenAgenda. 23 événements restent classés ici et restent visibles. Une structure garde cette sous-catégorie jusqu'à ce qu'elle en choisisse une autre ; un événement importé la quitte à sa prochaine modification chez OpenAgenda. Vous pourrez la réactiver à tout moment. » Puis les boutons « Annuler » et « Désactiver » (sur téléphone, « Désactiver » au-dessus d'« Annuler »). Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/03-desactiver-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Désactiver « Bal et soirée dansante » ? », ouverte au-dessus de l'écran des catégories assombri. Elle dit : « « Bal et soirée dansante » disparaît des filtres de la recherche, du formulaire des structures et de l'import OpenAgenda. 23 événements restent classés ici et restent visibles. Une structure garde cette sous-catégorie jusqu'à ce qu'elle en choisisse une autre ; un événement importé la quitte à sa prochaine modification chez OpenAgenda. Vous pourrez la réactiver à tout moment. » Puis les boutons « Annuler » et « Désactiver » (sur téléphone, « Désactiver » au-dessus d'« Annuler »). Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Désactiver une sous-catégorie : la fenêtre dit d'abord ce qui va se passer, avec les nombres. Elle disparaît des filtres, du formulaire des organisateurs et de l'import ; les événements déjà classés restent visibles et la gardent. Rien n'est perdu : « Réactiver » la remet comme avant.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/04-les-mots-cles-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mots-clés d'import : Bal et soirée dansante », catégorie Musique, état Active : « L'import l'utilise : un changement compte à son prochain passage. » Le lien « Retour aux catégories » au-dessus. Le repli « Comment l'import utilise les mots-clés ? » est ouvert : l'import compare chaque mot-clé en entier (« bal » classe un événement dont un mot-clé est « bal », pas « balade » ni « bal folk ») ; un mot-clé est enregistré sans majuscules, accents ni ponctuation ; « Cherché aussi dans le titre » sert quand aucun mot-clé de l'événement n'est reconnu, et un mot courant (« fête », « atelier ») classerait beaucoup d'événements ; un mot-clé n'appartient qu'à une sous-catégorie ; un changement compte au prochain passage de l'import. Puis la section « Ajouter un mot-clé » : le champ « Nouveau mot-clé », la case « Cherché aussi dans le titre », avec un conseil sur les mots courants, et le bouton « Ajouter ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/04-les-mots-cles-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : le lien « Retour aux catégories », le titre « Mots-clés d'import : Bal et soirée dansante », la catégorie Musique, l'état Active et sa phrase, puis le repli « Comment l'import utilise les mots-clés ? » ouvert : ses trois premières règles, dont l'exemple de « bal ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> La page des mots-clés d'import d'une sous-catégorie, ouverte par le lien de sa ligne. Les règles sont repliées sous « Comment l'import utilise les mots-clés ? », dépliées ici : un mot-clé se compare entier, et « Cherché aussi dans le titre » sert quand aucun mot-clé de l'organisateur n'est connu. Le risque n'est pas un mot court, mais un mot courant.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/05-ajoute-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mots-clés d'import : Bal et soirée dansante » après l'ajout. En haut, la ligne de statut « Ajouté : « bal musette ». », puis le formulaire « Ajouter un mot-clé », son champ vide et sa case décochée. La section « Mots-clés » de la liste annonce « 12 mots-clés · 6 cherchés dans le titre », puis une ligne par mot-clé, dans l'ordre : bal, bal musette, balfolk, baltrad, electro. Chacune a une case « Cherché aussi dans le titre », cochée pour les quatre premiers, et un bouton « Retirer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/05-ajoute-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone, après l'ajout : la ligne de statut « Ajouté : « bal musette ». », le formulaire vidé, puis la section « Mots-clés », « 12 mots-clés · 6 cherchés dans le titre », et la première ligne : bal, sa case cochée. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Ajouter « Bal musette », cherché aussi dans le titre : il est enregistré aussitôt, sous la forme que l'import compare (« bal musette » : sans majuscule ni accent). La ligne de statut le dit, le nombre suit, et le champ vidé garde le focus pour le mot suivant. Chaque ligne a sa case et son bouton « Retirer », nommés avec le mot-clé.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/06-la-liste-a-change-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mots-clés d'import : Bal et soirée dansante » avec, au-dessus du formulaire d'ajout, une alerte rouge : « La liste a changé depuis que vous l'avez ouverte : elle a été relue. Recommencez votre modification. » La liste relue annonce « 12 mots-clés · 5 cherchés dans le titre » : bal, balfolk, baltrad, electro, puis « fanfare », ajouté depuis l'autre onglet. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/06-la-liste-a-change-mobile.jpg" width="360" height="740" loading="lazy" alt="La même alerte sur téléphone : « La liste a changé depuis que vous l'avez ouverte : elle a été relue. Recommencez votre modification. », puis le formulaire d'ajout et le début de la liste relue : « 12 mots-clés · 5 cherchés dans le titre ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Deux onglets ouverts sur la même liste : l'un ajoute « fanfare », puis l'autre veut retirer « techno ». Sa version n'est plus celle de la liste : la demande est refusée, rien n'est écrasé. La liste est relue, avec « fanfare », et une alerte le dit en prenant le focus. Il suffit de recommencer.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/90/07-autres-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mots-clés d'import : Autres », catégorie Autres : le lien « Retour aux catégories », le repli « Comment l'import utilise les mots-clés ? », et la phrase « « Autres » reçoit les événements importés que rien d'autre ne classe : elle n'a pas de mots-clés. », sans champ ni liste. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/90/07-autres-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mots-clés d'import : Autres », catégorie Autres : le lien « Retour aux catégories », le repli « Comment l'import utilise les mots-clés ? », et la phrase « « Autres » reçoit les événements importés que rien d'autre ne classe : elle n'a pas de mots-clés. », sans champ ni liste. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> « Autres » n'a pas de mots-clés : elle reçoit les événements importés que rien d'autre ne classe. Sa page le dit, sans formulaire, et l'API refuse de lui en donner.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ecran" aria-labelledby="ecran-titre">
+      <h2 id="ecran-titre">L'écran des catégories</h2>
+      <ul class="prose">
+        <li><strong>Un bloc par catégorie, replié à l'ouverture</strong>, avec l'icône et la couleur de la page d'accueil. « Tout déplier » les ouvre d'un coup. La recherche du navigateur (Ctrl+F) trouve aussi une ligne repliée et déplie sa catégorie.</li>
+        <li><strong>Une ligne par sous-catégorie</strong> : son nom, son état (« Active », « Désactivée », « Active, mais sa catégorie est désactivée », toujours avec une icône et un mot, jamais la couleur seule), le nombre de ses événements et de ses mots-clés d'import.</li>
+        <li><strong>L'ordre se change avec « Monter » et « Descendre »</strong>, pas en glissant les lignes : deux boutons s'utilisent au clavier et avec un lecteur d'écran. Après un déplacement, le focus reste sur la même flèche, et la ligne de statut dit « Concert : position 3 sur 4 ».</li>
+        <li><strong>Les actions rares derrière « … »</strong> : renommer, changer de catégorie, désactiver ou réactiver, supprimer. Chaque action qui retire quelque chose ouvre une fenêtre qui dit d'abord ce qui va se passer, avec les nombres. Réactiver n'en a pas : rien n'est perdu.</li>
+        <li><strong>Une sous-catégorie sans mot-clé d'import le dit</strong>, avec une icône : « Aucun mot-clé d'import : ne reçoit aucun événement importé ». Le lien mène à sa page de mots-clés.</li>
+      </ul>
+    </section>
+
+    <section id="regles" aria-labelledby="regles-titre">
+      <h2 id="regles-titre">Ce qui est permis</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les actions et leurs règles">
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">La règle</th></tr></thead>
+          <tbody>
+            <tr><td>Renommer</td><td>Un nom n'existe qu'une fois, comparé sans majuscules, accents ni ponctuation : « Concert » refuse « concert ! » et dit où est l'autre (« « Concert » existe déjà (Musique). »). L'adresse de la sous-catégorie ne change pas : les liens de recherche déjà partagés marchent encore.</td></tr>
+            <tr><td>Ajouter</td><td>Une catégorie nouvelle se place juste avant celle d'« Autres », qui reste en dernier ; une sous-catégorie, en dernier dans sa catégorie.</td></tr>
+            <tr><td>Désactiver</td><td>Elle disparaît des filtres, du formulaire des organisateurs et de l'import. Les événements déjà classés restent visibles et la gardent.</td></tr>
+            <tr><td>Supprimer</td><td>Seulement ce qui n'a jamais servi : une sous-catégorie qui ne classe aucun événement, une catégorie vide. Le reste se désactive.</td></tr>
+            <tr><td>« Autres »</td><td>Elle reçoit les événements importés que rien d'autre ne classe : elle se renomme, mais ne se désactive, ne se déplace ni ne se supprime jamais.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="filtres" aria-labelledby="filtres-titre">
+      <h2 id="filtres-titre">Les filtres publics, aussitôt</h2>
+      <div class="prose">
+        <p>Pour aller vite, le serveur d'Epika garde la liste des catégories une heure. Après chaque changement enregistré, l'écran lui demande d'oublier sa copie : les filtres de la recherche et le formulaire des organisateurs montrent le changement dès la page suivante.</p>
+        <p>Si cette demande échoue, l'écran le dit (« Les filtres publics se mettront à jour d'ici une heure. ») et propose « Mettre à jour les filtres maintenant ». L'heure de la copie reste le filet de sécurité.</p>
+      </div>
+      <div class="note"><p>Une adresse de recherche enregistrée avant le changement marche encore : une sous-catégorie désactivée filtre toujours, et une sous-catégorie supprimée est ignorée au lieu de donner zéro résultat.</p></div>
+    </section>
+
+    <section id="mots-cles" aria-labelledby="mots-cles-titre">
+      <h2 id="mots-cles-titre">Les mots-clés d'import</h2>
+      <div class="prose">
+        <p>Quand Epika importe un événement d'OpenAgenda, il le range d'après les mots-clés que son organisateur a écrits, puis, si aucun n'est connu, d'après son titre. Chaque sous-catégorie a sa liste. Une sous-catégorie sans mot-clé ne reçoit donc aucun événement importé : il fallait que l'équipe puisse les gérer.</p>
+      </div>
+      <ul class="prose">
+        <li><strong>Un mot-clé se compare entier.</strong> « bal » range un événement dont l'organisateur a écrit « Bal », jamais « balade » ni « bal folk », qui sont des mots-clés à part.</li>
+        <li><strong>Il est enregistré comme l'import le compare</strong> : « Fête de la Musique » devient « fete de la musique ». La ligne de statut dit la forme enregistrée.</li>
+        <li><strong>« Cherché aussi dans le titre »</strong> : quand aucun mot-clé de l'organisateur n'est connu, l'import cherche ce mot dans le titre, en mots entiers. Le vrai risque n'est pas un mot court, mais un mot courant : « fête » ou « atelier » rangerait ici beaucoup d'événements. La page le dit à côté de la case.</li>
+        <li><strong>Un mot-clé n'appartient qu'à une sous-catégorie</strong> : « « concert » est déjà un mot-clé de « Concert » (Musique). »</li>
+        <li><strong>Chaque action est enregistrée aussitôt</strong> : ajouter, retirer, cocher. Le changement compte au prochain passage de l'import, pour les événements nouveaux ou modifiés chez OpenAgenda.</li>
+        <li><strong>Deux caractères au moins</strong>, cochés « titre » ou non : « cv » (Emploi et formation) est un des mots-clés de départ, cherché dans les titres.</li>
+      </ul>
+    </section>
+
+    <section id="onglets" aria-labelledby="onglets-titre">
+      <h2 id="onglets-titre">Deux onglets, rien d'écrasé</h2>
+      <div class="prose">
+        <p>Deux administrateurs, ou deux onglets, peuvent modifier la même liste. Sans précaution, le second enregistrerait sa liste par-dessus celle du premier, et le mot-clé ajouté entre-temps disparaîtrait sans que personne le voie.</p>
+        <p>Chaque liste a donc une <strong>version</strong>, que la page renvoie avec chaque changement. Si la liste a changé depuis, la demande est refusée : la page relit la liste, et une alerte dit « La liste a changé depuis que vous l'avez ouverte : elle a été relue. Recommencez votre modification. » Rien n'est écrasé, et il suffit de recommencer.</p>
+        <p>À l'inverse, deux clics rapides dans le même onglet ne se gênent jamais : les changements partent l'un après l'autre, chacun avec la version que le précédent a reçue.</p>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-titre">
+      <h2 id="decisions-titre">Les décisions</h2>
+      <div class="prose"><p>Prises avec Flavie les 15 et 16/12/2026, avant d'écrire le code.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les décisions de l'issue #90">
+        <table>
+          <thead><tr><th scope="col">Décision</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td>Les événements d'une sous-catégorie désactivée restent tels quels ; un organisateur la garde jusqu'à ce qu'il en choisisse une autre.</td><td>Désactiver retire un choix, jamais ce que les organisateurs ont enregistré.</td></tr>
+            <tr><td>L'ordre se change avec « Monter » et « Descendre ».</td><td>Utilisables au clavier et avec un lecteur d'écran, contrairement au glisser-déposer (RGAA).</td></tr>
+            <tr><td>Supprimer seulement ce qui n'a jamais servi.</td><td>Désactiver plutôt que supprimer : une suppression ne perd jamais un classement.</td></tr>
+            <tr><td>Un événement importé quitte une sous-catégorie désactivée à sa prochaine modification chez OpenAgenda.</td><td>Une seule source : la liste du jour, sans tout reclasser d'un coup.</td></tr>
+            <tr><td>Les mots-clés d'une sous-catégorie sur une page à elle, ouverte depuis sa ligne.</td><td>Une liste peut compter 35 mots-clés (Emploi et formation) : une page a la place de les montrer, et son adresse.</td></tr>
+            <tr><td>Chaque action sur les mots-clés enregistrée aussitôt, sans bouton « Enregistrer ».</td><td>Rien à oublier d'enregistrer en quittant la page.</td></tr>
+            <tr><td>Deux caractères au moins pour un mot-clé.</td><td>« cv » est un mot-clé de départ utile, cherché dans les titres.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Un mot-clé de départ a fait changer une règle.</strong> Le plan prévoyait trois caractères au moins pour un mot cherché dans les titres ; « cv », déjà là et coché, l'aurait rendu impossible à garder. La règle est devenue deux caractères pour tous, et le conseil sur les mots courants est écrit à côté de la case.</li>
+        <li><strong>Fermer une fenêtre dont l'action n'existe plus</strong> (« Supprimer » d'une ligne qui vient de recevoir un événement) laissait Chrome sans focus. Il va maintenant à la ligne, sinon à sa catégorie, sinon au titre.</li>
+        <li><strong>Un essai sur une copie de la base</strong>, avec la vraie API : une sous-catégorie désactivée quitte les filtres de la recherche aussitôt, son ancienne adresse filtre toujours, et deux onglets ouverts sur la même liste de mots-clés donnent bien l'alerte, sans rien écraser.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><span class="pill part">Assumé</span> Un changement de mots-clés ne reclasse que les événements nouveaux ou modifiés chez OpenAgenda ; les autres attendent une commande lancée à la main.</li>
+        <li><span class="pill part">Assumé</span> Pour une sous-catégorie qui n'est plus proposée, l'aperçu du formulaire d'un organisateur dit son nom, mais pas sa catégorie.</li>
+        <li><span class="pill todo">Plus tard</span> Proposer comme mots-clés ceux que l'import n'a pas reconnus, déjà comptés à chaque passage.</li>
+        <li><span class="pill todo">Plus tard</span> Avant de cocher « Cherché aussi dans le titre », montrer combien d'événements ont ce mot dans leur titre (idée de Flavie).</li>
+        <li><span class="pill todo">Plus tard</span> Choisir l'icône d'une catégorie depuis l'écran : une catégorie créée a pour l'instant une icône par défaut.</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les routes, le verrou commun, la version d'une liste et l'ETag, les actions en file, la Server Action, l'accessibilité, les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Les routes de l'API</h2>
+          <div class="prose"><p>Toutes sous <code>/api/admin</code>, réservées à <code>ROLE_ADMIN</code> deux fois : par l'adresse (<code>access_control</code>) et par la <code>security</code> de chaque opération API Platform.</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de l'administration des catégories">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ce qu'elle fait</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /admin/categories</code></td><td>Toutes les catégories et sous-catégories, actives ou non, avec leurs nombres d'événements et de mots-clés : quatre requêtes, quel que soit le nombre de lignes.</td></tr>
+                <tr><td><code>POST</code>, <code>PATCH</code>, <code>DELETE</code> sur <code>/admin/categories</code> et <code>/admin/subcategories</code></td><td>Créer, renommer (ou changer de catégorie), supprimer.</td></tr>
+                <tr><td><code>…/{id}/move</code>, <code>/deactivation</code>, <code>/activation</code></td><td>Un pas vers le haut ou le bas ; désactiver ; réactiver.</td></tr>
+                <tr><td><code>GET</code> et <code>PUT /admin/subcategories/{id}/keywords</code></td><td>Lire les mots-clés et leur version ; remplacer la liste entière, avec <code>If-Match</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="prose">
+            <li><strong>Chaque changement répond avec la liste entière</strong>, telle que la base la tient après le changement : l'écran montre ce qui est enregistré, jamais ce qu'il a deviné.</li>
+            <li><strong>Une seule définition d'« utilisable »</strong> : la sous-catégorie active ET sa catégorie active. Écrite une fois en PHP (<code>Subcategory::isUsable()</code>) et une fois pour les requêtes (<code>TaxonomyUsability</code>), lue par la liste publique, le formulaire des organisateurs et l'import.</li>
+            <li><strong>« Autres » se trouve par une colonne</strong> (<code>is_fallback</code>), jamais par son nom, que l'équipe peut changer.</li>
+            <li><strong>Un nom unique</strong> grâce à une colonne <code>label_key</code> (le nom normalisé comme l'import normalise ses mots-clés) et son index unique.</li>
+          </ul>
+        </section>
+
+        <section id="verrou" aria-labelledby="verrou-titre">
+          <h2 id="verrou-titre">Une écriture à la fois</h2>
+          <div class="prose">
+            <p>Chaque changement tourne dans une transaction qui verrouille d'abord toutes les lignes de <code>categories</code>, toujours dans l'ordre de leurs identifiants (<code>SELECT … FOR UPDATE</code>). Un nom est unique parmi toutes les sous-catégories, un déplacement touche deux catégories, une création n'a pas encore de ligne à verrouiller : un seul verrou pour tout. Pris toujours dans le même ordre, il ne fait jamais attendre deux changements l'un l'autre en cercle.</p>
+            <p>La base garde le dernier mot pour une écriture qui ne prendrait pas le verrou : l'index unique refuse un nom ou un mot-clé déjà donné, la clé étrangère refuse de supprimer une sous-catégorie où un événement vient d'être classé. Chaque refus devient un 422 ou un 409 avec sa phrase, jamais une erreur 500.</p>
+          </div>
+          <div class="note"><p><code>TaxonomyRaceTest</code> joue six courses avec deux vrais processus PHP : deux créations du même nom, la même sans le verrou, des déplacements croisés, une suppression pendant un classement, deux remplacements de mots-clés depuis la même version, et un mot-clé donné entre-temps sans le verrou.</p></div>
+        </section>
+
+        <section id="version" aria-labelledby="version-titre">
+          <h2 id="version-titre">La version d'une liste</h2>
+          <ul class="prose">
+            <li><strong>La version est une empreinte</strong> (sha256) de la liste triée, un mot-clé et sa case par ligne : aucune colonne de plus, et la même liste donne la même version dans n'importe quel ordre.</li>
+            <li><strong>Elle est dans le corps de la réponse et dans l'en-tête <code>ETag</code></strong>, fort et entre guillemets. API Platform pose déjà un <code>ETag</code> sur chaque GET (une empreinte du contenu) : un écouteur de réponse le remplace par la version.</li>
+            <li><strong>La page la renvoie dans <code>If-Match</code></strong>. Sans lui : 428. Une autre version, une version faible (<code>W/</code>) ou <code>*</code> : 409.</li>
+            <li><strong>Deux 409 de types différents</strong> (des problèmes RFC 9457) : <code>/problems/keywords-version-conflict</code> et <code>/problems/fallback-without-keywords</code> pour « Autres ». La page réagit au type, pour ne jamais dire « La liste a changé » à propos d'« Autres ».</li>
+            <li><strong>Jamais de fusion silencieuse</strong> : chaque mot-clé refusé est un 422 sur sa propre ligne (<code>keywords[3].keyword</code>), et seule la différence est écrite.</li>
+          </ul>
+        </section>
+
+        <section id="file" aria-labelledby="file-titre">
+          <h2 id="file-titre">Les actions en file</h2>
+          <ul class="prose">
+            <li><strong>Une file par sous-catégorie</strong> : les changements partagent un <code>scope</code> TanStack Query. Le suivant ne part qu'une fois le précédent revenu, après son <code>onSuccess</code>, qui a mis la nouvelle liste et sa version dans le cache.</li>
+            <li><strong>Chaque changement est une intention</strong> (ajouter, retirer, cocher), appliquée au moment où la requête part, à la liste du cache. Deux clics rapides font donc deux requêtes dans l'ordre, la seconde avec la version renvoyée par la première.</li>
+            <li><strong>L'affichage n'attend pas</strong> : un retrait ou une case cochée se voient tout de suite (<code>useMutationState</code>), et reviennent si l'API refuse.</li>
+            <li><strong>Un conflit de version relit la liste, et la file attend la relecture</strong> : le changement suivant part avec la nouvelle version.</li>
+          </ul>
+        </section>
+
+        <section id="action-serveur" aria-labelledby="action-serveur-titre">
+          <h2 id="action-serveur-titre">Les filtres et la Server Action</h2>
+          <ul class="prose">
+            <li><strong>La liste publique est gardée une heure</strong> par le serveur Next.js, avec l'étiquette <code>categories</code>. Après chaque changement, l'écran appelle la Server Action <code>categoriesChanged()</code>, qui fait expirer l'étiquette (<code>updateTag()</code>).</li>
+            <li><strong>Elle vérifie le rôle elle-même</strong> : une Server Action répond à n'importe quel POST, pas seulement à l'écran. Elle lit le cookie de session, demande <code>GET /api/me</code> et n'agit que pour un administrateur ; sinon, ou en cas d'erreur, elle répond <code>false</code>, et l'écran dit « d'ici une heure ».</li>
+          </ul>
+        </section>
+
+        <section id="accessibilite" aria-labelledby="accessibilite-titre">
+          <h2 id="accessibilite-titre">L'accessibilité</h2>
+          <ul class="prose">
+            <li><strong>Les boutons sont nommés avec leur ligne</strong> : « Monter : Concert », « Retirer : jazz », « Cherché aussi dans le titre : jazz ». Avec un lecteur d'écran, la liste des boutons de la page se comprend sans le reste.</li>
+            <li><strong>En bout de liste, la flèche reste atteignable</strong> (<code>aria-disabled</code>, jamais <code>disabled</code>, qui ferait perdre le focus), pâle, et dit pourquoi elle ne fait rien.</li>
+            <li><strong>Un même message deux fois de suite</strong> (« « Concert » est déjà en tête. ») ne serait pas relu : la ligne de statut n'aurait pas changé. Le second se termine par une espace insécable, invisible, qui le rend différent.</li>
+            <li><strong>Les blocs repliés</strong> utilisent <code>hidden="until-found"</code> : la recherche du navigateur les trouve et les déplie.</li>
+            <li><strong>Le focus a toujours une place</strong> : après un retrait, sur la case du mot-clé suivant, sinon du précédent, sinon sur le champ ; une alerte de conflit prend le focus ; une ligne de statut est là dès l'ouverture, pour que ses messages soient lus.</li>
+            <li><strong>L'audit axe</strong> passe à 320, 360, 1 024 et 1 280 pixels, en clair et en sombre, et le texte agrandi à 200 % ne fait apparaître aucune barre de défilement horizontale.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>PHPUnit</strong> : chaque route, chaque refus et sa phrase, l'ordre renuméroté, l'adresse qui ne change pas ; pour les mots-clés, chaque statut, la version et l'<code>ETag</code>, et l'import lui-même : un mot-clé ajouté range un événement, aucun quand la sous-catégorie ou sa catégorie est désactivée.</li>
+            <li><strong>Vitest</strong> : les textes de l'écran, la Server Action (sans cookie, un compte ordinaire, un 401, un administrateur), l'écran des catégories, la page des mots-clés (deux actions rapides, une case refusée, un conflit et sa relecture attendue).</li>
+            <li><strong>Playwright</strong>, dans un vrai navigateur : 19 tests pour l'écran, 18 pour les mots-clés, dont deux onglets pour le conflit. Toute la suite avant chaque pull request (424 tests pour la dernière).</li>
+            <li><strong>Chaque règle vérifiée en la cassant</strong> : un test doit échouer, et un témoin qui ne change rien doit passer.</li>
+            <li><strong>Un test de garde a fait son travail.</strong> Sur le serveur d'intégration, un test qui passe en revue toutes les routes de lecture a refusé la nouvelle : chacune doit dire si elle peut montrer un événement caché au public. Celle-ci, réservée à l'administration, ne montre que des mots-clés ; elle est maintenant rangée avec sa raison.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>Service/Taxonomy/TaxonomyEditor</code> : chaque règle et le verrou, une méthode par changement ; <code>AdminTaxonomyViews</code> : la liste en quatre requêtes.</li>
+            <li><code>Service/Taxonomy/ImportKeywordList</code> : les mots-clés vérifiés ligne par ligne, la version, <code>If-Match</code> comparé ; <code>EventListener/ImportKeywordsEtagListener</code> : l'<code>ETag</code>.</li>
+            <li><code>components/admin/categories/</code> (<code>CategoriesAdmin</code>, <code>CategoryBlock</code>, <code>LineControls</code>, <code>TaxonomyDialog</code>) et <code>app/admin/categories-actions.ts</code> : l'écran et la Server Action.</li>
+            <li><code>components/admin/keywords/</code>, <code>hooks/use-subcategory-keywords.ts</code> et <code>services/admin-keywords.ts</code> : la page des mots-clés, sa file et ses textes.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#302</span><span>L'API : les treize routes, la règle « utilisable », un nom unique, un seul verrou.</span></li>
+            <li><span class="num">#303</span><span>L'écran des catégories et les filtres publics mis à jour aussitôt.</span></li>
+            <li><span class="num">#304</span><span>Les mots-clés d'import d'une sous-catégorie : la page, la version et ses refus.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Supprimer est rarement la bonne action.</strong> Désactiver garde l'histoire : les événements classés, les liens partagés, les choix des organisateurs.</li>
+        <li><strong>Deux écritures en même temps se préparent dès le plan.</strong> Un verrou unique, une version par liste et la base en dernier recours : chaque course a son test, joué par deux vrais processus.</li>
+        <li><strong>Une donnée réelle vaut mieux qu'une règle imaginée.</strong> « cv » a montré que la longueur d'un mot n'était pas le vrai risque ; un mot courant l'est.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>L'administration continue avec le suivi de l'import OpenAgenda (#91), où les mots-clés non reconnus pourront être proposés, puis le tableau de bord global et le journal des actions (#92).</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="273-l-interface-de-mon-espace.html" rel="prev"><span>← Issue précédente</span><strong>#273 L'interface de « Mon espace »</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
