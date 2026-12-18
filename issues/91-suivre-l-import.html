@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Suivre l'import OpenAgenda (#91) · Journal d'Epika</title>
+<meta name="description" content="Bilan de l'issue #91 d'Epika : l'administration voit chaque nuit d'import OpenAgenda (historique, rapport en français), est alertée sur la page et dans le menu quand quelque chose cloche, met l'import en pause, règle sa fenêtre et masque les images importées, sans ligne de commande.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · Espace administrateur · issue #91 · dernière pull request fusionnée le 18/12/2026</p>
+    <h1>Suivre l'import OpenAgenda</h1>
+    <p class="lede">Chaque nuit, Epika lit OpenAgenda et met son catalogue à jour. Jusqu'ici, rien ne le montrait dans l'administration : pour savoir si tout allait bien, il fallait lire la base ou les e-mails d'alerte. Une page « Import » le dit maintenant : l'état, une alerte quand quelque chose cloche, l'historique des synchronisations et leurs rapports en français. Elle permet aussi de mettre l'import en pause, de régler jusqu'où il lit les dates et de masquer les images importées, sans ligne de commande.</p>
+    <dl class="facts">
+      <div class="fact"><dt>sortes d'alertes, la plus grave d'abord</dt><dd>7</dd></div>
+      <div class="fact"><dt>réglages sans redéploiement</dt><dd>3</dd></div>
+      <div class="fact"><dt>tests de bout en bout pour l'écran</dt><dd>18</dd></div>
+      <div class="fact"><dt>pull requests</dt><dd>2</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#principe">Ce que ça change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#alertes">Les alertes</a></li>
+        <li><a href="#pause">La pause et la reprise</a></li>
+        <li><a href="#fenetre">La fenêtre d'import</a></li>
+        <li><a href="#images-importees">Les images importées</a></li>
+        <li><a href="#historique">L'historique et les rapports</a></li>
+        <li><a href="#decisions">Les décisions</a></li>
+        <li><a href="#essais">Ce que les essais ont montré</a></li>
+        <li><a href="#limites">Les limites</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#api">Les routes de l'API</a></li>
+            <li><a href="#sante">Une seule règle pour les alertes</a></li>
+            <li><a href="#reglages">Une seule règle par réglage</a></li>
+            <li><a href="#codes">Des codes, jamais des phrases</a></li>
+            <li><a href="#accessibilite">L'accessibilité</a></li>
+            <li><a href="#tests">Les tests</a></li>
+            <li><a href="#fichiers">Les fichiers et les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#appris">Ce que ce travail a appris</a></li>
+        <li><a href="#suite">La suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="principe" aria-labelledby="principe-titre">
+      <h2 id="principe-titre">Ce que ça change</h2>
+      <div class="grid2">
+        <div class="box"><h3>Avant</h3><p>L'import tournait la nuit, gardait une ligne par synchronisation dans la base et envoyait un e-mail en cas d'échec. Mettre en pause, changer la fenêtre ou masquer les images se faisait par des commandes sur le serveur. Rien n'était visible depuis l'administration.</p></div>
+        <div class="box"><h3>Maintenant</h3><p>Une entrée « Import » dans le menu de l'administration. Sa page montre l'état de l'import, une alerte qui dit quoi faire, les trois réglages, et l'historique : un tableau des synchronisations, et pour chacune une page qui traduit son rapport en français.</p></div>
+      </div>
+      <div class="note key"><p>L'écran et les commandes passent par les mêmes règles : une pause posée dans le navigateur est respectée par la synchronisation de la nuit, et une fenêtre changée en ligne de commande se voit à l'écran.</p></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <div class="prose"><p class="muted">Captures prises par Playwright sur Epika en production, avec une fausse API : la personne est fictive, et les synchronisations, leurs nombres et leurs dates sont inventés pour l'exemple. Sur ordinateur à gauche, sur téléphone à droite.</p></div>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #91">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/01-un-echec-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Import OpenAgenda » de l'administration. À gauche, la barre bleu nuit : Structures, Événements, Signalements, Catégories, puis Import, sélectionné, avec un rond blanc et un triangle rouge à droite. À droite, le titre, le repli « Comment fonctionne l'import ? », puis un bandeau rouge « La dernière synchronisation a échoué » : « La synchronisation terminée le 17 décembre 2026 à 04:41 a échoué : OpenAgenda n'a pas répondu. La suivante réessaiera. Si l'échec se répète, lisez son rapport. », et le lien « Lire le rapport de cette synchronisation ». Dessous, le bloc « État » : le badge « Actif » à côté du titre, le bouton « Mettre l'import en pause », sa phrase d'aide, puis la dernière synchronisation (Échouée, le 17 décembre 2026 à 04:41, il y a 28 h, « Voir son rapport »), la dernière réussie (le 16 décembre 2026 à 04:52) et les lectures : 320 sur 90 000 ces dernières 24 heures. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/01-un-echec-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : le titre « Import OpenAgenda », le repli « Comment fonctionne l'import ? », puis le bandeau rouge « La dernière synchronisation a échoué », sa raison (OpenAgenda n'a pas répondu), « La suivante réessaiera », et le lien vers le rapport. Dessous, le haut du bloc « État », le badge « Actif ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> La page « Import OpenAgenda », le lendemain d'un échec. Un bandeau le dit en haut, avec sa raison et ce qui va se passer, et mène au rapport de cette synchronisation. Dans le menu, l'entrée « Import » porte un triangle rouge, et son nom dit « Import, 1 alerte » aux lecteurs d'écran : on le voit depuis n'importe quelle page de l'administration.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/02-mettre-en-pause-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Mettre l'import en pause ? », ouverte au-dessus de la page assombrie. Elle dit : « Les prochaines synchronisations ne liront plus rien : les nouveautés, les changements et les retraits faits sur OpenAgenda n'arriveront plus. Une synchronisation déjà en cours se termine normalement. Après 3 jours de pause, un e-mail de rappel part chaque jour. À la reprise, la première synchronisation lit tout ce qui a changé pendant la pause : elle peut s'arrêter sur le budget de lectures, et le garde-fou des masquages se déclenche plus facilement. » Puis les boutons « Annuler » et « Mettre en pause ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/02-mettre-en-pause-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Mettre l'import en pause ? », ouverte au-dessus de la page assombrie. Elle dit : « Les prochaines synchronisations ne liront plus rien : les nouveautés, les changements et les retraits faits sur OpenAgenda n'arriveront plus. Une synchronisation déjà en cours se termine normalement. Après 3 jours de pause, un e-mail de rappel part chaque jour. À la reprise, la première synchronisation lit tout ce qui a changé pendant la pause : elle peut s'arrêter sur le budget de lectures, et le garde-fou des masquages se déclenche plus facilement. » Puis les boutons « Annuler » et « Mettre en pause ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> « Mettre l'import en pause » ouvre une fenêtre qui dit d'abord ce qui va se passer : plus aucune lecture, une synchronisation en cours qui se termine, un rappel par e-mail après trois jours, et une première synchronisation plus lourde à la reprise. Le focus est d'abord sur « Annuler », le choix sans risque.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/03-en-pause-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page de l'import après la pause. En haut, la ligne de statut « L'import est en pause. Les prochaines synchronisations ne liront rien jusqu'à sa reprise. » Le bandeau rouge dit maintenant « L'import est en pause : reprenez-le pour qu'il réessaie. ». Dans le bloc « État », le badge jaune « En pause depuis le 18 décembre 2026 à 09:10 » à côté du titre, puis le bouton plein « Reprendre l'import » et sa phrase : « Rien n'est perdu : la prochaine synchronisation lit tout ce qui a changé depuis la pause. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/03-en-pause-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone, après la pause : la ligne de statut « L'import est en pause… », puis le bandeau rouge et sa nouvelle phrase, « L'import est en pause : reprenez-le pour qu'il réessaie. », et le bloc « État » : le badge jaune « En pause depuis le 18 décembre 2026 à 09:10 », le bouton plein « Reprendre l'import » et sa phrase d'aide. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> L'import en pause : la ligne de statut le dit, le badge donne la date, et le même bouton devient « Reprendre l'import », en gardant le focus. Le bandeau change ses mots : en pause, il ne promet plus que « la suivante réessaiera », il dit de reprendre l'import.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/04-reduire-la-fenetre-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Réduire la fenêtre à 60 jours ? », au-dessus de la page assombrie : « 848 événements importés en ligne ont au moins une date au-delà du 16 février 2027. Ils restent en ligne pour l'instant. Quand son organisateur modifie l'un d'eux sur OpenAgenda, la synchronisation suivante lui retire ses dates au-delà de 60 jours. 37 d'entre eux n'ont aucune date avant : ils seraient masqués. » Puis les boutons « Annuler » et « Réduire à 60 jours ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/04-reduire-la-fenetre-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Réduire la fenêtre à 60 jours ? », au-dessus de la page assombrie : « 848 événements importés en ligne ont au moins une date au-delà du 16 février 2027. Ils restent en ligne pour l'instant. Quand son organisateur modifie l'un d'eux sur OpenAgenda, la synchronisation suivante lui retire ses dates au-delà de 60 jours. 37 d'entre eux n'ont aucune date avant : ils seraient masqués. » Puis les boutons « Annuler » et « Réduire à 60 jours ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> La fenêtre dit jusqu'où dans le temps l'import lit les dates. L'agrandir est enregistré aussitôt. La réduire demande une confirmation, avec le nombre d'événements touchés : rien ne change tout de suite, mais chacun perdra ses dates trop lointaines à sa prochaine modification sur OpenAgenda.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/05-l-historique-desktop.jpg" width="1280" height="800" loading="lazy" alt="La section « Historique des synchronisations » : « 5 synchronisations. Les plus récentes d'abord. », puis un tableau aux colonnes Date, Durée, Statut, Lus, Créés, Mis à jour, Retirés, Erreurs et Rapport. 17/12/2026 04:30, Changements du jour, 11 min, Échouée, 320 lus, 3 erreurs ; 16/12, Réussie, 1 480 lus, 26 créés, 212 mis à jour, 9 retirés ; 15/12, Partielle, 1 h 00, 90 000 lus ; 14/12, Réussie ; 13/12/2026 03:00, Lecture complète, 3 h 10, Réussie, 21 000 lus, 20 480 créés. Chaque ligne a un bouton « Voir ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/05-l-historique-mobile.jpg" width="360" height="740" loading="lazy" alt="L'historique sur téléphone : « 5 synchronisations. Les plus récentes d'abord. », puis une carte par synchronisation : la date en titre, le mode, la durée, le statut, les cinq nombres, et le lien « Voir le rapport ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> L'historique des synchronisations, les plus récentes d'abord : la date et le mode, la durée, le statut (toujours une icône et un mot), puis les nombres lus, créés, mis à jour, retirés et les erreurs. Un tableau sur ordinateur, des cartes sur téléphone ; chaque ligne mène au rapport.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/06-le-rapport-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Synchronisation du 13/12/2026 03:00 » : le lien « Retour à l'import », le badge « Réussie » et « Lecture complète », le début, la fin et la durée (3 h 10), puis cinq tuiles : 21 000 lus, 20 480 créés, 0 mis à jour, 0 retiré, 0 erreur. Dessous, « Ce que sont devenus les événements lus » (Créés 20 480, Déjà passés 100, Refusés 420), « Événements refusés, par motif » (En ligne uniquement 300, Hors de France 120), et le début de « Mots-clés non reconnus » : brocante (42), 2026 (17), vide-grenier (9), contes (7). Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/06-le-rapport-mobile.jpg" width="360" height="740" loading="lazy" alt="La même page sur téléphone : le lien « Retour à l'import », le titre « Synchronisation du 13/12/2026 03:00 », le badge « Réussie », « Lecture complète », le début, la fin, la durée, et les premières tuiles : 21 000 lus, 20 480 créés. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">6</span> Le rapport d'une synchronisation, traduit en français : les cinq nombres, puis seulement les parties qui ont quelque chose à dire. Ici, la première importation : ce que sont devenus les événements lus, les refus et leurs motifs, les mots-clés que l'import n'a pas reconnus (à ajouter dans « Catégories » s'ils le méritent), et le classement.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/91/07-le-garde-fou-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page de l'import, un bandeau rouge en haut : « Des masquages attendent votre décision ». « La synchronisation terminée le 18 décembre 2026 à 04:58 a retenu 412 masquages : plus que le garde-fou n'en accepte en une fois. Les événements concernés restent en ligne. Si cette vague est réelle (une structure qui retire sa saison, par exemple), lancez la commande ci-dessous sur le serveur. Sinon, ne faites rien et signalez-le à OpenAgenda. », puis la commande « php bin/console app:openagenda:sync --accept-mass-hiding=412 » et le lien « Lire le rapport de cette synchronisation ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/91/07-le-garde-fou-mobile.jpg" width="360" height="740" loading="lazy" alt="Le même bandeau sur téléphone : « Des masquages attendent votre décision », 412 masquages retenus, les événements restent en ligne, ce qu'il faut faire, la commande « php bin/console app:openagenda:sync --accept-mass-hiding=412 » et le lien « Lire le rapport de cette synchronisation ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">7</span> Quand une synchronisation voudrait masquer trop d'événements d'un coup, le garde-fou les retient et le bandeau le dit : les événements restent en ligne. Si la vague est réelle, il donne la commande exacte à lancer sur le serveur ; accepter ne se fait jamais d'un clic dans le navigateur.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="alertes" aria-labelledby="alertes-titre">
+      <h2 id="alertes-titre">Les alertes</h2>
+      <div class="prose"><p>Quand quelque chose cloche, un bandeau s'affiche en haut de la page « Import ». Il dit ce qui s'est passé, ce qui va se passer et quoi faire. Une seule alerte à la fois : la plus grave.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les alertes de l'import, de la plus grave à la moins grave">
+        <table>
+          <thead><tr><th scope="col">Alerte</th><th scope="col">Quand</th><th scope="col">Ce qui l'efface</th></tr></thead>
+          <tbody>
+            <tr><td>Échec</td><td>La dernière synchronisation terminée a échoué (OpenAgenda n'a pas répondu, par exemple).</td><td>Une synchronisation réussie ou partielle plus récente.</td></tr>
+            <tr><td>Des masquages attendent</td><td>Le garde-fou a retenu plus de masquages qu'il n'en accepte en une fois : les événements restent en ligne.</td><td>La même chose.</td></tr>
+            <tr><td>Interrompue</td><td>La dernière synchronisation s'est arrêtée en route (le serveur a redémarré, par exemple).</td><td>La même chose.</td></tr>
+            <tr><td>Partielles en série</td><td>Les trois dernières synchronisations se sont arrêtées sur le budget de lectures.</td><td>Une synchronisation réussie.</td></tr>
+            <tr><td>Semble arrêtée</td><td>Une synchronisation est « en cours » depuis plus de 5 heures.</td><td>Sa fin.</td></tr>
+            <tr><td>Plus de synchronisation</td><td>Aucune n'a démarré depuis 36 heures, alors que l'import n'est pas en pause : la tâche planifiée ne tourne sans doute plus.</td><td>Un démarrage.</td></tr>
+            <tr><td>Rappel de pause</td><td>L'import est en pause depuis plus de 3 jours. Une simple information, pas une erreur.</td><td>La reprise.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="prose">
+        <li><strong>Pas de bouton « Ignorer »</strong> : une alerte dure tant que la situation dure, et disparaît seule quand elle est réglée. L'état de la base fait foi.</li>
+        <li><strong>Les mots tiennent compte de la pause.</strong> Après un échec, le bandeau dit « La suivante réessaiera » ; en pause, il dit « L'import est en pause : reprenez-le pour qu'il réessaie. », car aucune ne réessaiera.</li>
+        <li><strong>Les 36 heures comptent depuis la reprise</strong>, si elle est plus récente que la dernière synchronisation : reprendre après cinq jours de pause ne déclenche pas une fausse alerte.</li>
+        <li><strong>L'alerte se voit aussi dans le menu</strong> : l'entrée « Import » porte un triangle, et son nom dit « Import, 1 alerte » aux lecteurs d'écran, depuis n'importe quelle page de l'administration.</li>
+      </ul>
+    </section>
+
+    <section id="pause" aria-labelledby="pause-titre">
+      <h2 id="pause-titre">La pause et la reprise</h2>
+      <div class="prose">
+        <p>Mettre l'import en pause sert pendant une panne chez OpenAgenda, ou quand des données semblent fausses. Une fenêtre dit d'abord ce qui va se passer : plus rien n'est lu, une synchronisation déjà en cours se termine, un e-mail de rappel part chaque jour après trois jours, et la première synchronisation après la reprise lira tout ce qui a changé pendant la pause, ce qui coûte plus de lectures et déclenche plus facilement le garde-fou.</p>
+        <p>Reprendre n'a pas de fenêtre : rien n'est perdu, la synchronisation suivante repart de là où la dernière s'était arrêtée.</p>
+      </div>
+      <div class="note"><p>Aucune synchronisation ne se lance depuis le navigateur. Celle d'une nuit peut durer une heure, la première importation plusieurs : la tâche planifiée et la ligne de commande s'en chargent. « Relancer » l'import veut donc dire le reprendre après une pause.</p></div>
+    </section>
+
+    <section id="fenetre" aria-labelledby="fenetre-titre">
+      <h2 id="fenetre-titre">La fenêtre d'import</h2>
+      <div class="prose">
+        <p>La fenêtre dit jusqu'où dans le temps l'import lit les dates : 90 jours par défaut, de 7 à 365. Un événement dont toutes les dates sont plus loin n'est pas importé.</p>
+      </div>
+      <ul class="prose">
+        <li><strong>L'agrandir est enregistré aussitôt.</strong> Les jours ajoutés sont lus par les synchronisations suivantes, quatorze jours à la fois.</li>
+        <li><strong>La réduire demande une confirmation, avec un nombre.</strong> Rien ne change tout de suite : les événements déjà en ligne restent en ligne. Mais quand l'organisateur de l'un d'eux le modifie sur OpenAgenda, la synchronisation suivante lui retire ses dates trop lointaines, et le masque s'il n'en garde aucune. La fenêtre dit combien d'événements sont concernés, et combien seraient masqués.</li>
+      </ul>
+    </section>
+
+    <section id="images-importees" aria-labelledby="images-importees-titre">
+      <h2 id="images-importees-titre">Les images importées</h2>
+      <div class="prose">
+        <p>Les images des événements importés sont affichées depuis OpenAgenda (issue #66). Un bouton les masque partout : fiches, cartes, accueil. Rien n'est supprimé, et les photos envoyées par les structures ne sont pas concernées.</p>
+        <p>Les deux sens n'ont pas le même risque, donc pas la même confirmation. <strong>Masquer agit aussitôt</strong>, sans fenêtre : c'est l'action de sécurité, par exemple après la plainte d'un photographe. <strong>Les afficher de nouveau demande de confirmer</strong> : elles reviennent partout, tout de suite.</p>
+      </div>
+    </section>
+
+    <section id="historique" aria-labelledby="historique-titre">
+      <h2 id="historique-titre">L'historique et les rapports</h2>
+      <ul class="prose">
+        <li><strong>Un tableau des synchronisations</strong>, les plus récentes d'abord, vingt par page : la date et le mode (lecture complète ou changements du jour), la durée, le statut, puis les nombres lus, créés, mis à jour, retirés et les erreurs. Sur téléphone, une carte par synchronisation.</li>
+        <li><strong>Le statut a toujours une icône et un mot</strong> : Réussie, Partielle, Échouée, Refusée par le garde-fou, Interrompue, En cours. Jamais la couleur seule.</li>
+        <li><strong>Une page par synchronisation</strong> traduit son rapport en français, et ne montre que les parties qui ont quelque chose à dire : pourquoi elle s'est arrêtée, ce que sont devenus les événements lus, les refus par motif, les erreurs par type, les retraits, le garde-fou, le classement.</li>
+        <li><strong>Les mots-clés que l'import n'a pas reconnus</strong> y sont comptés (« brocante », 42 fois) avec un lien vers « Catégories » : s'ils le méritent, l'équipe les ajoute à une sous-catégorie (issue #90).</li>
+        <li><strong>Toutes les heures sont celles de Paris</strong>, quel que soit le fuseau de l'ordinateur qui ouvre la page.</li>
+      </ul>
+    </section>
+
+    <section id="decisions" aria-labelledby="decisions-titre">
+      <h2 id="decisions-titre">Les décisions</h2>
+      <div class="prose"><p>Prises avec Flavie le 17/12/2026, avant d'écrire le code, puis ajustées à la relecture du plan.</p></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Les décisions de l'issue #91">
+        <table>
+          <thead><tr><th scope="col">Décision</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td>« Relancer » veut dire « Reprendre » après une pause ; aucune synchronisation ne se lance depuis le navigateur.</td><td>Une synchronisation peut durer une heure, la première plusieurs : une page web n'est pas faite pour l'attendre. La tâche planifiée et la ligne de commande s'en chargent.</td></tr>
+            <tr><td>L'alerte sur la page et dans le menu.</td><td>Un problème doit se voir sans aller le chercher, depuis n'importe quelle page de l'administration.</td></tr>
+            <tr><td>Un tableau, et une page par synchronisation.</td><td>Le tableau montre la tendance d'un coup d'œil ; le rapport détaillé a besoin de place.</td></tr>
+            <tr><td>Une date de reprise enregistrée.</td><td>Sans elle, reprendre après une longue pause déclencherait aussitôt l'alerte « plus de synchronisation depuis 36 heures ».</td></tr>
+            <tr><td>Les mots de l'alerte changent avec la pause.</td><td>Ne jamais promettre « la suivante réessaiera » quand aucune ne passera.</td></tr>
+            <tr><td>Une confirmation pour réduire la fenêtre, avec le nombre d'événements touchés ; aucune pour l'agrandir.</td><td>Réduire a un effet différé, invisible le jour même : il fallait le dire avec un chiffre.</td></tr>
+            <tr><td>Masquer les images sans confirmation, les afficher avec.</td><td>La confirmation va à l'action risquée, pas à l'action de sécurité.</td></tr>
+            <tr><td>Accepter les masquages retenus par le garde-fou reste une commande sur le serveur ; le bandeau la donne.</td><td>Masquer des centaines d'événements d'un clic serait trop facile à faire par erreur.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="essais" aria-labelledby="essais-titre">
+      <h2 id="essais-titre">Ce que les essais ont montré</h2>
+      <ul class="prose">
+        <li><strong>Un essai sur une copie de la base</strong>, avec la vraie API : quelques synchronisations ajoutées à la main, l'alerte sur la page et dans le menu, une pause posée depuis l'écran puis respectée par la commande (« Import en pause : rien n'a été lu »), une reprise, la fenêtre agrandie puis réduite avec son vrai nombre d'événements, et les images masquées puis affichées de nouveau sur la fiche d'un événement.</li>
+        <li><strong>Cet essai a trouvé un vrai bug.</strong> La page d'une synchronisation interrompue ne s'affichait pas : la base gardait, comme raison d'arrêt, une phrase écrite pour les journaux du serveur, et l'écran attendait un code qu'il sait traduire. L'API n'envoie plus que des codes connus, sinon rien, et l'écran sait afficher une raison qu'il ne connaît pas. Les tests de bout en bout, eux, utilisaient des données trop propres pour le voir.</li>
+        <li><strong>La relecture de l'écran par Flavie</strong> a donné quatre idées, dont trois appliquées : le champ de la fenêtre rétréci, avec « Enregistrer » sur la même ligne ; le badge d'état et le bouton de pause regroupés en haut du bloc « État » ; un texte « aucune synchronisation » qui apparaissait deux fois. Un interrupteur pour les images a été écarté : il aurait donné la même apparence à deux actions qui n'ont pas le même risque.</li>
+        <li><strong>Un bouton ne voulait pas rétrécir.</strong> Le bouton commun d'Epika prend toute la largeur, et la classe qui devait l'annuler perdait contre elle à cause de l'ordre du fichier CSS généré. Une largeur maximale, une autre propriété, s'applique à coup sûr.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="limites-titre">
+      <h2 id="limites-titre">Les limites</h2>
+      <ul class="prose">
+        <li><span class="pill part">Assumé</span> Aucune synchronisation ne se lance depuis le navigateur. Si le besoin apparaît, il faudra une file de tâches et un processus dédié.</li>
+        <li><span class="pill part">Assumé</span> Accepter les masquages retenus par le garde-fou se fait en ligne de commande ; l'écran donne la commande exacte.</li>
+        <li><span class="pill part">Assumé</span> L'alerte « plus de synchronisation depuis 36 heures » ne se voit que si quelqu'un ouvre l'administration : l'e-mail d'alerte est envoyé par une synchronisation, donc pas quand aucune ne tourne.</li>
+        <li><span class="pill todo">Plus tard</span> Une surveillance extérieure de la tâche planifiée, qui attend un signal chaque nuit et prévient s'il manque.</li>
+        <li><span class="pill todo">Plus tard</span> Savoir qui a mis l'import en pause ou masqué les images : ce sera le journal des actions (#92).</li>
+      </ul>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Les routes, la règle unique des alertes et des réglages, des codes plutôt que des phrases, l'accessibilité, les tests : pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+
+        <section id="api" aria-labelledby="api-titre">
+          <h2 id="api-titre">Les routes de l'API</h2>
+          <div class="prose"><p>Toutes sous <code>/api/admin</code>, réservées à <code>ROLE_ADMIN</code> deux fois : par l'adresse (<code>access_control</code>) et par la <code>security</code> de chaque opération API Platform. Aucune réponse n'est gardée en cache (<code>Cache-Control: private, no-store</code>).</p></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Les routes de l'administration de l'import">
+            <table>
+              <thead><tr><th scope="col">Route</th><th scope="col">Ce qu'elle fait</th></tr></thead>
+              <tbody>
+                <tr><td><code>GET /admin/import</code></td><td>L'état : la pause et sa date, la fenêtre, les images, la première importation faite ou non, la synchronisation en cours, la dernière terminée, la dernière réussie, les lectures des dernières 24 heures sur 90 000, et l'alerte.</td></tr>
+                <tr><td><code>POST /admin/import/pause</code>, <code>/resume</code></td><td>Répondent avec l'état entier. Idempotentes : déjà en pause, la date de la première pause est gardée.</td></tr>
+                <tr><td><code>PATCH /admin/import</code></td><td>JSON Merge Patch sur <code>windowDays</code> et <code>importedImagesShown</code>. Un champ absent garde sa valeur ; <code>null</code>, un texte ou un décimal donnent un 422, et rien n'est enregistré.</td></tr>
+                <tr><td><code>GET /admin/import/window-impact?days=</code></td><td>Le nombre d'événements importés en ligne qui ont une date au-delà, et de ceux qui n'en ont aucune avant : la fenêtre de confirmation d'une réduction.</td></tr>
+                <tr><td><code>GET /admin/import/runs?page=</code></td><td>Vingt synchronisations par page, de la plus récente à la plus ancienne. Une page invalide donne un 422, jamais une erreur 500.</td></tr>
+                <tr><td><code>GET /admin/import/runs/{id}</code></td><td>Une synchronisation et son rapport, en vue typée : les clés inconnues sont ignorées, et les mots-clés non reconnus rendus en paires (une clé de tableau PHP « 2026 » serait devenue un entier).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sante" aria-labelledby="sante-titre">
+          <h2 id="sante-titre">Une seule règle pour les alertes</h2>
+          <ul class="prose">
+            <li><strong><code>ImportHealth</code> est une fonction pure</strong> : elle reçoit l'état, les dernières synchronisations et l'heure, et rend l'alerte la plus grave, ou rien. Pas de base, pas d'horloge cachée : chaque seuil se teste à la seconde près (exactement 36 heures, exactement 5 heures, exactement 3 jours).</li>
+            <li><strong>L'e-mail et l'écran décident pareil.</strong> <code>SyncAlert</code>, qui envoie l'e-mail, appelle les mêmes méthodes au lieu de garder ses propres règles, et un test fait passer les mêmes scénarios dans les deux.</li>
+            <li><strong>Une colonne <code>resumed_at</code></strong>, écrite à chaque reprise, par l'écran comme par la commande. L'alerte « plus de synchronisation » compte ses 36 heures depuis la plus récente des deux dates : le dernier démarrage ou la reprise.</li>
+            <li><strong>L'API rend aussi la pause</strong>, et l'écran choisit sa phrase selon le couple alerte et pause : un test par combinaison.</li>
+          </ul>
+        </section>
+
+        <section id="reglages" aria-labelledby="reglages-titre">
+          <h2 id="reglages-titre">Une seule règle par réglage</h2>
+          <ul class="prose">
+            <li><strong><code>ImportSettings</code></strong> porte la pause, la reprise, la fenêtre et les images. Chaque méthode relit la ligne d'état, applique la règle de l'entité, puis enregistre. Les quatre commandes et l'API l'appellent : une fenêtre hors de 7 à 365 est refusée au même endroit.</li>
+            <li><strong>Une pause posée pendant une synchronisation n'est pas écrasée.</strong> La synchronisation lit la pause à son début et n'écrit jamais ces colonnes ; Doctrine n'enregistre que les colonnes changées. Un test le prouve avec les points de reprise écrits en cours de route.</li>
+            <li><strong>Deux administratrices qui changent la fenêtre en même temps</strong> : la dernière gagne. C'est acceptable pour un réglage, et l'écran relit l'état après chaque action.</li>
+          </ul>
+        </section>
+
+        <section id="codes" aria-labelledby="codes-titre">
+          <h2 id="codes-titre">Des codes, jamais des phrases</h2>
+          <ul class="prose">
+            <li><strong>L'API n'envoie que des codes connus</strong> pour la raison d'arrêt et la décision du garde-fou (<code>StopReason::tryFrom()</code>), sinon <code>null</code>. Une phrase écrite pour les journaux du serveur ne traverse plus jusqu'à l'écran.</li>
+            <li><strong>L'écran traduit chaque code</strong>, et rend un code inconnu lisible au lieu de planter (<code>labelOf</code>).</li>
+            <li><strong>Un fichier JSON commité</strong> liste les valeurs des énumérations PHP (statuts, modes, motifs de refus, résultats, raisons d'arrêt). Un test PHPUnit échoue s'il diffère des énumérations ; un test Vitest échoue si une valeur n'a pas de libellé français. Les deux jobs de la CI restent séparés.</li>
+          </ul>
+        </section>
+
+        <section id="accessibilite" aria-labelledby="accessibilite-titre">
+          <h2 id="accessibilite-titre">L'accessibilité</h2>
+          <ul class="prose">
+            <li><strong>Le bandeau d'alerte n'a pas <code>role="alert"</code></strong> : il serait annoncé brutalement à chaque ouverture de la page. C'est un bloc avec un titre, trouvé par la liste des titres. La ligne de statut, présente dès l'ouverture, annonce le résultat des actions.</li>
+            <li><strong>L'alerte du menu est dans le nom du lien</strong> (« Import, 1 alerte »), avec une icône : jamais une pastille de couleur seule.</li>
+            <li><strong>Le bouton de pause garde le focus</strong> quand il devient « Reprendre l'import » ; dans les fenêtres de confirmation, le focus va d'abord sur « Annuler », et Échap les ferme.</li>
+            <li><strong>Le badge d'état est à côté du titre, pas dedans</strong> : le titre reste « État » dans la liste des titres.</li>
+            <li><strong>Le texte agrandi à 200 %</strong> ne fait apparaître aucune barre de défilement horizontale : la liste des faits passe sur une colonne, et ses valeurs longues vont à la ligne.</li>
+            <li><strong>L'audit axe</strong> passe à 320, 360, 1 024 et 1 280 pixels, en clair et en sombre.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les tests</h2>
+          <ul class="prose">
+            <li><strong>PHPUnit</strong> : chaque route (401, 403, l'effet en base, la réponse), la fenêtre aux bornes (6, 7, 365, 366), la pause idempotente, chaque alerte à sa frontière, les mots-clés « 2026 » rendus en texte, et une raison d'arrêt inconnue rendue vide.</li>
+            <li><strong>Vitest</strong> : les mots du service (statuts, alertes, durées, pluriels), la page (pause, reprise, fenêtre refusée, images, alertes), la page d'un rapport (parties absentes quand elles sont vides), le menu marqué.</li>
+            <li><strong>Playwright</strong>, dans un vrai navigateur : 18 tests pour l'écran, dont la pause au clavier et l'alerte dans le menu. Toute la suite avant la pull request : 442 tests.</li>
+            <li><strong>Chaque règle vérifiée en la cassant</strong> : un test doit échouer, et un témoin qui ne change rien doit passer.</li>
+            <li><strong>La suite complète a attrapé un oubli.</strong> Les autres pages de l'administration demandent maintenant l'état de l'import pour leur menu ; sans réponse prévue, leur test « la console reste vide » échouait. Une réponse calme par défaut dans les tests a réglé les sept.</li>
+          </ul>
+        </section>
+
+        <section id="fichiers" aria-labelledby="fichiers-titre">
+          <h2 id="fichiers-titre">Les fichiers et les pull requests</h2>
+          <ul class="prose">
+            <li><code>Service/OpenAgenda/Health/ImportHealth</code> : les alertes ; <code>Service/OpenAgenda/ImportSettings</code> : les réglages, partagés avec les commandes.</li>
+            <li><code>Dto/AdminImport…</code> : les vues de l'état, de l'historique et du rapport.</li>
+            <li><code>components/admin/import/</code> (<code>ImportAdmin</code>, <code>ImportWindowForm</code>, <code>ImportRunHistory</code>, <code>ImportRunReport</code>), <code>hooks/use-admin-import.ts</code> et <code>services/admin-import.ts</code> : l'écran, ses appels et tous ses mots.</li>
+          </ul>
+          <ul class="prs">
+            <li><span class="num">#305</span><span>L'API : l'état et ses alertes, la pause, la fenêtre et les images, l'historique et les rapports.</span></li>
+            <li><span class="num">#306</span><span>L'écran : la page « Import », ses fenêtres de confirmation, l'historique, la page d'un rapport et l'alerte dans le menu.</span></li>
+          </ul>
+        </section>
+
+      </div>
+    </details>
+
+    <section id="appris" aria-labelledby="appris-titre">
+      <h2 id="appris-titre">Ce que ce travail a appris</h2>
+      <ul class="prose">
+        <li><strong>Une alerte doit dire quoi faire</strong>, et ses mots doivent rester vrais dans chaque situation : en pause, « la suivante réessaiera » aurait été faux.</li>
+        <li><strong>Les vraies données trouvent ce que les données propres cachent.</strong> L'essai sur une copie de la base a fait tomber une page que tous les tests trouvaient correcte.</li>
+        <li><strong>Une confirmation se place selon le risque</strong>, pas selon l'habitude : sur l'action qui expose, pas sur celle qui protège.</li>
+      </ul>
+    </section>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">La suite</h2>
+      <div class="prose"><p>L'administration continue avec le tableau de bord global et le journal des actions (#92), qui dira aussi qui a mis l'import en pause ou masqué les images.</p></div>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="90-gerer-les-categories.html" rel="prev"><span>← Issue précédente</span><strong>#90 Gérer les catégories</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
