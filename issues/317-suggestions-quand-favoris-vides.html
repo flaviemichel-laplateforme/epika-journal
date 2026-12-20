@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Des événements à découvrir sans favori (#317) · Journal d'Epika</title>
+<meta name="description" content="Préparation du bilan de l'issue #317 : quand « Mes favoris » est vide, découvrir des événements près de sa ville, sans utiliser sa position ni son adresse IP.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 3 · issue #317 · PR #336 · bilan préparé pendant la CI</p>
+    <h1>Des événements à découvrir quand les favoris sont vides</h1>
+    <p class="lede">Quand une personne n'a aucun favori à venir, Epika lui propose des événements autour de sa ville. Elle peut en garder un d'un cœur et le voir apparaître aussitôt dans sa liste, sans recharger la page.</p>
+    <dl class="facts">
+      <div class="fact"><dt>cartes suggérées au maximum</dt><dd>3</dd></div>
+      <div class="fact"><dt>pages qui partagent les suggestions</dt><dd>2</dd></div>
+      <div class="fact"><dt>tests Vitest ciblés</dt><dd>39</dd></div>
+      <div class="fact"><dt>tests Playwright ciblés</dt><dd>46</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit la personne</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Les choix d'interface</a></li>
+        <li><a href="#vie-privee">La ville, pas la position</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#requete">Une demande seulement si utile</a></li>
+            <li><a href="#ajout-retrait">Ajouter et retirer, deux gestes différents</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">La pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit la personne</h2>
+      <ol class="pipeline">
+        <li><div><strong>Elle n'a aucun favori à venir</strong><span>« Mon espace » explique que la liste est vide et pourquoi. La page « Mes favoris » montre un cœur et précise qu'un événement quitte la liste une fois passé.</span></div></li>
+        <li><div><strong>Sa ville par défaut est connue</strong><span>Jusqu'à trois événements à découvrir apparaissent, avec le rayon utilisé et un lien vers la recherche complète autour de cette ville.</span></div></li>
+        <li><div><strong>Elle garde un événement</strong><span>Le cœur se remplit. Le nouvel événement remplace aussitôt les suggestions dans « Mon espace », ou l'état vide de « Mes favoris », sans rechargement.</span></div></li>
+        <li><div><strong>Elle retire un favori</strong><span>La carte reste à sa place jusqu'à la prochaine visite : le focus ne saute pas et la personne peut changer d'avis.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Les deux pages réutilisent <strong>le même composant</strong> de suggestions. Si la ville manque, si aucun événement n'est proposé ou si la demande échoue, l'écran garde une sortie claire vers la recherche. « Mon espace » propose aussi d'indiquer sa ville dans « Mes informations ».</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API et un compte fictif. Sur ordinateur à gauche, sur téléphone à droite.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #317">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/317/01-mon-espace-suggestions-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bloc « Mes favoris » de « Mon espace » : aucun favori à venir, puis trois suggestions près de Toulon dans un rayon de 20 km, chacune avec un cœur. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/317/01-mon-espace-suggestions-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bloc « Mes favoris » de « Mon espace » : aucun favori à venir, puis trois suggestions près de Toulon dans un rayon de 20 km, chacune avec un cœur. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Sans favori à venir, « Mon espace » explique pourquoi et propose trois événements proches. Le titre précise le rayon réellement utilisé; chaque petite carte garde son cœur.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/317/02-mes-favoris-suggestions-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes favoris » vide : un cœur, une phrase sur les événements passés, trois suggestions près de Toulon dans un rayon de 20 km, et le lien vers les événements autour de la ville. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/317/02-mes-favoris-suggestions-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes favoris » vide : un cœur, une phrase sur les événements passés, trois suggestions près de Toulon dans un rayon de 20 km, et le lien vers les événements autour de la ville. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> La page « Mes favoris » garde son explication, avec les mêmes suggestions et le chemin vers toute la recherche autour de Toulon.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/317/03-favori-ajoute-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bloc « Mes favoris » de « Mon espace » après l'ajout du concert en plein air : une carte de favori avec le cœur plein. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/317/03-favori-ajoute-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bloc « Mes favoris » de « Mon espace » après l'ajout du concert en plein air : une carte de favori avec le cœur plein. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Un toucher sur le cœur suffit : l'événement rejoint aussitôt « Mes favoris » et les suggestions disparaissent, sans recharger la page.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Décisions de l'issue</p><h2 id="choix-titre">Une aide, pas une impasse</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Le cœur reste familier</h3><p>Chaque suggestion utilise le même bouton que les autres cartes : son nom accessible reste stable et <code>aria-pressed</code> dit si l'événement est gardé. Le cœur de l'état vide est décoratif; les mots disent pourquoi la liste est vide.</p></div>
+        <div class="box"><h3>Pas de bouton en double</h3><p>Quand des suggestions sont présentes, le lien placé après les cartes mène à la recherche autour de la ville. Sans suggestion, « Mes favoris » n'affiche qu'un bouton de découverte en contour.</p></div>
+        <div class="box"><h3>Le passé n'est pas oublié</h3><p>Un favori passé reste enregistré mais quitte la liste des événements à venir. Une phrase le précise; il n'y a pas d'onglet « passés » et l'API ne change pas.</p></div>
+        <div class="box"><h3>Le chargement garde sa place</h3><p>Des cartes grises de taille comparable occupent l'espace pendant la demande. Le lecteur d'écran entend « Chargement des suggestions… », pas le contenu décoratif du squelette.</p></div>
+      </div>
+    </section>
+
+    <section id="vie-privee" aria-labelledby="vie-privee-titre">
+      <h2 id="vie-privee-titre">La ville, pas la position</h2>
+      <p class="prose">Les suggestions partent uniquement de la ville que la personne a choisie dans « Mes informations ». Epika ne demande pas sa position et n'utilise pas son adresse IP pour remplir ce bloc. Le rayon suit la réponse de l'API d'accueil : 20 km, puis 50, puis 100, et enfin les sélections nationales si la ville ne peut pas être localisée ou si le catalogue local est trop petit.</p>
+      <p class="prose">Sans ville, les suggestions ne sont pas demandées. « Mon espace » propose « Autour de moi » via la recherche — la position n'est demandée qu'après le geste de la personne — ainsi que le lien pour renseigner une ville par défaut.</p>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le cache, les états, les tests et la livraison, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="requete" aria-labelledby="requete-titre">
+          <h2 id="requete-titre">Une demande seulement si utile</h2>
+          <p class="prose"><code>FavoriteSuggestions</code> partage le rendu entre « Mon espace » et « Mes favoris ». Le hook <code>useFavoriteSuggestions</code> n'est activé que si aucun favori à venir n'est affiché et qu'une ville est connue. Il appelle <code>GET /api/home?city=…</code>, réutilise la réponse mise en cache cinq minutes par ville, et ne retente pas silencieusement en cas d'échec.</p>
+          <p class="prose">L'API d'accueil existe déjà : aucune nouvelle route ni modification de la réponse n'a été nécessaire. Le titre annonce la portée reçue, et la liste a un nom accessible distinct des favoris.</p>
+        </section>
+
+        <section id="ajout-retrait" aria-labelledby="ajout-retrait-titre">
+          <h2 id="ajout-retrait-titre">Ajouter et retirer, deux gestes différents</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Effet des gestes sur le cache des favoris">
+            <table>
+              <thead><tr><th scope="col">Geste</th><th scope="col">Cœur</th><th scope="col">Liste visible</th></tr></thead>
+              <tbody>
+                <tr><td>Ajout réussi</td><td>Se remplit de façon optimiste, puis l'API confirme</td><td>Les requêtes actives sont invalidées : la carte apparaît aussitôt, sans recharger la page</td></tr>
+                <tr><td>Retrait</td><td>Se vide</td><td>La carte reste affichée jusqu'à la prochaine visite, pour garder le focus et laisser la personne se raviser</td></tr>
+                <tr><td>Ajout refusé</td><td>Revient à son état précédent</td><td>Aucun rechargement inutile; le message d'erreur reste annoncé</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">Une mutation du test unitaire neutralise volontairement l'invalidation après ajout : le test échoue alors parce que la deuxième lecture de la liste n'a pas lieu. C'est la contre-épreuve que la règle dépend bien du code.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <div class="grid2">
+            <div class="box"><h3>Vitest · 39 réussis</h3><ul>
+              <li>Les suggestions avec ville, sans ville, sans résultat et en cas d'erreur</li>
+              <li>Aucun appel sans ville ni quand il existe déjà un favori à venir</li>
+              <li>Le cache rafraîchi après un ajout, le retrait qui conserve la carte</li>
+              <li>L'icône cœur de l'état vide, la loupe inchangée ailleurs</li>
+            </ul></div>
+            <div class="box"><h3>Playwright · 46 réussis</h3><ul>
+              <li>Les deux pages, leurs replis et l'ajout immédiat depuis les suggestions</li>
+              <li>Erreur réseau, ville sans résultat, et absence de requête sans ville</li>
+              <li>axe à 320, 360, 1024 et 1280 px; texte à 200 % à 320 px</li>
+              <li>Décalage de mise en page inférieur à 0,01 pendant le chargement, aux deux pages et deux largeurs</li>
+            </ul></div>
+          </div>
+          <p class="prose">TypeScript et ESLint passent également. Les tests navigateur tournent sur le build de production avec des réponses d'API fictives.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">La pull request</h2>
+          <ul class="prs">
+            <li><span class="num">#336</span><span>Frontend seulement : suggestions dans « Mon espace » et « Mes favoris », ajout immédiat, états de repli, tests et documentation. La PR ferme #317 à sa fusion.</span></li>
+          </ul>
+          <p class="prose muted">Cette page est un brouillon local préparé pendant la CI de la PR. Elle n'est pas ajoutée à l'accueil du journal avant que l'issue soit terminée.</p>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Sans ville par défaut, le bloc n'utilise pas de géolocalisation automatique; la personne choisit elle-même « Autour de moi » ou renseigne sa ville.</li>
+        <li>Les suggestions sont les sélections de l'accueil, jusqu'à trois cartes, et non un historique ni une liste exhaustive des événements proches.</li>
+        <li>La CI est terminée : les contrôles backend et frontend sont verts. La PR #336 attend encore sa relecture et sa fusion; cette page pourra être publiée ensuite.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Navigation du journal">
+      <a href="273-l-interface-de-mon-espace.html" rel="prev"><span>Issue précédente</span><strong>#273 L'interface de « Mon espace »</strong></a>
+      <a class="next" href="../index.html"><span>Retour au journal</span><strong>Les issues terminées</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
