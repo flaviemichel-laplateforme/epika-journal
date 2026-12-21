@@ -61,6 +61,12 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
     <section id="issues" aria-labelledby="issues-titre">
       <hgroup><p class="eyebrow">Le journal</p><h2 id="issues-titre">Les issues terminées</h2></hgroup>
       <p class="hint"><strong>Cliquez sur une issue</strong> pour lire son bilan : le parcours, les captures d'écran, les décisions et les tests.</p>
+      <form class="issue-search" id="issue-search" role="search" aria-label="Rechercher dans le journal" hidden>
+        <label for="issue-search-input">Rechercher un bilan</label>
+        <input id="issue-search-input" type="search" name="q" autocomplete="off" placeholder="Numéro, sujet, mot-clé…">
+        <p class="issue-search-status" id="issue-search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <p class="issue-search-empty" id="issue-search-empty" hidden>Aucun bilan ne correspond à cette recherche. Essayez un autre mot ou numéro.</p>
       <div class="lot">
         <h3>Maintenance et sécurité</h3>
         <ul class="entries">
@@ -361,5 +367,6 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
   </main>
 </div>
 <script src="theme.js"></script>
+<script src="search.js"></script>
 </body>
 </html>

@@ -185,6 +185,13 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 6
 .entry-go { grid-column: 3; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 2px solid var(--navy); border-radius: 999px; color: var(--navy); font-weight: 700; font-size: .9rem; white-space: nowrap; }
 .entry a:hover .entry-go { background: var(--navy); color: var(--surface); }
 .hint { color: var(--muted); max-width: 70ch; }
+.issue-search { display: grid; gap: 6px; max-width: 36rem; }
+.issue-search label { color: var(--navy); font-weight: 700; }
+.issue-search input { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; }
+.issue-search input:focus-visible { border-color: var(--turquoise); }
+.issue-search-status { min-height: 1.5em; color: var(--muted); font-size: .9rem; }
+.issue-search-empty { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
+.issue-search[hidden], .issue-search-empty[hidden], .lot[hidden], .entry[hidden] { display: none; }
 /* A call to action in the banner of the home page */
 .cta { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--brand-accent); color: #0b0a3d; font-weight: 800; text-decoration: none; }
 .cta:hover { background: #fff; }
