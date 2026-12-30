@@ -69,6 +69,23 @@ Une scène = un nom, une légende, un texte alternatif, et `play(page, context, 
 
 Pas de défilement automatique ; sans JavaScript, les captures défilent en largeur.
 
+## Les vidéos des parcours
+
+Quatre films d'environ 45 secondes, sans son, dans `videos/` : `visiteur`, `participant`, `organisateur`, `admin`. Un bandeau **sous** l'image dit chaque étape. Tout est fictif : personnes, structures, événements ; les photos sont des dessins (`tools/videos/demo-data.mjs`), et la carte reste grise (rien ne part sur Internet).
+
+1. Ici, la fausse API des vidéos (à la place de celle d'Epika, même port) : `node tools/videos/demo-api.mjs`
+2. Dans le dépôt Epika, dossier `frontend`, Epika en production :
+   ```
+   $env:API_URL="http://127.0.0.1:4010"; npm run build; npm run start -- -p 3100
+   ```
+   Ouvrir une fois l'accueil et « Créer un événement » : la première visite peut encore montrer d'anciennes catégories gardées en cache.
+3. Ici, avec le chemin d'un `ffmpeg` (H.264), qui fabrique les fichiers `.mp4` :
+   ```
+   $env:FFMPEG="C:/chemin/vers/ffmpeg.exe"; node tools/videos/record.mjs visiteur participant organisateur admin
+   ```
+
+Un parcours = un fichier de `tools/videos/journeys/` : `open(page)` prépare les données, `play({ say, click, type, show, pause })` joue la scène ; `say("…")` change la phrase du bandeau. Les phrases et leur moment vont dans `tools/out/<parcours>.json`, pour écrire la version texte. L'ordinateur ne doit pas se mettre en veille pendant l'enregistrement.
+
 ## Déploiement
 
 Vercel, projet relié à ce dépôt : chaque push sur `main` met le site à jour.
