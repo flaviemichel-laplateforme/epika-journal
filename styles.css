@@ -191,6 +191,12 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 6
 .issue-search label { color: var(--navy); font-weight: 700; }
 .issue-search input { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; }
 .issue-search input:focus-visible { border-color: var(--turquoise); }
+/* The order of the cards (search.js): two buttons, the pressed one filled and ticked, as the theme buttons */
+.issue-sort { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.issue-sort button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 2px solid var(--navy); border-radius: 999px; background: transparent; color: var(--navy); font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.issue-sort button:hover { background: var(--tint); }
+.issue-sort button[aria-pressed="true"] { background: var(--navy); color: var(--surface); }
+.issue-sort button[aria-pressed="true"]::before { content: "✓"; }
 .issue-search-status { min-height: 1.5em; color: var(--muted); font-size: .9rem; }
 .issue-search-empty { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
 .issue-search[hidden], .issue-search-empty[hidden], .lot[hidden], .entry[hidden] { display: none; }

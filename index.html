@@ -64,6 +64,10 @@ try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || 
       <form class="issue-search" id="issue-search" role="search" aria-label="Rechercher dans le journal" hidden>
         <label for="issue-search-input">Rechercher un bilan</label>
         <input id="issue-search-input" type="search" name="q" autocomplete="off" placeholder="Numéro, sujet, mot-clé…">
+        <div class="issue-sort" role="group" aria-label="Ordre des bilans">
+          <button type="button" data-sort="lots" aria-pressed="true">Par lot</button>
+          <button type="button" data-sort="recent" aria-pressed="false">Du plus récent</button>
+        </div>
         <p class="issue-search-status" id="issue-search-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
       <p class="issue-search-empty" id="issue-search-empty" hidden>Aucun bilan ne correspond à cette recherche. Essayez un autre mot ou numéro.</p>
