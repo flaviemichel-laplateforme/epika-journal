@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Le site en vidéo · Journal d'Epika</title>
+<meta name="description" content="Quatre courtes vidéos pour voir le site fonctionner : un visiteur, une participante, une organisatrice et une administratrice.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Démonstration · filmée le 30/12/2026</p>
+    <h1>Le site en vidéo</h1>
+    <p class="lede">Quatre courtes vidéos pour voir le site fonctionner, du premier clic d'un visiteur à la décision d'une administratrice.</p>
+    <dl class="facts">
+      <div class="fact"><dt>vidéos</dt><dd>4</dd></div>
+      <div class="fact"><dt>au total</dt><dd>3 min</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#avant">Avant de regarder</a></li>
+        <li><a href="#visiteur">Visiter le site</a></li>
+        <li><a href="#participant">Garder ses favoris</a></li>
+        <li><a href="#organisateur">Publier un événement</a></li>
+        <li><a href="#admin">Administrer le site</a></li>
+        <li><a href="#tournage">Comment elles sont filmées</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="avant" aria-labelledby="avant-titre">
+      <h2 id="avant-titre">Avant de regarder</h2>
+      <ul class="prose">
+        <li><strong>Il n'y a pas de son.</strong> Un bandeau sous l'image dit ce qui se passe, et chaque vidéo a sa version écrite.</li>
+        <li><strong>Tout est inventé</strong> : les personnes, les structures et les événements. Les photos des événements sont des dessins. Seules les villes existent, sauf Valbourg.</li>
+        <li>Sur un téléphone, la vidéo se lit mieux en plein écran, le téléphone à l'horizontale.</li>
+      </ul>
+    </section>
+
+    <section id="visiteur" aria-labelledby="visiteur-titre">
+      <h2 id="visiteur-titre">Visiter le site</h2>
+      <p class="prose">Personne n'a besoin d'un compte pour chercher, lire une page ou signaler une erreur.</p>
+      <figure class="film">
+        <video controls preload="none" playsinline width="1280" height="808" poster="videos/visiteur.jpg" aria-label="Vidéo : visiter le site">
+          <source src="videos/visiteur.mp4" type="video/mp4">
+          <a href="videos/visiteur.mp4">Télécharger la vidéo « Visiter le site » (MP4)</a>
+        </video>
+        <figcaption>Chercher une sortie, sans compte · 44 secondes, sans son</figcaption>
+      </figure>
+      <details class="film-text">
+        <summary>Version écrite : Visiter le site</summary>
+        <ol>
+          <li>Sur la page d'accueil, on tape « Toul » dans « Où ? ». Le site propose des communes : on choisit Toulon, puis « Rechercher ».</li>
+          <li>Les résultats s'affichent en cartes, rangées par jour : 7 événements dans un rayon de 20 km. Chaque carte donne le titre, l'organisateur, la date, la distance et le prix.</li>
+          <li>Dans la colonne des filtres, on coche « Gratuit uniquement ». Il reste 4 événements.</li>
+          <li>On ouvre le « Concert de l'harmonie » : la photo, la date, la réservation, puis la description, le programme heure par heure, l'accessibilité, le parking et le lieu.</li>
+          <li>Le bouton « Ajouter à mon agenda » propose Google Agenda, Apple Calendrier, Outlook et les autres calendriers.</li>
+          <li>En bas de la page, « Signaler un problème sur cet événement » ouvre une fenêtre avec une liste de sujets, dont « Informations erronées ».</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="participant" aria-labelledby="participant-titre">
+      <h2 id="participant-titre">Garder ses favoris</h2>
+      <p class="prose">Le compte sert à garder des événements. Il est proposé au moment où il devient utile, jamais avant.</p>
+      <figure class="film">
+        <video controls preload="none" playsinline width="1280" height="808" poster="videos/participant.jpg" aria-label="Vidéo : garder ses favoris">
+          <source src="videos/participant.mp4" type="video/mp4">
+          <a href="videos/participant.mp4">Télécharger la vidéo « Garder ses favoris » (MP4)</a>
+        </video>
+        <figcaption>Garder des événements et les retrouver · 41 secondes, sans son</figcaption>
+      </figure>
+      <details class="film-text">
+        <summary>Version écrite : Garder ses favoris</summary>
+        <ol>
+          <li>Dans les résultats de la recherche, on clique sur le cœur du « Concert de l'harmonie ». Une fenêtre explique qu'il faut un compte, avec « Se connecter » et « Créer un compte ».</li>
+          <li>On se connecte avec son adresse e-mail et son mot de passe. Le site ramène à la recherche que l'on faisait.</li>
+          <li>Deux clics sur deux cœurs : ils se remplissent, et « Ajouté à vos favoris » s'affiche.</li>
+          <li>« Mon espace » montre le prochain rendez-vous : l'exposition « Lumières de la rade », dans 3 jours.</li>
+          <li>« Mes favoris » montre les trois événements gardés, du plus proche au plus lointain.</li>
+          <li>« Mes informations » permet de changer son nom, son téléphone et sa ville, et de supprimer son compte.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="organisateur" aria-labelledby="organisateur-titre">
+      <h2 id="organisateur-titre">Publier un événement</h2>
+      <p class="prose">Trois étapes sont nécessaires pour publier. Les autres sont facultatives.</p>
+      <figure class="film">
+        <video controls preload="none" playsinline width="1280" height="808" poster="videos/organisateur.jpg" aria-label="Vidéo : publier un événement">
+          <source src="videos/organisateur.mp4" type="video/mp4">
+          <a href="videos/organisateur.mp4">Télécharger la vidéo « Publier un événement » (MP4)</a>
+        </video>
+        <figcaption>Publier un bal en trois étapes · 51 secondes, sans son</figcaption>
+      </figure>
+      <details class="film-text">
+        <summary>Version écrite : Publier un événement</summary>
+        <ol>
+          <li>Le tableau de bord d'une association montre ses deux événements à venir, le nombre de vues et ce qui reste à faire. On clique sur « Créer un événement ».</li>
+          <li>Première étape, l'essentiel : le titre « Bal du village », la catégorie Musique, puis « Bal et soirée dansante ».</li>
+          <li>Le bal commence à 20 h et finit à 1 h. Le site comprend que la fin est le lendemain, et l'écrit en toutes lettres. On ajoute une courte description.</li>
+          <li>Deuxième étape, le lieu : on tape « Salle » et on choisit une salle déjà utilisée. L'adresse, la ville, l'accessibilité et le parking se remplissent.</li>
+          <li>Troisième étape, le tarif : « Gratuit », et l'adresse du site où réserver.</li>
+          <li>La page « Vérifier et publier » annonce « Tout est prêt » et résume chaque étape.</li>
+          <li>On clique sur « Publier l'événement » : « Votre événement est en ligne ».</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="admin" aria-labelledby="admin-titre">
+      <h2 id="admin-titre">Administrer le site</h2>
+      <p class="prose">Une décision importante demande toujours une confirmation, et laisse une trace.</p>
+      <figure class="film">
+        <video controls preload="none" playsinline width="1280" height="808" poster="videos/admin.jpg" aria-label="Vidéo : administrer le site">
+          <source src="videos/admin.mp4" type="video/mp4">
+          <a href="videos/admin.mp4">Télécharger la vidéo « Administrer le site » (MP4)</a>
+        </video>
+        <figcaption>Valider, suspendre et garder une trace · 42 secondes, sans son</figcaption>
+      </figure>
+      <details class="film-text">
+        <summary>Version écrite : Administrer le site</summary>
+        <ol>
+          <li>Le tableau de bord montre ce qui attend : une structure à traiter, trois structures à l'essai et un événement signalé.</li>
+          <li>On ouvre « Ville de Valbourg » : ce qui a été déclaré, par qui, et pourquoi la demande attend une vérification humaine.</li>
+          <li>On clique sur « Valider ». Une fenêtre demande de confirmer. La structure passe à « Validée », et la personne est prévenue par e-mail.</li>
+          <li>Dans « Signalements », la « Brocante de la Rade » a été signalée deux fois. Les deux messages disent qu'elle est annulée.</li>
+          <li>On clique sur « Retenir et suspendre ». On choisit le motif « Information trompeuse ou frauduleuse », puis on écrit les faits. L'événement passe à « Suspendu ».</li>
+          <li>Le journal montre les décisions, la plus récente en premier : la date, l'action, l'auteur et le motif.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="tournage" aria-labelledby="tournage-titre">
+      <h2 id="tournage-titre">Comment elles sont filmées</h2>
+      <div class="prose">
+        <p>Les écrans sont ceux du vrai site, joués par un programme (Playwright) dans un navigateur. Derrière, une fausse API répond avec des données inventées : ces vidéos montrent le parcours, pas la vitesse du site.</p>
+        <p>Un parcours est écrit comme une recette : dire une phrase, cliquer, taper. Quand un écran change, on relance la recette et la vidéo est refaite.</p>
+        <p>Rien ne part sur Internet pendant le tournage. C'est pourquoi la carte reste grise dans la première vidéo.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Suite">
+      <a class="next" href="index.html#issues"><span>Retour au journal</span><strong>Les issues terminées</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="theme.js"></script>
+<script src="toc.js"></script>
+</body>
+</html>

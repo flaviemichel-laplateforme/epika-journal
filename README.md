@@ -7,6 +7,7 @@ Un site statique en HTML et CSS, sans dépendance ni étape de build.
 ## Structure
 
 - `index.html` : l'accueil, la liste des issues terminées par lot
+- `videos.html` : « Le site en vidéo », les quatre parcours filmés et leur version écrite (à relire quand une vidéo est refaite)
 - `issues/<numéro>-<nom>.html` : une page par issue (#59 comptes, #71 accueil, #72 résultats et filtres, #73 autour de moi, #74 fiche événement, #75 page d'une structure, #76 signaler un événement). Chaque page a ses liens « Issue précédente / suivante » (ordre des numéros) : en ajouter une demande de mettre à jour les deux voisines et la liste de `index.html`
 - `styles.css` : le style commun, aux couleurs d'Epika. L'en-tête de page (`<header class="hero">`, avec son `<div class="inner">`) est un bandeau navy pleine largeur, placé entre la barre du haut et `.page` ; il reste navy en thème sombre
 - `toc.js` : le sommaire d'une page d'issue (collé à gauche sur ordinateur, replié sur téléphone, section en cours surlignée). Chaque lien du sommaire pointe vers l'`id` d'une `<section>` de la page
