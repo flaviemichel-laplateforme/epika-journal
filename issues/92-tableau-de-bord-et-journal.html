@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Le tableau de bord et le journal de l'équipe (#92) · Journal d'Epika</title>
+<meta name="description" content="L'administration s'ouvre sur ce qui attend une décision. Et chaque décision laisse une ligne dans un journal : quoi, sur quoi, quand, et par qui.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · issue #92 · 2 pull requests · 18/12/2026</p>
+    <h1>Le tableau de bord et le journal de l'équipe</h1>
+    <p class="lede">L'administration s'ouvre sur ce qui attend une décision. Et chaque décision laisse une ligne dans un journal : quoi, sur quoi, quand, et par qui.</p>
+    <dl class="facts">
+      <div class="fact"><dt>tuiles « À traiter »</dt><dd>3</dd></div>
+      <div class="fact"><dt>lignes par page du journal</dt><dd>20</dd></div>
+      <div class="fact"><dt>sources réunies dans le journal</dt><dd>4</dd></div>
+      <div class="fact"><dt>tests PHPUnit à la livraison</dt><dd>7 282</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que fait l'équipe</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Un écran pour travailler, pas pour décorer</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#sources">Quatre sources, une requête</a></li>
+            <li><a href="#bouton">Quel bouton a écrit « validée » ?</a></li>
+            <li><a href="#ecrire">Écrire une ligne</a></li>
+            <li><a href="#mesure">Mesuré, puis laissé simple</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que fait l'équipe</h2>
+      <ol class="pipeline">
+        <li><div><strong>Elle ouvre « Administration »</strong><span>Trois tuiles : les structures à traiter, celles qui sont à l'essai, les événements signalés. Chaque tuile mène à sa file. À zéro, elle le dit, sans lien inutile.</span></div></li>
+        <li><div><strong>Elle voit les premiers de chaque file</strong><span>Cinq noms au plus, dans l'ordre de la file, chacun à un clic de l'écran où la décision se prend.</span></div></li>
+        <li><div><strong>Elle décide</strong><span>Une structure validée, un événement suspendu : au retour, la tuile a baissé et la décision est en tête des « Dernières actions ».</span></div></li>
+        <li><div><strong>Elle relit le journal</strong><span>Vingt lignes par page, avec deux filtres : le type d'action et l'administrateur. L'adresse de la page garde les filtres.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Le journal ne montre <strong>jamais rien des personnes qui signalent</strong> : ni leur adresse e-mail, ni leur message. Des tests les cherchent dans les réponses de l'API, et vérifient qu'ils n'y sont pas.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #92">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/92/01-le-tableau-de-bord-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le tableau de bord de l'administration : sous « À traiter », 2 structures à traiter, 3 structures à l'essai et 1 événement signalé. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/92/01-le-tableau-de-bord-mobile.jpg" width="360" height="740" loading="lazy" alt="Le tableau de bord de l'administration : sous « À traiter », 2 structures à traiter, 3 structures à l'essai et 1 événement signalé. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> L'administration s'ouvre sur ce qui attend : trois tuiles, chacune mène à sa file, puis les premiers de chaque file, à un clic de la décision.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/92/02-les-dernieres-actions-desktop.jpg" width="1280" height="800" loading="lazy" alt="La partie « Dernières actions » du tableau de bord : structure validée, événement suspendu, signalements retenus, fenêtre de l'import changée, structure validée automatiquement. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/92/02-les-dernieres-actions-mobile.jpg" width="360" height="740" loading="lazy" alt="La partie « Dernières actions » du tableau de bord : structure validée, événement suspendu, signalements retenus, fenêtre de l'import changée, structure validée automatiquement. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Plus bas, les dernières décisions : l'action, sur quoi, quand, et par qui. « Hier » vient du calendrier, à l'heure de Paris.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/92/03-le-journal-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Journal » : les filtres par type et par administrateur, puis un tableau : date, action, sur quoi, par qui, motif. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/92/03-le-journal-mobile.jpg" width="360" height="740" loading="lazy" alt="Le journal en cartes : « Structure validée », puis « Événement suspendu » avec son motif. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Le journal complet : un tableau sur ordinateur, des cartes sur téléphone. Chaque ligne nomme son auteur, même quand c'est une vérification automatique ou une commande.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/92/04-le-journal-filtre-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le journal filtré sur les structures : deux actions, et le lien « Effacer les filtres ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/92/04-le-journal-filtre-mobile.jpg" width="360" height="740" loading="lazy" alt="Le journal filtré sur les structures : deux actions, et le lien « Effacer les filtres ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Filtré sur les structures : le filtre ne s'applique qu'au bouton « Filtrer », et il reste dans l'adresse de la page.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Un écran pour travailler, pas pour décorer</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Les mêmes nombres que les files</h3><p>Chaque nombre est calculé par la méthode de son propre écran. Un tableau de bord qui compterait de son côté finirait par annoncer trois structures au-dessus d'une file de deux.</p></div>
+        <div class="box"><h3>« Aujourd'hui », jamais « il y a 5 min »</h3><p>« Il y a 5 min » est faux une minute plus tard. « Aujourd'hui à 22:14 » reste vrai jusqu'à minuit, à l'heure de Paris.</p></div>
+        <div class="box"><h3>Un filtre attend son bouton</h3><p>Choisir un type ne change rien tant qu'on n'a pas appuyé sur « Filtrer » : la page ne bouge pas sous les doigts d'une personne qui navigue au clavier.</p></div>
+        <div class="box"><h3>Ce qui a été écarté</h3><p>Une couleur par file, un point qui clignote, des tendances comme « +18 aujourd'hui » : du mouvement, mais aucune décision plus facile.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La requête du journal, ce qui est écrit et quand, la mesure et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="sources" aria-labelledby="sources-titre">
+          <h2 id="sources-titre">Quatre sources, une requête</h2>
+          <p class="prose">Les décisions gardaient déjà leur auteur, chacune dans sa table : structures, modération, signalements. Il ne manquait que les réglages (import, catégories) : la table <code>admin_actions</code> les garde maintenant. Le journal réunit les quatre avec <code>UNION ALL</code>, trié et paginé par la base.</p><p class="prose">L'ordre est total : la date, puis un rang fixe par source, puis l'identifiant. Sans ce rang, deux lignes du même instant pourraient s'échanger entre deux lectures, et apparaître sur deux pages, ou sur aucune.</p>
+        </section>
+
+        <section id="bouton" aria-labelledby="bouton-titre">
+          <h2 id="bouton-titre">Quel bouton a écrit « validée » ?</h2>
+          <p class="prose">Valider, confirmer et réactiver écrivent le même statut. C'est la décision d'avant qui les distingue. La requête la lit avec <code>LAG()</code>, sur tout l'historique de la structure et <strong>avant</strong> les filtres : filtrée sur une seule personne, une confirmation reste une confirmation.</p>
+        </section>
+
+        <section id="ecrire" aria-labelledby="ecrire-titre">
+          <h2 id="ecrire-titre">Écrire une ligne</h2>
+          <ul class="prose"><li>Dans la transaction du changement : pas de changement sans sa ligne, pas de ligne sans changement.</li><li>Seulement un vrai changement : mettre en pause un import déjà en pause n'écrit rien.</li><li>Une commande lancée sur le serveur n'a pas de compte : la ligne le dit.</li></ul>
+        </section>
+
+        <section id="mesure" aria-labelledby="mesure-titre">
+          <h2 id="mesure-titre">Mesuré, puis laissé simple</h2>
+          <p class="prose">Avec 150 000 lignes générées sur une copie de la base, une page demande environ 0,5 s. Des index sur les dates n'y changent rien : aucun n'a été ajouté. Aux volumes des premières années, une page prend quelques dizaines de millisecondes.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">PHPUnit : 7 282 tests, un seul en erreur, sur un dossier temporaire que Windows refusait de supprimer ; relancé seul, il passe. Playwright : 453 réussis, dont le parcours complet « valider une structure, puis retirer un événement signalé » depuis le tableau de bord. axe à 320, 360, 1024 et 1280 px, et le texte à 200 %.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#308</span><span>L'API : le tableau de bord, le journal, la table des réglages. Fusionnée le 18/12/2026.</span></li>
+            <li><span class="num">#309</span><span>Les deux écrans. Fusionnée le 18/12/2026 ; elle clôt l'issue #92.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Changer l'ordre des catégories n'est pas tracé.</li>
+        <li>Le résumé quotidien par e-mail a sa propre issue, la #307.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="91-suivre-l-import.html" rel="prev"><span>← Issue précédente</span><strong>#91 Suivre l'import OpenAgenda</strong></a>
+      <a class="next" href="310-se-reperer-sur-telephone.html" rel="next"><span>Issue suivante →</span><strong>#310 Se repérer dans ses espaces sur téléphone</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

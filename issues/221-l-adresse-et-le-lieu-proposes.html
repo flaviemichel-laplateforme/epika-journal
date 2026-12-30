@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>L'adresse et le lieu proposés pendant la frappe (#221) · Journal d'Epika</title>
+<meta name="description" content="Une association publie presque toujours dans les deux ou trois mêmes salles, et retapait tout à chaque fois. Le site propose maintenant ses lieux, puis les adresses officielles.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #221, #355 et #382 · 3 pull requests · du 23 au 29/12/2026</p>
+    <h1>L'adresse et le lieu proposés pendant la frappe</h1>
+    <p class="lede">Une association publie presque toujours dans les deux ou trois mêmes salles, et retapait tout à chaque fois. Le site propose maintenant ses lieux, puis les adresses officielles.</p>
+    <dl class="facts">
+      <div class="fact"><dt>lettres pour proposer un lieu</dt><dd>3</dd></div>
+      <div class="fact"><dt>lieux proposés au plus</dt><dd>8</dd></div>
+      <div class="fact"><dt>adresses proposées au plus</dt><dd>5</dd></div>
+      <div class="fact"><dt>temps de la recherche d'un lieu</dt><dd>≈ 2 ms</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit l'organisateur</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Aider sans décider</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#lieux">Des lieux sans table de lieux</a></li>
+            <li><a href="#adresses">La Géoplateforme, à travers notre API</a></li>
+            <li><a href="#combobox">Une liste, trois champs</a></li>
+            <li><a href="#build">Un défaut visible seulement en production</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit l'organisateur</h2>
+      <ol class="pipeline">
+        <li><div><strong>Il tape le nom du lieu</strong><span>Dès trois lettres : « Vos lieux », ceux de ses événements, puis ceux des autres événements publics du site.</span></div></li>
+        <li><div><strong>Il choisit</strong><span>Le nom, l'adresse, le code postal et la ville se remplissent. Pour un de ses lieux, l'accessibilité et le parking aussi.</span></div></li>
+        <li><div><strong>Le lieu est nouveau ?</strong><span>Il tape l'adresse : jusqu'à cinq adresses officielles sont proposées, d'abord dans la commune déjà indiquée.</span></div></li>
+        <li><div><strong>Il garde la main</strong><span>Tout reste modifiable, et on peut toujours écrire une adresse que personne ne propose : une fête de rue n'a pas toujours de numéro.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>L'accessibilité écrite par une autre structure <strong>n'est jamais reprise</strong>. Elle peut dater, et une information fausse sur un accès en fauteuil est pire que pas d'information.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #221">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/221/01-les-lieux-proposes-desktop.jpg" width="1280" height="800" loading="lazy" alt="La liste sous « Nom du lieu » : « Vos lieux » avec la salle des fêtes, puis « Sur Epika » avec deux salles de Toulon. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/221/01-les-lieux-proposes-mobile.jpg" width="360" height="740" loading="lazy" alt="La liste sous « Nom du lieu » : « Vos lieux » avec la salle des fêtes, puis « Sur Epika » avec deux salles de Toulon. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Trois lettres suffisent : d'abord les lieux déjà utilisés par la structure, puis ceux des autres événements publics.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/221/02-le-lieu-repris-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le lieu repris : le nom, l'adresse, le code postal et la ville remplis, puis l'accessibilité. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/221/02-le-lieu-repris-mobile.jpg" width="360" height="740" loading="lazy" alt="Le lieu repris : le nom, l'adresse, le code postal et la ville remplis, puis l'accessibilité. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Un choix remplit tout : l'adresse, le code postal, la ville, et pour un lieu à soi, l'accessibilité et le parking.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/221/03-l-adresse-proposee-desktop.jpg" width="1280" height="800" loading="lazy" alt="La liste sous le champ « Adresse » : trois adresses de l'avenue de la République, à La Farlède. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/221/03-l-adresse-proposee-mobile.jpg" width="360" height="740" loading="lazy" alt="La liste sous le champ « Adresse » : trois adresses de l'avenue de la République, à La Farlède. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Pour un lieu nouveau, l'adresse officielle est proposée pendant la frappe, d'abord dans la commune déjà indiquée.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Aider sans décider</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Rien n'est effacé</h3><p>Un texte déjà écrit n'est jamais remplacé par un vide.</p></div>
+        <div class="box"><h3>Seulement ce qui est public</h3><p>Les lieux des autres viennent d'événements que tout le monde peut voir. Un brouillon ne révèle jamais rien.</p></div>
+        <div class="box"><h3>En panne, le champ reste un champ</h3><p>Si le service des adresses ne répond pas, la liste ne s'ouvre pas, et on écrit comme avant.</p></div>
+        <div class="box"><h3>Une adresse, pas deux villes</h3><p>Une adresse complète collée dans le champ s'affichait avec la ville écrite deux fois. La répétition est retirée, sans toucher à « Avenue de La Farlède ».</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">D'où viennent les lieux et les adresses, le composant commun, un défaut de production et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="lieux" aria-labelledby="lieux-titre">
+          <h2 id="lieux-titre">Des lieux sans table de lieux</h2>
+          <p class="prose">Les lieux sont lus dans les événements déjà enregistrés : rien de nouveau à remplir. Un index trigramme cherche une partie du nom, sans accents ni majuscules, en 2 ms environ sur 54 000 événements. Deux écritures du même lieu n'en font qu'un.</p>
+        </section>
+
+        <section id="adresses" aria-labelledby="adresses-titre">
+          <h2 id="adresses-titre">La Géoplateforme, à travers notre API</h2>
+          <ul class="prose"><li>La Base Adresse Nationale est tenue à jour par l'État : aucune copie à entretenir.</li><li>Une demande 250 ms après la dernière touche, à partir de 5 caractères, jamais répétée après un échec.</li><li>Rien n'est gardé sur le serveur, et un journal d'erreur ne cite jamais l'adresse tapée.</li><li>60 demandes par minute et par compte.</li></ul>
+        </section>
+
+        <section id="combobox" aria-labelledby="combobox-titre">
+          <h2 id="combobox-titre">Une liste, trois champs</h2>
+          <p class="prose">Le champ des villes (<a href="159-proposer-les-villes.html">issue #159</a>) est devenu un composant commun, <code>Combobox</code>, avec des groupes titrés. Les tests des villes n'ont pas changé d'une ligne.</p>
+        </section>
+
+        <section id="build" aria-labelledby="build-titre">
+          <h2 id="build-titre">Un défaut visible seulement en production</h2>
+          <p class="prose">Le compilateur de React gardait la ville lue au premier affichage : une ville vide partait avec la demande. Le test de bout en bout, sur la version de production, l'a trouvé. La ville est maintenant lue au départ de la demande.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">PHPUnit : les droits, les limites, les pannes, l'ordre des lieux, rien d'une autre structure. Vingt et une erreurs introduites exprès côté serveur et sept côté navigateur, toutes détectées. Playwright : le choix au clavier, avec axe sur la liste ouverte. Le nettoyage de l'adresse a ses 25 cas.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#362</span><span>Les adresses proposées. 23/12/2026, clôt #221.</span></li>
+            <li><span class="num">#367</span><span>Les lieux proposés. 23/12/2026, clôt #355.</span></li>
+            <li><span class="num">#384</span><span>La ville jamais écrite deux fois. 29/12/2026, clôt #382.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Un ancien événement dont l'adresse répète la ville est corrigé à son prochain enregistrement.</li>
+        <li>Un lieu déjà utilisé n'est proposé qu'avec son nom et sa ville.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="352-la-fiche-et-le-formulaire.html" rel="prev"><span>← Issue précédente</span><strong>#352 La fiche et le formulaire d'un événement, simplifiés</strong></a>
+      <a class="next" href="368-une-image-par-categorie.html" rel="next"><span>Issue suivante →</span><strong>#368 Une image par catégorie</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

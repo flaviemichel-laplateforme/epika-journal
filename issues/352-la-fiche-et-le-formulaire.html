@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>La fiche et le formulaire d'un événement, simplifiés (#352) · Journal d'Epika</title>
+<meta name="description" content="Relue sur un téléphone, la fiche d'un événement disait la date quatre fois et le prix trois. Elle dit maintenant chaque chose une fois. Le formulaire demande d'abord ce qu'il faut pour publier.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #352, #356, #360 et #363 · 4 pull requests · 23/12/2026</p>
+    <h1>La fiche et le formulaire d'un événement, simplifiés</h1>
+    <p class="lede">Relue sur un téléphone, la fiche d'un événement disait la date quatre fois et le prix trois. Elle dit maintenant chaque chose une fois. Le formulaire demande d'abord ce qu'il faut pour publier.</p>
+    <dl class="facts">
+      <div class="fact"><dt>étapes pour pouvoir publier</dt><dd>3</dd></div>
+      <div class="fact"><dt>étapes facultatives</dt><dd>2</dd></div>
+      <div class="fact"><dt>fois où la date est écrite, avant</dt><dd>4</dd></div>
+      <div class="fact"><dt>racines de numéros refusées</dt><dd>17</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce qui change</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Ce qui aide à publier, et rien de plus</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#replier">Pourquoi « Lire la suite » ne repliait rien</a></li>
+            <li><a href="#telephone">Une seule règle de téléphone</a></li>
+            <li><a href="#refus">Un refus qui ne reste pas collé</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce qui change</h2>
+      <ol class="pipeline">
+        <li><div><strong>Pour le visiteur, l'essentiel en haut</strong><span>Le titre, la date et les heures, l'adresse avec « Voir sur la carte », l'organisateur. « Les dates » n'apparaît que s'il y en a plusieurs.</span></div></li>
+        <li><div><strong>Les infos pratiques à découvert</strong><span>Une carte par sujet, avec son icône, l'accessibilité en premier. Plus de volets à ouvrir pour savoir si un fauteuil passe.</span></div></li>
+        <li><div><strong>Pour l'organisateur, trois étapes suffisent</strong><span>L'essentiel, le lieu, le tarif : l'événement peut alors être publié. La présentation et les autres informations viennent ensuite, si on le souhaite.</span></div></li>
+        <li><div><strong>Un téléphone qui sonne chez quelqu'un</strong><span>Un numéro mal écrit, ou réservé au démarchage téléphonique, est refusé sous le champ, avec la raison.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>« Lire la suite » ne repliait rien : le texte s'affichait toujours en entier, et <strong>aucun test ne le voyait</strong>. Un test mesure maintenant la hauteur réelle du texte dans un navigateur.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #352">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/352/01-l-en-tete-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le haut de la page d'un événement : les pastilles, le titre, la date avec ses heures et l'adresse. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/352/01-l-en-tete-mobile.jpg" width="360" height="740" loading="lazy" alt="Le haut de la page d'un événement : les pastilles, le titre, la date avec ses heures et l'adresse. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> La fiche dit l'essentiel une seule fois : le titre, la date et les heures, l'adresse avec « Voir sur la carte », l'organisateur.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/352/02-les-infos-pratiques-desktop.jpg" width="1280" height="800" loading="lazy" alt="Les cartes d'informations pratiques, chacune avec son icône : accessibilité, tarifs, parking, restauration. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/352/02-les-infos-pratiques-mobile.jpg" width="360" height="740" loading="lazy" alt="Les cartes d'informations pratiques, chacune avec son icône : accessibilité, tarifs, parking, restauration. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Les informations pratiques ne sont plus cachées dans des volets : une carte par sujet, l'accessibilité en premier.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/352/03-l-etape-tarif-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'étape « Tarif et réservation » du formulaire, avec la progression des étapes en haut. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/352/03-l-etape-tarif-mobile.jpg" width="360" height="740" loading="lazy" alt="L'étape « Tarif et réservation » du formulaire, avec la progression des étapes en haut. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Trois étapes suffisent pour publier. « Tarif » est la dernière obligatoire : son bouton mène à la publication, et les étapes facultatives sont proposées à part.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/352/04-le-telephone-refuse-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le champ du téléphone de contact, avec son message d'erreur. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/352/04-le-telephone-refuse-mobile.jpg" width="360" height="740" loading="lazy" alt="Le champ du téléphone de contact, avec son message d'erreur. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Un numéro réservé au démarchage téléphonique est refusé sous le champ, avec la raison.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Ce qui aide à publier, et rien de plus</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Une frontière claire</h3><p>L'étape « Tarif » est la dernière obligatoire. Son bouton dit « Vérifier et publier », et un encadré propose le reste.</p></div>
+        <div class="box"><h3>Un conseil, pas un refus</h3><p>Un titre d'un seul mot reçoit un conseil. On peut l'ignorer : un « Loto » est parfois juste un loto.</p></div>
+        <div class="box"><h3>La majuscule oubliée</h3><p>« fête de la musique » devient « Fête de la musique ». « iPhone Day » et « 3e festival » ne bougent pas.</p></div>
+        <div class="box"><h3>Entrée choisit, comme Espace</h3><p>Au clavier, Entrée sur une catégorie envoyait toute l'étape. Elle choisit maintenant la catégorie.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le texte jamais replié, la règle du téléphone, les refus et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="replier" aria-labelledby="replier-titre">
+          <h2 id="replier-titre">Pourquoi « Lire la suite » ne repliait rien</h2>
+          <p class="prose"><code>line-clamp</code> a besoin de <code>display: -webkit-box</code>. Un <code>flex</code> sur le même bloc le remplaçait, et le texte n'était jamais coupé. Les tests unitaires ne dessinent rien : seul un vrai navigateur pouvait le montrer.</p>
+        </section>
+
+        <section id="telephone" aria-labelledby="telephone-titre">
+          <h2 id="telephone-titre">Une seule règle de téléphone</h2>
+          <p class="prose">Le profil et le formulaire partagent la même règle, côté serveur (<code>FrenchPhone</code>) et côté navigateur. Elle refuse les numéros que l'Arcep réserve aux systèmes automatisés d'appel. C'est un choix du site, pas une obligation. L'import OpenAgenda les écarte aussi.</p>
+        </section>
+
+        <section id="refus" aria-labelledby="refus-titre">
+          <h2 id="refus-titre">Un refus qui ne reste pas collé</h2>
+          <p class="prose">Une publication refusée laissait son alerte rouge à l'écran, même au-dessus de « Tout est prêt ». Le refus est maintenant gardé avec l'étape et l'événement où il a été dit, et oublié dès que l'un des deux change.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">Playwright : 73 tests sur le formulaire, plus la fiche à 360 et 1280 px, avec axe. PHPUnit : les 17 racines de numéros, recopiées à la main de la décision officielle. Chaque règle a été cassée exprès : un test échoue à chaque fois.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#357</span><span>La fiche et l'ordre du formulaire. 23/12/2026, clôt #352.</span></li>
+            <li><span class="num">#359</span><span>Le téléphone et la majuscule du titre. 23/12/2026, clôt #356.</span></li>
+            <li><span class="num">#361</span><span>Entrée choisit une catégorie. 23/12/2026, clôt #360.</span></li>
+            <li><span class="num">#364</span><span>Le refus de publication oublié au bon moment. 23/12/2026, clôt #363.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Un essai avec les lecteurs d'écran NVDA et VoiceOver sur tout le formulaire reste à faire avant l'ouverture.</li>
+        <li>Les numéros étrangers ne sont pas acceptés pour l'instant.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="343-une-photo-a-l-accueil.html" rel="prev"><span>← Issue précédente</span><strong>#343 Une photo à l'accueil, et les photos en grand</strong></a>
+      <a class="next" href="221-l-adresse-et-le-lieu-proposes.html" rel="next"><span>Issue suivante →</span><strong>#221 L'adresse et le lieu proposés pendant la frappe</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

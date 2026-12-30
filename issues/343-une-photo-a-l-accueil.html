@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Une photo à l'accueil, et les photos en grand (#343) · Journal d'Epika</title>
+<meta name="description" content="L'accueil a une vraie photo, les photos d'un événement s'ouvrent en grand, le prix connu s'affiche, et le tri par distance a trouvé sa place.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 3 · issues #337, #341, #343 et #380 · 5 pull requests · du 21 au 29/12/2026</p>
+    <h1>Une photo à l'accueil, et les photos en grand</h1>
+    <p class="lede">L'accueil a une vraie photo, les photos d'un événement s'ouvrent en grand, le prix connu s'affiche, et le tri par distance a trouvé sa place.</p>
+    <dl class="facts">
+      <div class="fact"><dt>poids de la photo d'accueil</dt><dd>134 Ko</dd></div>
+      <div class="fact"><dt>contraste mesuré, au plus bas</dt><dd>4,77 pour 1</dd></div>
+      <div class="fact"><dt>minimum demandé</dt><dd>4,5 pour 1</dd></div>
+      <div class="fact"><dt>pixels gagnés dans la recherche</dt><dd>≈ 70</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit la personne</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Belle, et toujours lisible</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#contraste">Un test qui lit les pixels</a></li>
+            <li><a href="#tri">Un bouton, deux places</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit la personne</h2>
+      <ol class="pipeline">
+        <li><div><strong>Elle arrive sur l'accueil</strong><span>Une photo de bord de mer sous un voile bleu nuit, et la recherche au premier plan.</span></div></li>
+        <li><div><strong>Elle cherche autour d'une ville</strong><span>Sur ordinateur, « Plus proche d'abord » est sur la ligne du nombre de résultats : les événements commencent plus haut.</span></div></li>
+        <li><div><strong>Elle regarde une photo</strong><span>Un toucher l'ouvre en grand, entière, avec son crédit. Échap ou « Fermer » la ramène exactement où elle était.</span></div></li>
+        <li><div><strong>Elle connaît le prix</strong><span>Quand il est connu, le prix est écrit sur la carte et sur la fiche.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>La photo d'accueil a été créée avec un générateur d'images. Elle est décorative : <strong>un lecteur d'écran ne l'annonce pas</strong>, et aucun texte n'est écrit dedans.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #343">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/343/01-la-photo-de-l-accueil-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le haut de la page d'accueil : la photo de fond, le titre, puis la recherche avec ses champs et le bouton « Autour de moi ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/343/01-la-photo-de-l-accueil-mobile.jpg" width="360" height="740" loading="lazy" alt="Le haut de la page d'accueil : la photo de fond, le titre, puis la recherche avec ses champs et le bouton « Autour de moi ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> L'accueil a une vraie photo, sous un voile bleu nuit assez sombre pour que le texte reste lisible partout.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/343/02-la-photo-en-grand-desktop.jpg" width="1280" height="800" loading="lazy" alt="La fenêtre « Photo agrandie » : la photo entière (un dessin d'orchestre), son crédit et le bouton « Fermer ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/343/02-la-photo-en-grand-mobile.jpg" width="360" height="740" loading="lazy" alt="La fenêtre « Photo agrandie » : la photo entière (un dessin d'orchestre), son crédit et le bouton « Fermer ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Une photo s'ouvre en grand, entière, avec son crédit, et sa légende quand elle en a une. Échap la ferme et rend le focus à la photo.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/343/03-plus-proche-d-abord-desktop.jpg" width="1280" height="800" loading="lazy" alt="La recherche à Toulon : le nombre d'événements, le bouton « Plus proche d'abord » et le choix entre liste et cartes. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/343/03-plus-proche-d-abord-mobile.jpg" width="360" height="740" loading="lazy" alt="La recherche à Toulon : le nombre d'événements, le bouton « Plus proche d'abord » et le choix entre liste et cartes. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Sur ordinateur, « Plus proche d'abord » est sur la ligne du nombre de résultats : les événements remontent d'environ 70 pixels.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Belle, et toujours lisible</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Le contraste se mesure sur la photo</h3><p>Le premier voile laissait descendre une phrase à 2,69 pour 1 au bord droit. Il a été assombri : jamais moins de 4,77 pour 1.</p></div>
+        <div class="box"><h3>« Autour de moi » partout</h3><p>L'accueil disait « Utiliser ma position », la recherche « Autour de moi ». Le même geste porte maintenant le même nom.</p></div>
+        <div class="box"><h3>Le tri n'est pas une disposition</h3><p>« Plus proche d'abord » est à côté de « Liste / Cartes », avec un écart plus large : trois boutons collés se liraient comme un seul choix.</p></div>
+        <div class="box"><h3>Glisser et agrandir</h3><p>Sur téléphone, un glissement change de photo et un toucher l'agrandit : les deux gestes ne se gênent pas.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La mesure du contraste sur une photo, le tri et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="contraste" aria-labelledby="contraste-titre">
+          <h2 id="contraste-titre">Un test qui lit les pixels</h2>
+          <p class="prose">axe ne sait pas mesurer un texte posé sur une image. Un test lit donc les pixels de la photo, applique le voile écrit dans le composant, et calcule le contraste colonne par colonne. Avec l'ancien voile, il échoue.</p>
+        </section>
+
+        <section id="tri" aria-labelledby="tri-titre">
+          <h2 id="tri-titre">Un bouton, deux places</h2>
+          <p class="prose"><code>SortToggle</code> est posé deux fois dans la page, et l'un des deux est toujours en <code>display: none</code>. Le clavier et le lecteur d'écran n'en rencontrent qu'un.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">Playwright : 26 tests sur la fiche d'un événement, 47 sur l'accueil, « Autour de moi » et les favoris, 23 sur la recherche. L'accueil est vérifié de 320 à 1280 px, avec le texte à 200 %, au clavier et sans JavaScript.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#340</span><span>Les photos en grand. 21/12/2026, clôt #337.</span></li>
+            <li><span class="num">#342</span><span>Le prix quand il est connu, pour l'issue #341. 21/12/2026.</span></li>
+            <li><span class="num">#344</span><span>La photo de l'accueil. 21/12/2026, clôt #343.</span></li>
+            <li><span class="num">#345</span><span>Le contraste, l'alignement et « Autour de moi ». 22/12/2026.</span></li>
+            <li><span class="num">#381</span><span>« Plus proche d'abord » à sa place. 29/12/2026, clôt #380.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Sous 1024 px, le tri reste à côté de « Filtres », dans la ligne qui suit la page.</li>
+        <li>Une seule photo pour toute la France : l'accueil personnalisé selon la ville est une idée pour plus tard.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="317-suggestions-quand-favoris-vides.html" rel="prev"><span>← Issue précédente</span><strong>#317 Des événements à découvrir quand les favoris sont vides</strong></a>
+      <a class="next" href="352-la-fiche-et-le-formulaire.html" rel="next"><span>Issue suivante →</span><strong>#352 La fiche et le formulaire d'un événement, simplifiés</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

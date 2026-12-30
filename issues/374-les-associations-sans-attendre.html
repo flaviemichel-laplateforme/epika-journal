@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Les associations publient sans attendre (#374) · Journal d'Epika</title>
+<meta name="description" content="Les petites associations sont au cœur du site, et l'attente d'une validation les arrêtait. Elles sont maintenant acceptées tout de suite, à l'essai. Une structure peut aussi donner un contact public.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #374 et #375 · 1 pull request · 28/12/2026</p>
+    <h1>Les associations publient sans attendre</h1>
+    <p class="lede">Les petites associations sont au cœur du site, et l'attente d'une validation les arrêtait. Elles sont maintenant acceptées tout de suite, à l'essai. Une structure peut aussi donner un contact public.</p>
+    <dl class="facts">
+      <div class="fact"><dt>jours à l'essai</dt><dd>30</dd></div>
+      <div class="fact"><dt>raisons de faire encore attendre une association</dt><dd>2</dd></div>
+      <div class="fact"><dt>champs de contact, facultatifs</dt><dd>2</dd></div>
+      <div class="fact"><dt>tests PHPUnit</dt><dd>4 175</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Du côté de l'association</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Faire confiance, puis vérifier</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#verdict">Tout garder du verdict</a></li>
+            <li><a href="#colonne">Une colonne, et une contrainte</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">La pull request</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Du côté de l'association</h2>
+      <ol class="pipeline">
+        <li><div><strong>Elle se déclare</strong><span>Avec un SIRET, un numéro RNA, ou aucun numéro : beaucoup de petites associations n'en ont pas sous la main.</span></div></li>
+        <li><div><strong>Elle est acceptée aussitôt</strong><span>À l'essai pendant 30 jours. L'essai ne limite rien : elle publie comme les autres.</span></div></li>
+        <li><div><strong>L'équipe regarde après</strong><span>Les associations non vérifiées passent en tête de la file « À l'essai », avec ce qui n'a pas pu être vérifié.</span></div></li>
+        <li><div><strong>Elle donne un contact, si elle veut</strong><span>Un téléphone et un e-mail, visibles par tous. Ils préremplissent ses nouveaux événements.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Deux choses font encore attendre une association : <strong>un numéro déjà déclaré par une autre structure</strong>, et une adresse e-mail non confirmée.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #374">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/374/01-la-file-a-l-essai-desktop.jpg" width="1280" height="800" loading="lazy" alt="La file « À l'essai » : « Les Joyeux Boulistes » en tête, avec le badge « Non vérifiée », puis deux structures vérifiées. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/374/01-la-file-a-l-essai-mobile.jpg" width="360" height="740" loading="lazy" alt="La file « À l'essai » : « Les Joyeux Boulistes » en tête, avec le badge « Non vérifiée », puis deux structures vérifiées. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Dans la file « À l'essai », les associations non vérifiées passent en premier, avec leur badge : c'est là que l'équipe doit regarder.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/374/02-ce-qui-n-a-pas-ete-verifie-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le détail des « Joyeux Boulistes » : « Ce qui n'a pas été vérifié : association sans SIRET (RNA ou aucun numéro) ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/374/02-ce-qui-n-a-pas-ete-verifie-mobile.jpg" width="360" height="740" loading="lazy" alt="Le détail des « Joyeux Boulistes » : « Ce qui n'a pas été vérifié : association sans SIRET (RNA ou aucun numéro) ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Le détail dit ce qui n'a pas pu être vérifié, avant de confirmer ou de suspendre.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/374/03-le-contact-public-desktop.jpg" width="1280" height="800" loading="lazy" alt="Les deux champs du contact public, téléphone et adresse e-mail, remplis avec des exemples. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/374/03-le-contact-public-mobile.jpg" width="360" height="740" loading="lazy" alt="Les deux champs du contact public, téléphone et adresse e-mail, remplis avec des exemples. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Dans « Mon profil public », le téléphone et l'e-mail sont facultatifs, et chacun rappelle : « Visible par tous. »</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/374/04-la-page-de-la-structure-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page publique d'un club de plongée fictif, avec son téléphone et son adresse e-mail. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/374/04-la-page-de-la-structure-mobile.jpg" width="360" height="740" loading="lazy" alt="La page publique d'un club de plongée fictif, avec son téléphone et son adresse e-mail. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Sur la page publique, le téléphone et l'e-mail sont des liens : un toucher suffit pour appeler ou écrire.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Faire confiance, puis vérifier</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Refuser un numéro faux n'aurait servi à rien</h3><p>Puisqu'on peut n'en donner aucun, seules les personnes honnêtes auraient été bloquées par une faute de frappe.</p></div>
+        <div class="box"><h3>Dire ce qui n'est pas vérifié</h3><p>Le badge « Non vérifiée » et sa raison sont sous les yeux de l'équipe, pas perdus dans un détail.</p></div>
+        <div class="box"><h3>Le contact n'est jamais recopié du compte</h3><p>Personne ne publie son numéro personnel sans l'avoir tapé. Chaque champ rappelle : « Visible par tous. »</p></div>
+        <div class="box"><h3>Effacé avec le compte</h3><p>Supprimer le compte efface aussi ce contact : c'est peut-être celui de la personne.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le verdict, la contrainte en base et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="verdict" aria-labelledby="verdict-titre">
+          <h2 id="verdict-titre">Tout garder du verdict</h2>
+          <p class="prose">Le contrôle automatique trouve les mêmes raisons qu'avant. Pour une association, deux seulement bloquent (<code>ReviewReason::blocksAnAssociation()</code>) ; les autres expliquent pourquoi elle n'est pas vérifiée. Les entreprises et les collectivités gardent leur règle.</p>
+        </section>
+
+        <section id="colonne" aria-labelledby="colonne-titre">
+          <h2 id="colonne-titre">Une colonne, et une contrainte</h2>
+          <p class="prose"><code>verified</code> vaut vrai, faux, ou rien pour une décision humaine. Une contrainte de la base relie cette valeur au caractère automatique de la décision : aucun code ne peut enregistrer un état impossible. C'est une colonne parce que la file se trie dessus.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">PHPUnit : 4 175 tests. Douze erreurs introduites exprès, toutes détectées. Playwright sur la version de production : 96 tests sur 96 pour les structures, avec axe sur la file, le profil et la page publique.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">La pull request</h2>
+          <ul class="prs">
+            <li><span class="num">#378</span><span>Les associations à l'essai et le contact public. 28/12/2026, clôt #374 et #375.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Un numéro RNA n'est pas encore comparé au registre officiel : c'est l'issue #379.</li>
+        <li>Le contact déjà recopié dans d'anciens événements y reste quand le compte est supprimé.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="368-une-image-par-categorie.html" rel="prev"><span>← Issue précédente</span><strong>#368 Une image par catégorie</strong></a>
+      <a class="next" href="93-pages-legales-et-contact.html" rel="next"><span>Issue suivante →</span><strong>#93 Les pages légales et le formulaire de contact</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

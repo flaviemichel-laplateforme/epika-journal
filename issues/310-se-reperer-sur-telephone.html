@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Se repérer dans ses espaces sur téléphone (#310) · Journal d'Epika</title>
+<meta name="description" content="Sur téléphone, rien ne disait dans quel espace on se trouvait. Une barre le dit maintenant, et change d'espace en deux touchers. « Mon espace » redevient celui de la personne, et le texte peut doubler de taille sans rien casser.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #310, #311, #313, #318, #319 et #383 · 6 pull requests · du 18 au 29/12/2026</p>
+    <h1>Se repérer dans ses espaces sur téléphone</h1>
+    <p class="lede">Sur téléphone, rien ne disait dans quel espace on se trouvait. Une barre le dit maintenant, et change d'espace en deux touchers. « Mon espace » redevient celui de la personne, et le texte peut doubler de taille sans rien casser.</p>
+    <dl class="facts">
+      <div class="fact"><dt>touchers pour changer d'espace</dt><dd>2</dd></div>
+      <div class="fact"><dt>écrans de haut avant « Haut de page »</dt><dd>4</dd></div>
+      <div class="fact"><dt>texte agrandi vérifié à</dt><dd>200 %</dd></div>
+      <div class="fact"><dt>tests Playwright, suite complète</dt><dd>525</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit la personne</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Dire où l'on est, sans prendre de place</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#menu">Un seul menu, deux présentations</a></li>
+            <li><a href="#haut">« Haut de page » et le focus</a></li>
+            <li><a href="#texte">Le texte à 200 %</a></li>
+            <li><a href="#saut">Un saut trouvé par un test instable</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit la personne</h2>
+      <ol class="pipeline">
+        <li><div><strong>Elle sait où elle est</strong><span>Sous l'en-tête, une barre bleu nuit : l'espace, la page, et « Menu ».</span></div></li>
+        <li><div><strong>Elle change de page ou d'espace</strong><span>Dépliée, la barre donne les pages de l'espace, puis les autres espaces, « Retour au site » et « Se déconnecter ».</span></div></li>
+        <li><div><strong>Elle retrouve ce qui la concerne</strong><span>« Mon espace » montre son prochain rendez-vous, ses favoris et son compte. La structure et l'administration ont leur propre espace.</span></div></li>
+        <li><div><strong>Elle remonte d'un geste</strong><span>Au bout d'une longue liste, « Haut de page » la ramène à la barre.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Sur ordinateur, rien ne change : la barre latérale reste la seule navigation. À toute largeur, un lecteur d'écran n'annonce <strong>qu'une seule navigation « Mon espace »</strong>.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #310">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/310/01-la-barre-d-espace-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes favoris » avec la barre latérale de « Mon espace » à gauche. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/310/01-la-barre-d-espace-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes favoris » sur téléphone : sous l'en-tête, la barre « Mon espace, Mes favoris, Menu ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Sur téléphone, une barre bleu nuit dit où l'on est : l'espace, la page, et « Menu ». Sur ordinateur, rien ne change : la barre latérale reste la seule navigation.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/310/02-le-menu-deplie-desktop.jpg" width="1280" height="800" loading="lazy" alt="La barre latérale avec la liste des espaces ouverte. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/310/02-le-menu-deplie-mobile.jpg" width="360" height="740" loading="lazy" alt="La barre dépliée : les pages de « Mon espace », puis « Changer d'espace » avec les autres espaces. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Dépliée, la barre donne les pages de l'espace, puis les autres espaces. Elle pousse la page, elle ne la recouvre jamais. Sur ordinateur, le même choix est dans la barre latérale.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/310/03-l-espace-du-participant-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon espace » : l'accueil, puis « Votre prochain rendez-vous » avec le bal du village. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/310/03-l-espace-du-participant-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon espace » : l'accueil, puis « Votre prochain rendez-vous » avec le bal du village. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> « Mon espace » ne parle plus que de la personne : son prochain rendez-vous, « Devenir organisateur » pour qui n'a pas de structure, ses favoris, son compte.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/310/04-haut-de-page-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le bas de la même liste sur ordinateur, sans lien « Haut de page ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/310/04-haut-de-page-mobile.jpg" width="360" height="740" loading="lazy" alt="Le bas d'une longue liste de favoris : le lien « Haut de page » sous la dernière carte. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Au bout d'une page de plus de quatre écrans, « Haut de page » ramène à la barre d'espace. Le lien n'existe que sur téléphone et tablette, et seulement quand la page est longue.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/310/05-texte-a-200-desktop.jpg" width="1280" height="800" loading="lazy" alt="« Mon espace » avec le texte à 200 % : un bouton dont le libellé tient sur plusieurs lignes, entier dans son fond. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/310/05-texte-a-200-mobile.jpg" width="360" height="740" loading="lazy" alt="« Mon espace » avec le texte à 200 % : un bouton dont le libellé tient sur plusieurs lignes, entier dans son fond. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">5</span> Avec le texte agrandi à 200 %, les boutons grandissent avec leurs mots. Sur un petit écran, la barre du bas ne garde que ses icônes : les quatre mots se chevauchaient.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Dire où l'on est, sans prendre de place</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Une barre, pas un menu caché</h3><p>Un menu derrière trois traits se découvre tard, et le site a déjà une barre en bas. Ici, les mots du bouton disent où l'on est, avant même de l'ouvrir.</p></div>
+        <div class="box"><h3>Elle ne suit pas la page</h3><p>Fixe, elle prendrait avec la barre du bas 22 % d'un petit écran, et environ les deux tiers avec le texte à 200 %. Le lien « Haut de page » la remplace.</p></div>
+        <div class="box"><h3>Une règle mesurée, pas une liste</h3><p>Le lien « Haut de page » apparaît quand la page dépasse quatre écrans. Une liste de pages à tenir à jour aurait oublié celles qui s'allongent avec le texte agrandi.</p></div>
+        <div class="box"><h3>Une seule porte par espace</h3><p>Les blocs de la structure et de l'administration ont quitté « Mon espace », avec six liens « Retour à… » : la barre mène déjà partout.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le menu partagé, le focus, le texte à 200 %, un test instable et sa cause, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="menu" aria-labelledby="menu-titre">
+          <h2 id="menu-titre">Un seul menu, deux présentations</h2>
+          <p class="prose">La barre et la barre latérale lisent la même définition du menu : rien n'est recopié. Le dépliage est un <em>disclosure</em> : <code>aria-expanded</code>, <code>aria-controls</code>, Échap referme et rend le focus au bouton. Il pousse la page et ne la recouvre jamais.</p>
+        </section>
+
+        <section id="haut" aria-labelledby="haut-titre">
+          <h2 id="haut-titre">« Haut de page » et le focus</h2>
+          <p class="prose">Le lien vise <code>#contenu</code> et déplace aussi le focus. Un bouton qui ne ferait que défiler laisserait le focus en bas : la touche Tab suivante y ramènerait la page. Rien ne s'ajoute à l'adresse : le bouton « Précédent » du navigateur mène bien à la page d'avant.</p>
+        </section>
+
+        <section id="texte" aria-labelledby="texte-titre">
+          <h2 id="texte-titre">Le texte à 200 %</h2>
+          <ul class="prose"><li><strong>Les boutons</strong> avaient une hauteur fixe : un libellé sur trois lignes sortait de son fond. La hauteur est maintenant un minimum, et un mot trop long est coupé à ses syllabes.</li><li><strong>La barre du bas</strong> cache ses quatre mots quand ils ne tiennent plus (<em>container query</em> à 18 rem). Les icônes restent, et les noms sont toujours lus.</li></ul>
+        </section>
+
+        <section id="saut" aria-labelledby="saut-titre">
+          <h2 id="saut-titre">Un saut trouvé par un test instable</h2>
+          <p class="prose">Un test échouait de temps en temps, et il avait raison. Sans favori à venir, un cadre gris disparaissait et toute la page remontait : un décalage de 0,33 à 360 px, quand 0,1 est déjà médiocre. Une invitation à découvrir des événements garde maintenant la place. Il reste 0,038.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">Ces composants sont sur toutes les pages : la suite Playwright complète est passée pour la barre, « Haut de page », « Mon espace », les boutons et la barre du bas (482 tests au début, 525 à la fin). Douze des treize erreurs introduites exprès dans « Haut de page » sont détectées ; la treizième ne change rien au résultat.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#314</span><span>La barre d'espace. 18/12/2026, clôt #310.</span></li>
+            <li><span class="num">#315</span><span>« Haut de page ». 18/12/2026, clôt #313.</span></li>
+            <li><span class="num">#320</span><span>« Mon espace » pour la personne. 19/12/2026, clôt #311.</span></li>
+            <li><span class="num">#330</span><span>Les boutons qui grandissent avec leurs mots. 20/12/2026, clôt #318.</span></li>
+            <li><span class="num">#331</span><span>La barre du bas avec le texte agrandi. 20/12/2026, clôt #319.</span></li>
+            <li><span class="num">#385</span><span>La page ne saute plus sans favori à venir. 29/12/2026, clôt #383.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Depuis « Mon espace », une page profonde d'un autre espace demande jusqu'à quatre touchers. On y va une fois, puis on y reste.</li>
+        <li>Sur téléphone, le bas de page bouge encore un peu pendant l'ouverture de « Mon espace ».</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="92-tableau-de-bord-et-journal.html" rel="prev"><span>← Issue précédente</span><strong>#92 Le tableau de bord et le journal de l'équipe</strong></a>
+      <a class="next" href="312-tableau-de-bord-organisateur.html" rel="next"><span>Issue suivante →</span><strong>#312 Le tableau de bord de l'organisateur</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

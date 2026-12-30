@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Les pages légales et le formulaire de contact (#93) · Journal d'Epika</title>
+<meta name="description" content="Le site dit qui l'édite, ce qu'il fait des données et quelles sont les règles. Et on peut écrire à l'équipe sans que le message soit gardé nulle part sur le site.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 6 · issues #21, #22, #24, #93 et #386 · 2 pull requests · 29/12/2026</p>
+    <h1>Les pages légales et le formulaire de contact</h1>
+    <p class="lede">Le site dit qui l'édite, ce qu'il fait des données et quelles sont les règles. Et on peut écrire à l'équipe sans que le message soit gardé nulle part sur le site.</p>
+    <dl class="facts">
+      <div class="fact"><dt>pages, reliées depuis tout le site</dt><dd>4</dd></div>
+      <div class="fact"><dt>message enregistré par le site</dt><dd>0</dd></div>
+      <div class="fact"><dt>sujets pour écrire à l'équipe</dt><dd>6</dd></div>
+      <div class="fact"><dt>tests Playwright des pages</dt><dd>112</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Écrire à l'équipe</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Dire vrai, et garder peu</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#faits">Les faits à un seul endroit</a></li>
+            <li><a href="#envoi">L'envoi du message</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Écrire à l'équipe</h2>
+      <ol class="pipeline">
+        <li><div><strong>Choisir un sujet</strong><span>Une question, un retrait, ses données personnelles, une décision à contester… L'aide sous le message suit le sujet, pour dire ce qu'il est utile d'écrire.</span></div></li>
+        <li><div><strong>Envoyer</strong><span>Le message part par e-mail à l'équipe. L'adresse reste écrite sur la page, pour qui préfère son propre logiciel.</span></div></li>
+        <li><div><strong>Garder une trace</strong><span>Le message reste affiché avec « Copier le message ». Une fois la page fermée, il n'y est plus.</span></div></li>
+        <li><div><strong>Lire les règles</strong><span>Conditions d'utilisation, confidentialité et mentions légales, en phrases courtes, avec un sommaire. Le pied de page y mène partout, et chaque e-mail aussi.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Si l'envoi échoue, la page <strong>le dit et garde le texte</strong>. Comme rien n'est enregistré, faire semblant aurait perdu le message sans que personne ne le sache.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #93">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/93/01-le-formulaire-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Contact » : le sujet « Contester une décision », le message et son aide, l'adresse e-mail. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/93/01-le-formulaire-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Contact » : le sujet « Contester une décision », le message et son aide, l'adresse e-mail. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Le formulaire de contact d'abord. L'aide sous « Message » suit le sujet choisi, pour dire ce qu'il est utile d'écrire.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/93/02-le-message-envoye-desktop.jpg" width="1280" height="800" loading="lazy" alt="« Merci, votre message a été envoyé. », suivi du message et du bouton « Copier le message ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/93/02-le-message-envoye-mobile.jpg" width="360" height="740" loading="lazy" alt="« Merci, votre message a été envoyé. », suivi du message et du bouton « Copier le message ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Après l'envoi, le message reste à l'écran avec « Copier le message » : le site ne le garde pas, la personne peut le garder.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/93/03-les-conditions-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le haut de la page « Conditions générales d'utilisation » : le titre, la date de mise à jour et le sommaire. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/93/03-les-conditions-mobile.jpg" width="360" height="740" loading="lazy" alt="Le haut de la page « Conditions générales d'utilisation » : le titre, la date de mise à jour et le sommaire. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Chaque page légale commence par sa date et un sommaire, et ses titres disent ce qu'on y trouve.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/93/04-le-pied-de-page-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le pied de page du site, avec les liens Contact, Mentions légales, Conditions d'utilisation et Confidentialité. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/93/04-le-pied-de-page-mobile.jpg" width="360" height="740" loading="lazy" alt="Le pied de page du site, avec les liens Contact, Mentions légales, Conditions d'utilisation et Confidentialité. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Les quatre pages sont reliées depuis le pied de page, sur tout le site.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Dire vrai, et garder peu</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Chaque phrase vérifiée dans le code</h3><p>La page de confidentialité décrit ce que fait le site, pas un modèle recopié. La position, par exemple, n'est demandée qu'au clic, et jamais enregistrée.</p></div>
+        <div class="box"><h3>Un formulaire et une adresse</h3><p>Le formulaire aide ceux qui n'ont pas de logiciel d'e-mail sous la main. L'adresse reste là s'il tombe en panne.</p></div>
+        <div class="box"><h3>Pas de copie automatique</h3><p>L'adresse tapée n'est pas vérifiée : envoyer une copie permettrait d'écrire à n'importe qui au nom du site.</p></div>
+        <div class="box"><h3>Des e-mails qui disent pourquoi</h3><p>Chaque e-mail mène aux mêmes pages, et sa phrase de fin est vraie aussi pour une décision de l'équipe.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">Le fichier des faits, l'envoi du message et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="faits" aria-labelledby="faits-titre">
+          <h2 id="faits-titre">Les faits à un seul endroit</h2>
+          <p class="prose">L'éditeur, l'hébergeur, les dates et les durées sont dans un seul fichier de configuration. Une information inconnue s'affiche « [à compléter] », et <code>npm run check:legal</code> échoue tant qu'il en reste une. On le lance avant la mise en ligne.</p>
+        </section>
+
+        <section id="envoi" aria-labelledby="envoi-titre">
+          <h2 id="envoi-titre">L'envoi du message</h2>
+          <ul class="prose"><li><code>POST /api/contact</code> répond 202, sans contenu. Si le serveur d'e-mails refuse : 503, dit à la personne.</li><li>L'adresse de la personne est dans <code>Reply-To</code> : « Répondre » lui écrit directement.</li><li>Le nombre de messages est limité, par réseau et pour tout le site : un robot ne doit pas épuiser l'envoi d'e-mails dont dépendent les inscriptions.</li><li>Rien de personnel n'est écrit dans les journaux.</li></ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">PHPUnit : 4 088 tests ciblés, dont la sécurité, les limites et le cache. Playwright : 112 tests pour l'en-tête, le pied de page et les quatre pages, puis 21 pour le formulaire, avec axe jusqu'à 320 px et le texte à 200 %. Un vrai envoi a été lu dans la boîte de développement.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#389</span><span>Les quatre pages, le pied de page et les e-mails. 29/12/2026, clôt #21, #22 et #24.</span></li>
+            <li><span class="num">#390</span><span>Le formulaire de contact. 29/12/2026, clôt #386.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>L'issue #93 reste ouverte : les textes sont des textes de travail, à faire relire par un juriste avant l'ouverture.</li>
+        <li>Quelques informations restent à compléter, comme la durée de conservation des sauvegardes.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="374-les-associations-sans-attendre.html" rel="prev"><span>← Issue précédente</span><strong>#374 Les associations publient sans attendre</strong></a>
+      <a class="next" href="../index.html"><span>Retour au journal</span><strong>Les issues terminées</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

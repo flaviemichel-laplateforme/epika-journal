@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Le tableau de bord de l'organisateur (#312) · Journal d'Epika</title>
+<meta name="description" content="L'espace d'une structure validée s'ouvre sur ce qui reste à faire, ce qui vient et ce qui marche. Chaque brouillon dit ce qui lui manque, et son bouton mène à la bonne étape.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #312, #327 et #329 · 4 pull requests · du 19 au 21/12/2026</p>
+    <h1>Le tableau de bord de l'organisateur</h1>
+    <p class="lede">L'espace d'une structure validée s'ouvre sur ce qui reste à faire, ce qui vient et ce qui marche. Chaque brouillon dit ce qui lui manque, et son bouton mène à la bonne étape.</p>
+    <dl class="facts">
+      <div class="fact"><dt>parties : à faire, à venir, en chiffres, les plus vus</dt><dd>4</dd></div>
+      <div class="fact"><dt>requête de l'écran à l'API</dt><dd>1</dd></div>
+      <div class="fact"><dt>lignes au plus par liste</dt><dd>5</dd></div>
+      <div class="fact"><dt>tests Playwright, suite complète</dt><dd>522</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit l'organisateur</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Dire quoi faire, avec les mots du geste</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#juger">Ne jamais juger deux fois</a></li>
+            <li><a href="#route">Une route, un nombre de requêtes borné</a></li>
+            <li><a href="#refus">Les refus expliqués</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit l'organisateur</h2>
+      <ol class="pipeline">
+        <li><div><strong>Ce qui reste à faire</strong><span>« Il manque : description courte, adresse reconnue sur la carte. » Le bouton « Compléter » ouvre le formulaire à l'étape du premier manque.</span></div></li>
+        <li><div><strong>Ce qui est prêt</strong><span>Un brouillon complet propose « Vérifier et publier ».</span></div></li>
+        <li><div><strong>Ce qui vient</strong><span>Les cinq prochains événements, avec leur date et leurs vues.</span></div></li>
+        <li><div><strong>Ce qui marche</strong><span>Quatre chiffres, puis les trois événements les plus vus.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Un événement suspendu apparaît aussi dans « À faire », avec son motif et le bouton « Voir pourquoi » : <strong>l'organisateur n'a pas à chercher ce qui lui est reproché</strong>.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #312">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/312/01-a-faire-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le tableau de bord d'une structure : « Il manque : description courte, adresse reconnue sur la carte » pour le vide-grenier, « Prêt à publier » pour le loto. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/312/01-a-faire-mobile.jpg" width="360" height="740" loading="lazy" alt="Le tableau de bord d'une structure : « Il manque : description courte, adresse reconnue sur la carte » pour le vide-grenier, « Prêt à publier » pour le loto. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> L'espace organisateur s'ouvre sur ce qui reste à faire : chaque brouillon dit ce qui lui manque, et son bouton mène à la bonne étape du formulaire.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/312/02-a-venir-et-en-chiffres-desktop.jpg" width="1280" height="800" loading="lazy" alt="Les parties « À venir » et « En chiffres » : le bal et le concert avec leur image, leur date et leurs vues. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/312/02-a-venir-et-en-chiffres-mobile.jpg" width="360" height="740" loading="lazy" alt="Les parties « À venir » et « En chiffres » : le bal et le concert avec leur image, leur date et leurs vues. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Puis ce qui vient et ce qui marche : les prochains événements avec leurs vues, quatre chiffres, et les plus vus.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/312/03-mes-evenements-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes événements » : les onglets par statut, le bal du village publié, puis le vide-grenier en brouillon. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/312/03-mes-evenements-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes événements » : les onglets par statut, le bal du village publié, puis le vide-grenier en brouillon. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> « Mes événements » parle comme le tableau de bord : une icône devant chaque action, et pour un brouillon l'action qui le fait avancer.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/312/04-un-evenement-termine-desktop.jpg" width="1280" height="800" loading="lazy" alt="L'onglet « Terminés » de « Mes événements » : la fête de la musique, avec le bouton pour ajouter une date. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/312/04-un-evenement-termine-mobile.jpg" width="360" height="740" loading="lazy" alt="L'onglet « Terminés » de « Mes événements » : la fête de la musique, avec le bouton pour ajouter une date. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Un événement terminé propose d'ajouter une date, et ne propose plus de l'annuler.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Dire quoi faire, avec les mots du geste</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Un bouton dit ce qu'il fait</h3><p>« Compléter », « Vérifier », « Vérifier et publier » : jamais un « Continuer » qui laisse deviner.</p></div>
+        <div class="box"><h3>« Mes événements » parle pareil</h3><p>La liste donne à chaque brouillon la même action que le tableau de bord, et une icône devant chaque action visible.</p></div>
+        <div class="box"><h3>Un événement terminé n'est pas une impasse</h3><p>On peut lui ajouter une date. On ne peut plus l'annuler : il a eu lieu.</p></div>
+        <div class="box"><h3>Ce qui a été écarté</h3><p>Une barre de progression par brouillon, des chiffres cliquables : ils auraient ajouté du décor, sans dire quoi faire.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La règle de publication lue à un seul endroit, la route et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="juger" aria-labelledby="juger-titre">
+          <h2 id="juger-titre">Ne jamais juger deux fois</h2>
+          <p class="prose">Ce qui empêche de publier est calculé à un seul endroit, <code>Event::publicationBlockers()</code>. Le tableau de bord le relit. S'il jugeait de son côté, il afficherait un jour « prêt à publier » au-dessus d'une publication refusée.</p>
+        </section>
+
+        <section id="route" aria-labelledby="route-titre">
+          <h2 id="route-titre">Une route, un nombre de requêtes borné</h2>
+          <p class="prose"><code>GET /api/me/organization/dashboard</code> répond en une fois. Un test vérifie que beaucoup d'événements coûtent autant de requêtes à la base qu'un seul. Aucune adresse ne contient l'identifiant d'une structure : on ne peut lire que la sienne.</p>
+        </section>
+
+        <section id="refus" aria-labelledby="refus-titre">
+          <h2 id="refus-titre">Les refus expliqués</h2>
+          <p class="prose">Pas de structure (404) ou pas encore validée (403) : l'écran dit quoi faire, au lieu d'afficher une erreur.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">PHPUnit : les droits selon le statut, l'ordre et la limite des listes, rien d'une autre structure. Vingt-quatre erreurs introduites exprès, vingt et une détectées ; les trois autres ont été examinées et expliquées. Playwright : la suite complète, 522 tests, avec axe à 320, 360, 1024 et 1280 px. Une vérification cherche tout élément plus étroit que son contenu avec le texte à 200 % : elle en trouvait 33 avant la correction.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#321</span><span>L'API du tableau de bord. 19/12/2026.</span></li>
+            <li><span class="num">#324</span><span>L'écran. 19/12/2026, clôt #312.</span></li>
+            <li><span class="num">#338</span><span>L'action suivante de chaque brouillon et les événements terminés. 20/12/2026, clôt #327.</span></li>
+            <li><span class="num">#339</span><span>Une icône devant chaque action. 21/12/2026, clôt #329.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Les vues sont un total. Leur évolution dans le temps demande un compte par jour : c'est l'issue #322, prévue après l'ouverture.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="310-se-reperer-sur-telephone.html" rel="prev"><span>← Issue précédente</span><strong>#310 Se repérer dans ses espaces sur téléphone</strong></a>
+      <a class="next" href="325-ma-structure-et-mon-profil-public.html" rel="next"><span>Issue suivante →</span><strong>#325 « Ma structure » et « Mon profil public », plus légers</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

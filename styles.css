@@ -125,6 +125,8 @@ hgroup { display: grid; gap: 4px; margin: 0; }
 @media (max-width: 520px) { .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .prose { max-width: 70ch; display: grid; gap: 12px; }
+/* A paragraph is not a grid: each <code> or <strong> inside it would take a line of its own. */
+p.prose { display: block; }
 .prose ul, ul.prose, .note ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
 .muted { color: var(--muted); }
 

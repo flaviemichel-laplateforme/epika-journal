@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>« Ma structure » et « Mon profil public », plus légers (#325) · Journal d'Epika</title>
+<meta name="description" content="Une revue de tous les écrans du compte a montré des pages qui répétaient ce qui était déjà fait. « Ma structure » va à l'essentiel, le profil public se prévisualise pendant la frappe, et ce qui est verrouillé se reconnaît partout.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 4 · issues #323, #325 et #326 · 3 pull requests · 20/12/2026</p>
+    <h1>« Ma structure » et « Mon profil public », plus légers</h1>
+    <p class="lede">Une revue de tous les écrans du compte a montré des pages qui répétaient ce qui était déjà fait. « Ma structure » va à l'essentiel, le profil public se prévisualise pendant la frappe, et ce qui est verrouillé se reconnaît partout.</p>
+    <dl class="facts">
+      <div class="fact"><dt>action principale par page</dt><dd>1</dd></div>
+      <div class="fact"><dt>caractères pour une présentation complète</dt><dd>80</dd></div>
+      <div class="fact"><dt>pages revues</dt><dd>4</dd></div>
+      <div class="fact"><dt>tests Playwright, suite complète</dt><dd>527</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">Ce que voit l'organisateur</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">Moins d'écran pour la même chose</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#apercu">L'aperçu en direct</a></li>
+            <li><a href="#annonce">Une annonce, pas un compteur bavard</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">Ce que voit l'organisateur</h2>
+      <ol class="pipeline">
+        <li><div><strong>« Ma structure » dit où elle en est</strong><span>Une fois la structure validée, les étapes déjà passées disparaissent. La phrase suit l'état du profil : complet, on peut publier ; incomplet, elle dit ce qui manque.</span></div></li>
+        <li><div><strong>Il remplit son profil</strong><span>Sur un grand écran, l'aperçu de la fiche suit la frappe, à côté du formulaire. « Modifications non enregistrées » le rappelle tant que rien n'est envoyé.</span></div></li>
+        <li><div><strong>Il sait quand c'est assez</strong><span>À 80 caractères, une coche et « Longueur suffisante pour un profil complet. »</span></div></li>
+        <li><div><strong>Il voit ce qui ne change pas</strong><span>Un fond neutre et un cadenas, pour l'e-mail du compte comme pour ce que l'équipe a vérifié.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>L'aperçu montre ce qui est tapé, <strong>sauf une valeur refusée</strong> : elle garde alors sa version enregistrée. Une erreur n'a jamais l'air d'être en ligne.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #325">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/325/01-ma-structure-validee-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Ma structure » d'un comité des fêtes validé : la suite à donner, le résumé et la partie « Profil public ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/325/01-ma-structure-validee-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Ma structure » d'un comité des fêtes validé : la suite à donner, le résumé et la partie « Profil public ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> « Ma structure » une fois validée : l'état du profil et une seule action principale, sans les étapes déjà passées.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/325/02-l-apercu-en-direct-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mon profil public » pendant la saisie de la présentation. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/325/02-l-apercu-en-direct-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mon profil public » pendant la saisie de la présentation. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> Sur un grand écran, l'aperçu de la fiche suit la frappe, à côté du formulaire. Sur téléphone et tablette, il est à la fin de la page.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/325/03-longueur-suffisante-desktop.jpg" width="1280" height="800" loading="lazy" alt="Le champ « Présentation » rempli, avec « Longueur suffisante pour un profil complet. » Sur ordinateur.">
+              <img class="shot-mobile" src="../images/325/03-longueur-suffisante-mobile.jpg" width="360" height="740" loading="lazy" alt="Le champ « Présentation » rempli, avec « Longueur suffisante pour un profil complet. » Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Dès que la présentation atteint 80 caractères, une coche et une phrase le disent, une seule fois pour un lecteur d'écran.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/325/04-ce-qui-est-verrouille-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page « Mes informations » : l'adresse e-mail sur un fond neutre avec un cadenas, le bouton « Enregistrer », puis « Supprimer mon compte ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/325/04-ce-qui-est-verrouille-mobile.jpg" width="360" height="740" loading="lazy" alt="La page « Mes informations » : l'adresse e-mail sur un fond neutre avec un cadenas, le bouton « Enregistrer », puis « Supprimer mon compte ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Ce qui ne peut pas être changé a partout la même allure : un fond neutre et un cadenas. Ici, l'adresse e-mail du compte. « Supprimer mon compte » est maintenant en bas de cette page.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">Moins d'écran pour la même chose</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Les liens facultatifs sont repliés</h3><p>Site, Facebook, Instagram : fermés tant qu'ils sont vides, ouverts dès que l'un est rempli. Un lien ou une erreur n'est jamais caché.</p></div>
+        <div class="box"><h3>Des initiales plutôt qu'« Aucune image »</h3><p>Sans logo, le cadre montre les initiales, comme sur la page publique : on voit le résultat, pas un manque.</p></div>
+        <div class="box"><h3>Supprimer son compte, au bon endroit</h3><p>L'action est en bas de « Mes informations », la page du compte, et nulle part ailleurs.</p></div>
+        <div class="box"><h3>Le mot de passe oublié, là où on le tape</h3><p>Le lien est sous « Mot de passe actuel » : c'est à cet endroit qu'on s'aperçoit qu'on l'a oublié.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">L'aperçu en direct, les annonces et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="apercu" aria-labelledby="apercu-titre">
+          <h2 id="apercu-titre">L'aperçu en direct</h2>
+          <p class="prose"><code>withTypedProfile()</code> applique la saisie sur la fiche enregistrée, champ par champ, et seulement si le schéma Zod l'accepte. Les deux colonnes dépendent de la place réelle (<em>container query</em>) : avec le texte à 200 %, la page repasse d'elle-même en une colonne.</p>
+        </section>
+
+        <section id="annonce" aria-labelledby="annonce-titre">
+          <h2 id="annonce-titre">Une annonce, pas un compteur bavard</h2>
+          <p class="prose">Le passage des 80 caractères est dit une fois, dans une zone <code>aria-live</code> polie. Lire chaque caractère restant aurait couvert la frappe d'une personne qui utilise un lecteur d'écran.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">Vitest pour chaque règle. Pour « Mes informations », la suite Playwright complète : 527 tests. Les pages de la structure ont été fusionnées avec leurs tests Vitest ; leurs parcours Playwright ont été rejoués ensuite, avec les 96 tests des structures de l'issue #374.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#332</span><span>« Mes informations » et « Mot de passe ». 20/12/2026, clôt #326.</span></li>
+            <li><span class="num">#334</span><span>« Ma structure » une fois validée. 20/12/2026, clôt #323.</span></li>
+            <li><span class="num">#335</span><span>« Mon profil public ». 20/12/2026, clôt #325.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>Sur téléphone et tablette, l'aperçu est à la fin de la page : il n'y a pas la place de le garder à côté.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="312-tableau-de-bord-organisateur.html" rel="prev"><span>← Issue précédente</span><strong>#312 Le tableau de bord de l'organisateur</strong></a>
+      <a class="next" href="317-suggestions-quand-favoris-vides.html" rel="next"><span>Issue suivante →</span><strong>#317 Des événements à découvrir quand les favoris sont vides</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>

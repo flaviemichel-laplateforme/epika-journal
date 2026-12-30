@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Apply the saved theme before the first paint (no flash). Keep in sync with theme.js.
+try { var t = localStorage.getItem("epika-journal-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<title>Une image par catégorie (#368) · Journal d'Epika</title>
+<meta name="description" content="Un événement sans photo montrait le même dessin partout. Il montre maintenant l'image de sa catégorie, que l'équipe choisit elle-même. Et les listes gagnent des vignettes.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../gallery.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site">
+  <div class="inner">
+    <a class="brand" href="../index.html">Epika<span>.</span> journal</a>
+    <a class="home" href="../index.html">Accueil</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Lot 5 · issue #368, et le premier lot de la #365 · 3 pull requests · du 24 au 26/12/2026</p>
+    <h1>Une image par catégorie</h1>
+    <p class="lede">Un événement sans photo montrait le même dessin partout. Il montre maintenant l'image de sa catégorie, que l'équipe choisit elle-même. Et les listes gagnent des vignettes.</p>
+    <dl class="facts">
+      <div class="fact"><dt>image au plus par catégorie</dt><dd>1</dd></div>
+      <div class="fact"><dt>tailles de vignette dans tout le site</dt><dd>3</dd></div>
+      <div class="fact"><dt>poids maximal d'une image envoyée</dt><dd>10 Mo</dd></div>
+      <div class="fact"><dt>règle pour choisir l'image</dt><dd>1</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <details open>
+      <summary>Sommaire</summary>
+      <p class="toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#parcours">De l'image envoyée à la carte</a></li>
+        <li><a href="#images">En images</a></li>
+        <li><a href="#choix">De la vie, sans bruit</a></li>
+        <li><a href="#technique">La partie technique</a>
+          <ol>
+            <li><a href="#regle">Une seule règle</a></li>
+            <li><a href="#fichier">Le fichier et la base, dans le bon ordre</a></li>
+            <li><a href="#tests">Les essais</a></li>
+            <li><a href="#livraison">Les pull requests</a></li>
+          </ol>
+        </li>
+        <li><a href="#suite">Limites et suite</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <section id="parcours" aria-labelledby="parcours-titre">
+      <h2 id="parcours-titre">De l'image envoyée à la carte</h2>
+      <ol class="pipeline">
+        <li><div><strong>L'équipe choisit une image</strong><span>Dans la page des catégories, avec la case « Je détiens les droits sur cette image », jamais cochée d'avance.</span></div></li>
+        <li><div><strong>Un événement est publié sans photo</strong><span>Sa carte et sa fiche montrent l'image de sa catégorie, comme l'aperçu d'un lien partagé.</span></div></li>
+        <li><div><strong>L'organisateur ajoute une photo</strong><span>Elle prend aussitôt la place : une vraie photo passe toujours devant.</span></div></li>
+        <li><div><strong>Sans image de catégorie</strong><span>Le dessin du site reste là. Il n'y a jamais de trou dans une liste.</span></div></li>
+      </ol>
+      <div class="note key">
+        <p>Les moteurs de recherche ne reçoivent <strong>que de vraies photos</strong>. Leur donner l'image d'une catégorie reviendrait à dire « voici une photo de cet événement », ce qui serait faux.</p>
+      </div>
+    </section>
+
+    <section id="images" aria-labelledby="images-titre">
+      <h2 id="images-titre">En images</h2>
+      <p class="prose muted">Captures prises par Playwright sur la version de production locale, avec une fausse API : les personnes, les structures et les événements sont fictifs. Sur ordinateur et sur téléphone.</p>
+      <div class="gallery" data-gallery role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de l'issue #368">
+        <div class="gallery-controls" hidden>
+          <button type="button" class="gallery-button" data-gallery-previous aria-label="Capture précédente">←</button>
+          <span class="gallery-count" aria-live="polite"></span>
+          <button type="button" class="gallery-button" data-gallery-next aria-label="Capture suivante">→</button>
+        </div>
+        <ul class="gallery-track" tabindex="0" aria-label="Captures, défilement horizontal">
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/368/01-sans-image-desktop.jpg" width="1280" height="800" loading="lazy" alt="La catégorie Musique dépliée dans l'administration : « Sans image par défaut », et le champ pour choisir une image avec la case des droits. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/368/01-sans-image-mobile.jpg" width="360" height="740" loading="lazy" alt="La catégorie Musique dépliée dans l'administration : « Sans image par défaut », et le champ pour choisir une image avec la case des droits. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">1</span> Chaque catégorie a sa partie « Image par défaut ». Sans image, la ligne le dit, même quand le bloc est replié.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/368/02-avec-image-desktop.jpg" width="1280" height="800" loading="lazy" alt="La même partie avec une image enregistrée : l'aperçu et le bouton « Retirer l'image ». Sur ordinateur.">
+              <img class="shot-mobile" src="../images/368/02-avec-image-mobile.jpg" width="360" height="740" loading="lazy" alt="La même partie avec une image enregistrée : l'aperçu et le bouton « Retirer l'image ». Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">2</span> L'image est montrée dans le même cadre que les cartes d'événements ; elle se remplace ou se retire à tout moment.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/368/03-une-fiche-sans-photo-desktop.jpg" width="1280" height="800" loading="lazy" alt="La page d'un concert sans photo : à la place des photos, l'image de la catégorie, un orchestre dessiné. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/368/03-une-fiche-sans-photo-mobile.jpg" width="360" height="740" loading="lazy" alt="La page d'un concert sans photo : à la place des photos, l'image de la catégorie, un orchestre dessiné. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">3</span> Un concert publié sans photo montre l'image de la catégorie Musique, au lieu du même dessin pour tout le site.</figcaption>
+          </figure>
+        </li>
+        <li class="slide">
+          <figure>
+            <div class="shots">
+              <img class="shot-desktop" src="../images/368/04-les-vignettes-desktop.jpg" width="1280" height="800" loading="lazy" alt="« À venir » et « Les plus vus » : chaque événement avec sa vignette, sa date et ses vues. Sur ordinateur.">
+              <img class="shot-mobile" src="../images/368/04-les-vignettes-mobile.jpg" width="360" height="740" loading="lazy" alt="« À venir » et « Les plus vus » : chaque événement avec sa vignette, sa date et ses vues. Sur téléphone.">
+            </div>
+            <figcaption><span class="slide-num">4</span> Le tableau de bord de l'organisateur montre l'image de chaque événement, et une icône devant la date et les vues.</figcaption>
+          </figure>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="choix" aria-labelledby="choix-titre">
+      <hgroup><p class="eyebrow">Les décisions</p><h2 id="choix-titre">De la vie, sans bruit</h2></hgroup>
+      <div class="grid2">
+        <div class="box"><h3>Une nouvelle catégorie n'attend personne</h3><p>L'équipe envoie l'image depuis l'écran : aucun développeur n'est nécessaire.</p></div>
+        <div class="box"><h3>Une icône par idée</h3><p>Un calendrier pour la date, un repère pour le lieu, un œil pour les vues : les mêmes partout, toujours à côté de leurs mots.</p></div>
+        <div class="box"><h3>Le nom du photographe</h3><p>Le crédit s'écrit « © Nom » partout, sans doubler le signe quand la source l'a déjà mis.</p></div>
+        <div class="box"><h3>Pas de texte dans l'image</h3><p>À 48 pixels, il serait illisible, et personne ne pourrait l'agrandir.</p></div>
+      </div>
+    </section>
+
+    <details class="tech" id="technique">
+      <summary>
+        <span class="tech-title">La partie technique</span>
+        <span class="tech-hint">La règle unique, l'ordre du fichier et de la base, et les tests, pour les développeurs.</span>
+        <span class="tech-action" aria-hidden="true"><span class="when-closed">Afficher</span><span class="when-open">Masquer</span></span>
+      </summary>
+      <div class="tech-body">
+        <section id="regle" aria-labelledby="regle-titre">
+          <h2 id="regle-titre">Une seule règle</h2>
+          <p class="prose"><code>MediaUrls::ofEventImage()</code> choisit : la photo que le public voit, sinon l'image de la catégorie, sinon rien (le navigateur montre alors le dessin du site). La recherche, l'accueil, les favoris, les tableaux de bord et les signalements passent tous par elle.</p>
+        </section>
+
+        <section id="fichier" aria-labelledby="fichier-titre">
+          <h2 id="fichier-titre">Le fichier et la base, dans le bon ordre</h2>
+          <ol class="prose"><li>La nouvelle image est vérifiée, réduite en WebP et écrite sous un nom au hasard.</li><li>La catégorie la prend, sous verrou, avec sa ligne dans le journal de l'équipe.</li><li>L'ancien fichier n'est supprimé qu'une fois le changement enregistré.</li></ol><p class="prose">Supprimer une catégorie laissait son fichier derrière elle. C'est corrigé, avec un test qui échoue sans la correction.</p>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-titre">
+          <h2 id="tests-titre">Les essais</h2>
+          <p class="prose">Côté API, vingt erreurs introduites exprès : dix-neuf détectées, la dernière sans effet possible. Playwright : 51 tests sur l'administration et la fiche, avec axe en clair et en sombre. Pour les vignettes, l'intégration continue a trouvé trois décalages de quelques pixels, corrigés avant la fusion.</p>
+        </section>
+
+        <section id="livraison" aria-labelledby="livraison-titre">
+          <h2 id="livraison-titre">Les pull requests</h2>
+          <ul class="prs">
+            <li><span class="num">#371</span><span>Les vignettes, les icônes et les crédits. 24/12/2026, premier lot de #365.</span></li>
+            <li><span class="num">#372</span><span>L'API de l'image par catégorie. 26/12/2026.</span></li>
+            <li><span class="num">#373</span><span>L'écran de l'équipe et la fiche. 26/12/2026, clôt #368.</span></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <section id="suite" aria-labelledby="suite-titre">
+      <h2 id="suite-titre">Limites et suite</h2>
+      <ul class="prose">
+        <li>L'aperçu que voit l'organisateur avant de publier garde le dessin du site.</li>
+        <li>Le second lot de la #365 ajoutera une vignette aux brouillons du tableau de bord.</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Issue précédente et suivante">
+      <a href="221-l-adresse-et-le-lieu-proposes.html" rel="prev"><span>← Issue précédente</span><strong>#221 L'adresse et le lieu proposés pendant la frappe</strong></a>
+      <a class="next" href="374-les-associations-sans-attendre.html" rel="next"><span>Issue suivante →</span><strong>#374 Les associations publient sans attendre</strong></a>
+    </nav>
+  </main>
+</div>
+<script src="../theme.js"></script>
+<script src="../toc.js"></script>
+<script src="../gallery.js"></script>
+</body>
+</html>
